@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b5d63">
+<title>Portail MADY PROCLEAN</title>
+<link rel="icon" href="logo.jpg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef0f0,#0d1416);--panel:light-dark(#fff,#132024);--ink:light-dark(#14161a,#e6ecec);
+  --mute:light-dark(#5b6366,#9fb0b2);--line:light-dark(#d9dede,#24363a);--teal:#0b5d63;
+  --teal2:light-dark(#0b5d63,#5fb7bd);--tealbg:light-dark(#e8f2f2,#10292c);
+  --warn:light-dark(#9a3b00,#ffb37a);--warnbg:light-dark(#fff4ea,#2a1c10);--ok:light-dark(#0b5d63,#7fd0c4)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+.hidden{display:none!important}
+a{color:var(--teal2)}
+
+/* Connexion */
+#vLogin{min-height:100vh;display:grid;place-items:center;padding:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:380px}
+.card img{display:block;width:120px;height:120px;object-fit:contain;margin:0 auto 6px;border-radius:12px;background:#fff}
+.card h1{font-size:19px;text-align:center;margin:6px 0 4px}
+.card p.sub{text-align:center;color:var(--mute);margin:0 0 20px;font-size:14px}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+input[type=email],input[type=password],input[type=text],input[type=url]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+input:focus,select:focus{outline:2px solid var(--teal2);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:8px;padding:10px 16px;background:var(--teal);color:#fff;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.full{width:100%;margin-top:18px}
+.btn.ghost{background:transparent;color:var(--teal2);border:1px solid var(--line)}
+.btn.small{padding:6px 10px;font-size:13px}
+.link{background:none;border:0;color:var(--teal2);cursor:pointer;padding:0;font-size:13px;text-decoration:underline}
+.msg{margin-top:14px;padding:10px 12px;border-radius:8px;font-size:14px}
+.msg.err{background:var(--warnbg);color:var(--warn)}
+.msg.ok{background:var(--tealbg);color:var(--ok)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+
+/* En-tête */
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.hin{max-width:1100px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px}
+.hin img{width:40px;height:40px;object-fit:contain;border-radius:8px;background:#fff}
+.hin .t{font-weight:700;letter-spacing:.2px}
+.hin .sp{flex:1}
+.who{text-align:right;font-size:13px;line-height:1.25}
+.who b{display:block;font-size:14px}
+.chip{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--tealbg);color:var(--teal2);text-transform:uppercase;letter-spacing:.4px}
+nav.tabs{max-width:1100px;margin:0 auto;padding:0 20px;display:flex;gap:4px}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;cursor:pointer;color:var(--mute);font-weight:600}
+nav.tabs button.on{color:var(--teal2);border-color:var(--teal2)}
+
+main{max-width:1100px;margin:0 auto;padding:24px 20px 60px}
+h2{font-size:20px;margin:0 0 4px}
+.lead{color:var(--mute);margin:0 0 20px}
+
+/* Tuiles */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink);transition:border-color .15s, transform .15s}
+a.tile:hover{border-color:var(--teal2);transform:translateY(-2px)}
+.tile .ic{width:44px;height:44px;border-radius:10px;background:var(--tealbg);color:var(--teal2);display:grid;place-items:center}
+.tile .ic svg{width:24px;height:24px}
+.tile h3{margin:0;font-size:16px}
+.tile p{margin:0;color:var(--mute);font-size:14px;flex:1}
+.tile .ft{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute)}
+.tile.off{opacity:.55}
+.lock{display:inline-flex;align-items:center;gap:4px}
+.lock svg{width:13px;height:13px}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--mute)}
+
+/* Administration */
+.tbl{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}
+.tbl th{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px;background:var(--bg)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.apps{display:flex;flex-wrap:wrap;gap:6px}
+.apps label{display:inline-flex;align-items:center;gap:4px;margin:0;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;cursor:pointer}
+.apps label.dis{opacity:.5;cursor:default}
+.sw{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--ink)}
+.saved{font-size:12px;color:var(--ok);margin-left:6px}
+.note{font-size:13px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:18px 0}
+.scroll{overflow-x:auto}
+h3.sec{font-size:16px;margin:30px 0 10px}
+.tbl input[type=url],.tbl input[type=text]{padding:6px 8px;font-size:13px}
+@media (max-width:640px){.who{display:none}.hin .t{font-size:14px}}
+</style>
+</head>
+<body>
+
+<!-- ===== Connexion ===== -->
+<section id="vLogin" class="hidden">
+  <div class="card">
+    <img src="logo.jpg" alt="MADY PROCLEAN">
+    <h1 id="lTitle">Portail des applications</h1>
+    <p class="sub" id="lSub">Connecte-toi avec ton adresse professionnelle.</p>
+
+    <form id="fLogin">
+      <label for="email">Adresse e-mail</label>
+      <input id="email" type="email" autocomplete="username" required placeholder="prenom@madyproclean.com">
+      <label for="pwd">Mot de passe</label>
+      <input id="pwd" type="password" autocomplete="current-password" required>
+      <button class="btn full" id="bLogin" type="submit">Se connecter</button>
+      <div class="row"><span></span><button type="button" class="link" id="bForgot">Mot de passe oublié ?</button></div>
+    </form>
+
+    <form id="fForgot" class="hidden">
+      <label for="email2">Adresse e-mail</label>
+      <input id="email2" type="email" autocomplete="username" required>
+      <button class="btn full" type="submit">Recevoir un lien de réinitialisation</button>
+      <div class="row"><button type="button" class="link" id="bBack">← Retour à la connexion</button><span></span></div>
+    </form>
+
+    <form id="fNewPwd" class="hidden">
+      <label for="np1">Nouveau mot de passe (10 caractères minimum)</label>
+      <input id="np1" type="password" autocomplete="new-password" minlength="10" required>
+      <label for="np2">Confirmer le mot de passe</label>
+      <input id="np2" type="password" autocomplete="new-password" minlength="10" required>
+      <button class="btn full" type="submit">Enregistrer le mot de passe</button>
+    </form>
+
+    <div id="lMsg" class="msg hidden"></div>
+  </div>
+</section>
+
+<!-- ===== Portail ===== -->
+<section id="vApp" class="hidden">
+  <header>
+    <div class="hin">
+      <img src="logo.jpg" alt="">
+      <span class="t">Portail MADY PROCLEAN</span>
+      <span class="sp"></span>
+      <div class="who"><b id="uNom"></b><span class="chip" id="uRole"></span></div>
+      <button class="btn ghost small" id="bOut">Déconnexion</button>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-t="pApps" class="on">Mes applications</button>
+      <button data-t="pAdmin" class="hidden" id="tAdmin">Gérer les accès</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="pApps">
+      <h2 id="hello"></h2>
+      <p class="lead">Voici les applications auxquelles tu as accès.</p>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div id="pAdmin" class="hidden">
+      <h2>Gérer les accès</h2>
+      <p class="lead">Choisis le rôle de chaque personne et les applications qu'elle peut ouvrir. La direction voit toutes les applications.</p>
+      <div class="scroll"><table class="tbl" id="tUsers">
+        <thead><tr><th>Personne</th><th>Rôle</th><th>Applications</th><th>Actif</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="note">
+        <b>Ajouter une personne :</b> crée son compte dans Supabase (Authentication → Users → « Invite user » avec son adresse e-mail).
+        Elle apparaîtra ici automatiquement à sa première connexion, avec les droits prévus pour elle, ou sans aucune application si rien n'était prévu.
+        Tu n'as plus qu'à cocher ses applications.
+      </div>
+
+      <h3 class="sec">Liens des applications</h3>
+      <p class="lead">Quand une appli change d'adresse (par exemple en passant sur GitHub), mets son lien à jour ici.</p>
+      <div class="scroll"><table class="tbl" id="tApps">
+        <thead><tr><th>Application</th><th>Description</th><th>Lien</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+  </main>
+</section>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://okdxjoiknlaysqcynrbv.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_H19oquUASC_vLpJJHRex4g_YFd8pxX7';
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'mpcAuth' }
+});
+
+const INACTIVITE_MIN = 30;           // déconnexion automatique après 30 min sans activité
+const ROLES = { direction:'Direction', bureau:'Bureau', superviseur:'Superviseur', agent:'Agent' };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const ICONS = {
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  calculator:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  wallet:'<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1z"/><path d="M4 7l11-3v3"/><circle cx="16" cy="13.5" r="1.2"/>',
+  bank:'<path d="M3 9l9-5 9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+  file:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+  box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>'
+};
+const svg = (k, sw=1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||ICONS.box}</svg>`;
+const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+let profil = null, applis = [], recovering = false;
+
+/* ---------- Messages ---------- */
+function msg(text, type='err'){ const m=$('#lMsg'); m.textContent=text; m.className='msg '+type; }
+function clearMsg(){ $('#lMsg').className='msg hidden'; }
+function showForm(id){ ['#fLogin','#fForgot','#fNewPwd'].forEach(f=>$(f).classList.toggle('hidden', f!==id)); clearMsg(); }
+function frErr(e){
+  const m = (e && e.message) || '';
+  if (/Invalid login credentials/i.test(m)) return 'Adresse e-mail ou mot de passe incorrect.';
+  if (/Email not confirmed/i.test(m)) return "Ton adresse n'est pas encore confirmée : ouvre le lien reçu par e-mail.";
+  if (/rate limit|too many/i.test(m)) return 'Trop de tentatives. Patiente quelques minutes puis réessaie.';
+  if (/should be different/i.test(m)) return "Le nouveau mot de passe doit être différent de l'ancien.";
+  if (/Password should be/i.test(m)) return 'Mot de passe trop faible : 10 caractères minimum.';
+  if (/Failed to fetch|NetworkError/i.test(m)) return 'Connexion internet impossible. Vérifie ta connexion.';
+  return 'Erreur : ' + m;
+}
+
+/* ---------- Vues ---------- */
+function showLogin(){ $('#vApp').classList.add('hidden'); $('#vLogin').classList.remove('hidden'); }
+function showApp(){ $('#vLogin').classList.add('hidden'); $('#vApp').classList.remove('hidden'); }
+
+/* ---------- Connexion ---------- */
+$('#fLogin').addEventListener('submit', async e=>{
+  e.preventDefault(); clearMsg();
+  const b=$('#bLogin'); b.disabled=true; b.textContent='Connexion…';
+  const { error } = await sb.auth.signInWithPassword({ email:$('#email').value.trim(), password:$('#pwd').value });
+  b.disabled=false; b.textContent='Se connecter';
+  if (error) return msg(frErr(error));
+  $('#pwd').value='';
+});
+$('#bForgot').onclick = ()=>{ $('#email2').value=$('#email').value; showForm('#fForgot'); };
+$('#bBack').onclick = ()=> showForm('#fLogin');
+$('#fForgot').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const { error } = await sb.auth.resetPasswordForEmail($('#email2').value.trim(), { redirectTo: location.origin + location.pathname });
+  if (error) return msg(frErr(error));
+  msg("Si un compte existe pour cette adresse, un e-mail vient d'être envoyé avec un lien pour choisir un nouveau mot de passe.", 'ok');
+});
+$('#fNewPwd').addEventListener('submit', async e=>{
+  e.preventDefault();
+  if ($('#np1').value !== $('#np2').value) return msg('Les deux mots de passe ne sont pas identiques.');
+  const { error } = await sb.auth.updateUser({ password: $('#np1').value });
+  if (error) return msg(frErr(error));
+  recovering=false; $('#np1').value=$('#np2').value='';
+  $('#lTitle').textContent='Portail des applications'; $('#lSub').textContent='Connecte-toi avec ton adresse professionnelle.';
+  showForm('#fLogin'); msg('Mot de passe enregistré.', 'ok');
+  const { data } = await sb.auth.getSession(); if (data.session) entrer(data.session);
+});
+$('#bOut').onclick = ()=> sortir();
+
+async function sortir(raison){
+  await sb.auth.signOut();
+  profil=null; applis=[]; showLogin(); showForm('#fLogin');
+  if (raison) msg(raison, 'ok');
+}
+
+/* Déconnexion automatique après inactivité */
+let tInact;
+function resetInact(){ clearTimeout(tInact); if (profil) tInact=setTimeout(()=>sortir('Tu as été déconnecté(e) après '+INACTIVITE_MIN+' minutes sans activité.'), INACTIVITE_MIN*60000); }
+['click','keydown','touchstart','scroll'].forEach(ev=>addEventListener(ev, resetInact, {passive:true}));
+
+/* ---------- Session ---------- */
+sb.auth.onAuthStateChange((event, session)=>{
+  if (event==='PASSWORD_RECOVERY'){
+    recovering=true; showLogin();
+    $('#lTitle').textContent='Choisis ton mot de passe'; $('#lSub').textContent='Ce mot de passe te servira pour te connecter au portail.';
+    showForm('#fNewPwd'); return;
+  }
+  if (recovering) return;
+  if (event==='SIGNED_IN' && session && !profil) setTimeout(()=>entrer(session), 0);
+  if (event==='SIGNED_OUT') { profil=null; showLogin(); }
+});
+
+async function entrer(session){
+  const uid = session.user.id;
+  const { data: p, error } = await sb.from('portail_profils').select('*').eq('user_id', uid).maybeSingle();
+  if (error){ showLogin(); return msg(frErr(error)); }
+  if (!p || !p.actif){
+    await sb.auth.signOut(); showLogin();
+    return msg("Ton compte n'est pas encore activé. Demande à la direction de t'ouvrir l'accès.");
+  }
+  profil = p;
+  const { data: a } = await sb.from('portail_applis').select('*').order('ordre');
+  applis = a || [];
+  const prenom = p.nom || p.email.split('@')[0];
+  $('#uNom').textContent = prenom;
+  $('#uRole').textContent = ROLES[p.role] || p.role;
+  $('#hello').textContent = 'Bonjour ' + prenom;
+  $('#tAdmin').classList.toggle('hidden', p.role!=='direction');
+  renderApps(); showApp(); onglet('pApps'); resetInact();
+}
+
+/* ---------- Mes applications ---------- */
+function renderApps(){
+  const g=$('#grid');
+  if (!applis.length){ g.innerHTML='<div class="empty">Aucune application ne t\'est encore attribuée. Demande à la direction de t\'ouvrir les accès.</div>'; return; }
+  g.innerHTML = applis.map(a=>{
+    const dispo = !!a.url;
+    const tag = dispo ? `a href="${esc(a.url)}" target="_blank" rel="noopener"` : 'div';
+    const end = dispo ? 'a' : 'div';
+    return `<${tag} class="tile${dispo?'':' off'}">
+      <div class="ic">${svg(a.icone)}</div>
+      <h3>${esc(a.nom)}</h3>
+      <p>${esc(a.description)}</p>
+      <div class="ft"><span>${dispo?'Ouvrir →':'Bientôt disponible'}</span>${a.sensible?`<span class="lock" title="Données confidentielles">${LOCK} Confidentiel</span>`:''}</div>
+    </${end}>`;
+  }).join('');
+}
+
+/* ---------- Onglets ---------- */
+function onglet(id){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.t===id));
+  ['pApps','pAdmin'].forEach(p=>$('#'+p).classList.toggle('hidden', p!==id));
+  if (id==='pAdmin') chargerAdmin();
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>onglet(b.dataset.t));
+
+/* ---------- Administration (direction) ---------- */
+async function chargerAdmin(){
+  const [{ data: users, error }, { data: apps }] = await Promise.all([
+    sb.from('portail_profils').select('*').order('nom', { nullsFirst:false }),
+    sb.from('portail_applis').select('*').order('ordre')
+  ]);
+  if (error) { $('#tUsers tbody').innerHTML = `<tr><td colspan="5">${esc(frErr(error))}</td></tr>`; return; }
+  applis = apps || applis;
+
+  $('#tUsers tbody').innerHTML = users.map(u=>{
+    const moi = u.user_id===profil.user_id, dir = u.role==='direction';
+    return `<tr data-id="${u.user_id}">
+      <td><b>${esc(u.nom||'—')}</b><br><span style="color:var(--mute);font-size:13px">${esc(u.email)}</span>${moi?' <span class="chip">toi</span>':''}</td>
+      <td><select class="r" ${moi?'disabled title="Tu ne peux pas modifier ton propre rôle"':''}>
+        ${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${u.role===k?'selected':''}>${v}</option>`).join('')}
+      </select></td>
+      <td><div class="apps">${applis.map(a=>`<label class="${dir?'dis':''}"><input type="checkbox" value="${esc(a.code)}" ${dir||(u.applis||[]).includes(a.code)?'checked':''} ${dir?'disabled':''}>${esc(a.nom)}</label>`).join('')}</div>
+        ${dir?'<div style="font-size:12px;color:var(--mute);margin-top:4px">La direction a accès à tout.</div>':''}</td>
+      <td><label class="sw"><input type="checkbox" class="act" ${u.actif?'checked':''} ${moi?'disabled':''}> ${u.actif?'Oui':'Non'}</label></td>
+      <td><button class="btn small sv">Enregistrer</button><span class="saved"></span></td>
+    </tr>`;
+  }).join('');
+
+  $('#tUsers tbody').querySelectorAll('tr').forEach(tr=>{
+    const sel = tr.querySelector('select.r');
+    sel.onchange = ()=>{ // la direction a tout : on grise les cases
+      const dir = sel.value==='direction';
+      tr.querySelectorAll('.apps input').forEach(i=>{ i.disabled=dir; i.parentElement.classList.toggle('dis',dir); if(dir) i.checked=true; });
+    };
+    tr.querySelector('.sv').onclick = async ()=>{
+      const id = tr.dataset.id, role = sel.value;
+      const appCodes = role==='direction' ? [] : [...tr.querySelectorAll('.apps input:checked')].map(i=>i.value);
+      const actif = tr.querySelector('.act').checked;
+      const patch = id===profil.user_id ? { applis: appCodes } : { role, applis: appCodes, actif };
+      const { error } = await sb.from('portail_profils').update(patch).eq('user_id', id);
+      const s = tr.querySelector('.saved');
+      s.style.color = error ? 'var(--warn)' : 'var(--ok)';
+      s.textContent = error ? frErr(error) : '✓ Enregistré';
+      if (!error) setTimeout(()=>s.textContent='', 2500);
+    };
+  });
+
+  $('#tApps tbody').innerHTML = applis.map(a=>`<tr data-code="${esc(a.code)}">
+      <td><b>${esc(a.nom)}</b>${a.sensible?' <span class="lock" style="color:var(--mute)">'+LOCK+'</span>':''}</td>
+      <td><input type="text" class="d" value="${esc(a.description)}"></td>
+      <td><input type="url" class="u" value="${esc(a.url||'')}" placeholder="https://…"></td>
+      <td><button class="btn small sv">Enregistrer</button><span class="saved"></span></td>
+    </tr>`).join('');
+  $('#tApps tbody').querySelectorAll('tr').forEach(tr=>{
+    tr.querySelector('.sv').onclick = async ()=>{
+      const url = tr.querySelector('.u').value.trim() || null;
+      const s = tr.querySelector('.saved');
+      if (url && !/^https:\/\//.test(url)) { s.style.color='var(--warn)'; s.textContent='Le lien doit commencer par https://'; return; }
+      const { error } = await sb.from('portail_applis').update({ url, description: tr.querySelector('.d').value.trim() }).eq('code', tr.dataset.code);
+      s.style.color = error ? 'var(--warn)' : 'var(--ok)';
+      s.textContent = error ? frErr(error) : '✓ Enregistré';
+      if (!error) setTimeout(()=>s.textContent='', 2500);
+    };
+  });
+}
+
+/* ---------- Démarrage ---------- */
+const { data: { session } } = await sb.auth.getSession();
+if (!recovering) { if (session) entrer(session); else showLogin(); }
+</script>
+</body>
+</html>
