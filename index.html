@@ -182,7 +182,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
 });
 
 const INACTIVITE_MIN = 30;           // déconnexion automatique après 30 min sans activité
-const ROLES = { direction:'Direction', bureau:'Bureau', superviseur:'Superviseur', agent:'Agent' };
+const ROLES = { direction:'Direction', bureau:'Bureau', operationnel:'Opérationnel' };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
