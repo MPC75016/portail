@@ -202,6 +202,19 @@ const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 
 let profil = null, applis = [], recovering = false;
 
+/* Connexion unique : les applis (paie, contrats, plannings, salaires, trésorerie…) sont sur la même adresse
+   mpc75016.github.io et lisent la même session « mpcAuth ». Une appli ouverte sans session renvoie ici avec ?retour=… */
+const RETOUR = (()=>{ try{
+  const r = new URLSearchParams(location.search).get('retour'); if (!r) return null;
+  const u = new URL(r, location.href);
+  return (u.origin===location.origin && u.pathname!==location.pathname) ? u.href : null;
+} catch(e){ return null; } })();
+if (RETOUR) $('#lSub').textContent = "Connecte-toi pour ouvrir l'application demandée.";
+const ACT = 'mpcActivite';                 // dernière activité, partagée par toutes les applis
+const lsGet = k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const lsSet = (k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+const inactif = ()=>{ const t=+lsGet(ACT)||0; return t && Date.now()-t > INACTIVITE_MIN*60000; };
+
 /* ---------- Messages ---------- */
 function msg(text, type='err'){ const m=$('#lMsg'); m.textContent=text; m.className='msg '+type; }
 function clearMsg(){ $('#lMsg').className='msg hidden'; }
@@ -251,14 +264,18 @@ $('#fNewPwd').addEventListener('submit', async e=>{
 $('#bOut').onclick = ()=> sortir();
 
 async function sortir(raison){
-  await sb.auth.signOut();
+  await sb.auth.signOut({ scope:'local' });
   profil=null; applis=[]; showLogin(); showForm('#fLogin');
   if (raison) msg(raison, 'ok');
 }
 
 /* Déconnexion automatique après inactivité */
-let tInact;
-function resetInact(){ clearTimeout(tInact); if (profil) tInact=setTimeout(()=>sortir('Tu as été déconnecté(e) après '+INACTIVITE_MIN+' minutes sans activité.'), INACTIVITE_MIN*60000); }
+let tInact, lastMark=0;
+function resetInact(){ const n=Date.now(); if (n-lastMark>10000){ lastMark=n; lsSet(ACT, String(n)); } verifInact(); }
+function verifInact(){ clearTimeout(tInact); if (!profil) return;
+  const reste = INACTIVITE_MIN*60000 - (Date.now() - (+lsGet(ACT)||Date.now()));
+  if (reste <= 0) return sortir('Tu as été déconnecté(e) après '+INACTIVITE_MIN+' minutes sans activité.');
+  tInact = setTimeout(verifInact, Math.min(reste, 60000)+500); }
 ['click','keydown','touchstart','scroll'].forEach(ev=>addEventListener(ev, resetInact, {passive:true}));
 
 /* ---------- Session ---------- */
@@ -282,6 +299,8 @@ async function entrer(session){
     return msg("Ton compte n'est pas encore activé. Demande à la direction de t'ouvrir l'accès.");
   }
   profil = p;
+  lastMark=0; resetInact();
+  if (RETOUR) { location.replace(RETOUR); return; }
   const { data: a } = await sb.from('portail_applis').select('*').order('ordre');
   applis = a || [];
   const prenom = p.nom || p.email.split('@')[0];
@@ -380,7 +399,10 @@ async function chargerAdmin(){
 
 /* ---------- Démarrage ---------- */
 const { data: { session } } = await sb.auth.getSession();
-if (!recovering) { if (session) entrer(session); else showLogin(); }
+if (!recovering) {
+  if (session && inactif()) { await sb.auth.signOut({ scope:'local' }); showLogin(); msg('Tu as été déconnecté(e) après '+INACTIVITE_MIN+' minutes sans activité.', 'ok'); }
+  else if (session) entrer(session); else showLogin();
+}
 </script>
 </body>
 </html>
