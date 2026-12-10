@@ -255,7 +255,7 @@ V.contrat=id=>{const c=get('contrat',id);if(!c)return'<div class="empty">Contrat
   return `<div class="tools"><a class="btn" href="#contrats">← Contrats</a><h2 class="sp">${esc(c.numero)} · ${esc(cl.nom)}</h2>
    <button class="btn" data-act="edit">Modifier</button><button class="btn" data-act="pdf">Contrat PDF</button><button class="btn" data-act="cdcpdf">Cahier des charges PDF</button><button class="btn" data-act="check">Check-list</button><button class="btn" data-act="dup">Dupliquer</button></div>
   <div class="grid2"><div class="card"><h3>Contrat <span class="tag ${ST_TAG[c.statut]||''}">${esc(c.statut)}</span> ${a?`<span class="tag ${a[1]}">${esc(a[0])}</span>`:''}</h3>
-   <table><tbody><tr><td class="mut">Objet</td><td>${esc(c.objet)}</td></tr><tr><td class="mut">Début</td><td>${fr(c.debut)||'—'}</td></tr>
+   <table><tbody><tr><td class="mut">Objet</td><td>${esc(c.objet)}</td></tr>${c.trameId&&trame(c.trameId)?`<tr><td class="mut">Trame</td><td>${esc(trame(c.trameId).nom)}</td></tr>`:''}<tr><td class="mut">Début</td><td>${fr(c.debut)||'—'}</td></tr>
    <tr><td class="mut">Durée</td><td>${indet(c)?'Indéterminée':num(c.duree)?num(c.duree)+' mois'+(c.tacite?' · reconduction tacite':''):'—'}${num(c.preavis)?' · préavis '+num(c.preavis)+' mois':''}${num(c.essai)?' · période probatoire '+num(c.essai)+' mois':''}</td></tr>
    <tr><td class="mut">Échéance</td><td>${indet(c)?'Aucune (résiliable avec préavis)':fr(echeance(c))||'—'}${c.statut==='Signé'&&num(c.preavis)?' <span class="mut">(dénonciation avant le '+fr(limitePreavis(c))+')</span>':''}</td></tr>
    <tr><td class="mut">Prix</td><td><b>${eur(prixContrat(c))} HT / mois</b> <span class="mut">soit ${eur(prixContrat(c)*12)} HT / an</span></td></tr>
@@ -265,7 +265,8 @@ V.contrat=id=>{const c=get('contrat',id);if(!c)return'<div class="empty">Contrat
    <h3 style="margin-top:12px">Sites</h3>${(c.siteIds||[]).map(s=>{const x=site(s);return `<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0"><span><b>${esc(x.nom)}</b><br><span class="mut">${esc(x.adresse||'')}</span></span><button class="btn s" data-fiche="${s}">Fiche mission</button></div>`}).join('')||'<p class="mut">Aucun site.</p>'}</div></div>
   <div class="card"><h3>Prestations</h3>${(c.prestations||[]).length?`<table class="stack"><thead><tr><th>Prestation</th><th>Site</th><th>Fréquence</th><th>Jours</th><th>Horaires</th><th class="n">Agents</th><th class="n">Prix HT / mois</th></tr></thead><tbody>${c.prestations.map(p=>`<tr><td data-l="Prestation">${esc(p.libelle)}</td><td data-l="Site">${p.siteId?esc(site(p.siteId).nom):'Tous'}</td><td data-l="Fréquence">${esc(p.freq)}</td><td data-l="Jours">${esc(joursTxt(p.jours))}</td><td data-l="Horaires">${esc(horTxt(p))}</td><td class="n" data-l="Agents">${num(p.agents)||''}</td><td class="n" data-l="Prix">${num(p.prix)?eur(p.prix):''}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Aucune prestation détaillée.</p>'}</div>
   <div class="card"><div class="tools"><h3 class="sp" style="margin:0">Cahier des charges</h3><button class="btn p" data-act="cdc">${cdc.zones.length?'Modifier le cahier des charges':'Créer le cahier des charges'}</button></div>
-   ${cdc.zones.length?cdc.zones.map(z=>`<p style="margin:10px 0 4px"><b>${esc(z.nom)}</b>${z.siteId?' <span class="mut">· '+esc(site(z.siteId).nom)+'</span>':''}</p><table><tbody>${(z.taches||[]).map(t=>`<tr><td>${esc(t.t)}</td><td class="mut" style="white-space:nowrap;width:170px">${esc(t.f)}</td></tr>`).join('')}</tbody></table>`).join(''):'<p class="mut">Pas encore de cahier des charges. Partez d\'un modèle (restaurant, bureaux, cuisine) et adaptez-le.</p>'}</div>
+   ${cdc.zones.length?cdc.zones.map(z=>`<p style="margin:10px 0 4px"><b>${esc(z.nom)}</b>${z.siteId?' <span class="mut">· '+esc(site(z.siteId).nom)+'</span>':''}</p><table><tbody>${(z.taches||[]).map(t=>`<tr><td>${esc(t.t)}</td><td class="mut" style="white-space:nowrap;width:170px">${esc(t.f)}</td></tr>`).join('')}</tbody></table>`).join(''):'<p class="mut">Pas encore de cahier des charges. Partez d\'une trame (Burger King, brasserie, bureaux…) et adaptez-le.</p>'}</div>
+  ${(c.clauses||[]).length?`<div class="card"><h3>Clauses spécifiques</h3>${c.clauses.map(x=>`<p><b>${esc(x.titre)}</b><br>${nl(x.texte)}</p>`).join('')}</div>`:''}
   ${c.conditions?`<div class="card"><h3>Conditions particulières</h3><p>${nl(c.conditions)}</p></div>`:''}${c.notes?`<div class="card"><h3>Notes internes</h3><p>${nl(c.notes)}</p></div>`:''}
   <div class="tools noprint"><span class="sp"></span><button class="btn d" data-act="del">Supprimer ce contrat</button></div>`};
 
@@ -292,6 +293,82 @@ V.reglages=()=>{const p=P();const f=(k,l,ph)=>`<label>${l}<input name="${k}" val
    <label>Clause de révision des prix<textarea name="revision">${esc(p.revision)}</textarea></label>
    <div class="tools" style="margin-top:14px"><button class="btn p">Enregistrer</button></div></form>`};
 
+
+/* ---------- Trames de contrat (modèles modifiables) ---------- */
+const JALL=['Lu','Ma','Me','Je','Ve','Sa','Di'];
+const Zs=M=>M.map(z=>({nom:z.nom,siteId:'',taches:z.taches.map(([t,f])=>({t,f}))}));
+const Pr=(libelle,freq,jours,agents)=>({libelle,freq,jours:jours||[],debut:'',fin:'',agents:agents||'',prix:''});
+const BRASSERIE=[
+ {nom:'Salle et bar',taches:[['Balayage et lavage des sols','Chaque passage'],['Nettoyage des tables, chaises et banquettes','Chaque passage'],['Nettoyage du comptoir et de la façade du bar (hors matériel de bar)','Chaque passage'],['Vidage des corbeilles et remplacement des sacs','Chaque passage'],['Nettoyage des traces sur portes, vitres intérieures et miroirs','Chaque passage'],['Dépoussiérage des décorations, cadres et luminaires accessibles','Hebdomadaire'],['Nettoyage des plinthes','Hebdomadaire'],['Nettoyage approfondi des banquettes et assises','Mensuel']]},
+ {nom:'Cuisine',taches:[['Dégraissage des sols et nettoyage des siphons','Chaque passage'],['Nettoyage des plans de travail et parois accessibles','Chaque passage'],['Nettoyage extérieur des équipements (éteints et froids)','Hebdomadaire'],['Lessivage des murs et faïences','Hebdomadaire'],['Dégraissage des hottes et filtres','Mensuel']]},
+ {nom:'Plonge',taches:[['Nettoyage et désinfection du sol de la plonge','Chaque passage'],['Nettoyage des éviers et du meuble de plonge','Chaque passage']]},
+ {nom:'Sanitaires clients et personnel',taches:[['Nettoyage et désinfection des WC, urinoirs et lavabos','Chaque passage'],['Lavage et désinfection des sols','Chaque passage'],['Nettoyage des miroirs et robinetteries','Chaque passage'],['Réapprovisionnement des consommables (papier, savon, essuie-mains)','Chaque passage'],['Détartrage des sanitaires','Hebdomadaire']]},
+ {nom:'Terrasse et extérieur',taches:[['Ramassage des déchets et balayage de la terrasse','Chaque passage'],['Nettoyage du mobilier de terrasse','Hebdomadaire'],['Nettoyage haute pression (Kärcher) de la terrasse','À la demande']]},
+ {nom:'Réserves et chambres froides',taches:[['Balayage et lavage des sols des réserves','Hebdomadaire'],['Nettoyage des chambres froides (sols, parois, étagères vidées)','Mensuel']]},
+ {nom:'Vestiaires, locaux du personnel et local poubelles',taches:[['Balayage et lavage des sols','Chaque passage'],['Vidage des corbeilles','Chaque passage'],['Lavage du local poubelles et des conteneurs','Hebdomadaire']]},
+ {nom:'Vitrerie',taches:[['Vitres et devanture côté intérieur','Hebdomadaire'],['Vitres et devanture côté extérieur (accessibles sans nacelle)','Mensuel']]}];
+const BASE_T={objet:'Nettoyage et entretien des locaux',dureeType:'indeterminee',duree:12,tacite:true,preavis:2,essai:3,delai:30,produits:'client',produitsExc:'Nettoyeur haute pression (Kärcher) et matériel de nettoyage des vitres',signElec:false,conditions:'',clauses:[]};
+const TRAMES0=[
+ {...BASE_T,id:'t-bk',nom:'Burger King / fast-food',desc:'Check-list type Burger King (13 zones), passage quotidien 7 j/7',objet:'Nettoyage et entretien du restaurant',
+  prestations:[Pr('Entretien quotidien du restaurant (salle, cuisine, sanitaires, extérieurs)','Quotidien',JALL,1),Pr('Nettoyage des vitres','Hebdomadaire')],cdc:{zones:Zs(FF())},
+  clauses:[{titre:'Standards de l\'enseigne et audits',texte:'Le Prestataire réalise les Prestations dans le respect des standards d\'hygiène et de propreté de l\'enseigne que le Client lui communique par écrit. Le Client transmet au Prestataire les résultats des audits de l\'enseigne portant sur la propreté. Les points relevant des Prestations font l\'objet d\'une action corrective dans les quarante-huit (48) heures.'}]},
+ {...BASE_T,id:'t-brasserie',nom:'Brasserie',desc:'Salle, bar, cuisine, plonge, terrasse, réserves — passage quotidien 7 j/7',objet:'Nettoyage et entretien de la brasserie',
+  prestations:[Pr('Entretien quotidien (salle, bar, cuisine, sanitaires, terrasse)','Quotidien',JALL,1),Pr('Vitrerie','Mensuel')],cdc:{zones:Zs(BRASSERIE)}},
+ {...BASE_T,id:'t-restaurant',nom:'Restaurant',desc:'Restaurant traditionnel — passage du lundi au samedi',objet:'Nettoyage et entretien du restaurant',
+  prestations:[Pr('Entretien courant des locaux','Quotidien',['Lu','Ma','Me','Je','Ve','Sa'],1)],cdc:{zones:Zs(MODELES['Restaurant'])}},
+ {...BASE_T,id:'t-bureaux',nom:'Bureaux',desc:'Bureaux et locaux tertiaires — passage du lundi au vendredi',objet:'Nettoyage et entretien des bureaux',
+  prestations:[Pr('Entretien courant des bureaux','Quotidien',['Lu','Ma','Me','Je','Ve'],1),Pr('Vitrerie','Mensuel')],cdc:{zones:Zs(MODELES['Bureaux'])}},
+ {...BASE_T,id:'t-cuisine',nom:'Cuisine professionnelle',desc:'Nettoyage approfondi de cuisine (dégraissage, hottes, chambres froides)',objet:'Nettoyage de la cuisine professionnelle',
+  prestations:[Pr('Nettoyage de la cuisine','Hebdomadaire',[],1)],cdc:{zones:Zs(MODELES['Nettoyage de cuisine professionnelle'])}}];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const trameBase=id=>TRAMES0.find(t=>t.id===id);
+function trames(){const S=new Map(all('trame').map(t=>[t.id,t]));const L=TRAMES0.map(t=>S.get(t.id)||t);all('trame').forEach(t=>{if(!trameBase(t.id))L.push(t)});return L.filter(t=>!t.supprime)}
+const trame=id=>trames().find(t=>t.id===id);
+const CHAMPS_T=['objet','dureeType','duree','tacite','preavis','essai','delai','produits','produitsExc','signElec','conditions','clauses','prestations','cdc'];
+function trameVersContrat(t,c){const x=clone(t);CHAMPS_T.forEach(k=>{if(x[k]!==undefined)c[k]=x[k]});c.prestations=(c.prestations||[]).map(p=>({...p,siteId:''}));c.cdc=c.cdc||{zones:[]};c.cdc.zones.forEach(z=>z.siteId='');c.clauses=c.clauses||[];c.trameId=t.id;return c}
+
+/* éditeur de clauses spécifiques (partagé contrat / trame) */
+function editeurClauses(w,arr){const maj=()=>{w.innerHTML=arr.map((x,i)=>`<div class="card" style="padding:10px;margin:6px 0"><div class="row"><input data-clt="${i}" value="${esc(x.titre)}" placeholder="Titre de l'article (ex. Standards de l'enseigne)" style="flex:1;font-weight:600"><button type="button" class="btn s d" data-clrm="${i}">Supprimer</button></div><textarea data-clx="${i}" placeholder="Texte de la clause" style="margin-top:6px;min-height:80px">${esc(x.texte)}</textarea></div>`).join('')||'<p class="mut">Aucune clause spécifique.</p>';
+  w.querySelectorAll('[data-clt]').forEach(x=>x.oninput=()=>arr[+x.dataset.clt].titre=x.value);
+  w.querySelectorAll('[data-clx]').forEach(x=>x.oninput=()=>arr[+x.dataset.clx].texte=x.value);
+  w.querySelectorAll('[data-clrm]').forEach(x=>x.onclick=()=>{arr.splice(+x.dataset.clrm,1);maj()})};
+  maj();return()=>{arr.push({titre:'',texte:''});maj();const L=w.querySelectorAll('[data-clt]');L[L.length-1].focus()}}
+
+V.trames=()=>{const L=trames();
+  return `<div class="tools"><h2 class="sp">Trames de contrat</h2><button class="btn p" id="addTr">+ Nouvelle trame</button></div>
+  <p class="lead">Une trame est un contrat type : prestations, durée, préavis, produits, clauses spécifiques et cahier des charges. Choisissez-la en créant un contrat : tout est pré-rempli, puis vous adaptez ce contrat sans toucher à la trame. Modifier une trame ne change pas les contrats déjà créés.</p>
+  ${L.map(t=>{const base=trameBase(t.id),modif=base&&all('trame').some(x=>x.id===t.id),nz=(t.cdc&&t.cdc.zones||[]).length,nt=(t.cdc&&t.cdc.zones||[]).reduce((a,z)=>a+(z.taches||[]).length,0),nc=contrats().filter(c=>c.trameId===t.id).length;
+   return `<div class="card"><div class="tools" style="margin:0"><div class="sp"><b style="font-size:16px">${esc(t.nom)}</b> ${base?(modif?'<span class="tag t-info">Trame de base modifiée</span>':'<span class="tag">Trame de base</span>'):'<span class="tag t-ok">Trame personnalisée</span>'}<br><span class="mut">${esc(t.desc||'')}</span></div></div>
+    <p class="mut" style="margin:8px 0">${(t.prestations||[]).length} prestation(s) : ${esc((t.prestations||[]).map(p=>p.libelle+' ('+p.freq.toLowerCase()+')').join(' · '))}<br>Cahier des charges : ${nz} zone(s), ${nt} tâche(s)${(t.clauses||[]).length?' · '+(t.clauses.length)+' clause(s) spécifique(s)':''} · ${t.dureeType==='indeterminee'?'durée indéterminée':'durée '+num(t.duree)+' mois'} · préavis ${num(t.preavis)} mois${nc?' · utilisée par '+nc+' contrat(s)':''}</p>
+    <div class="tools" style="margin:0"><button class="btn s p" data-trm="${t.id}">Modifier la trame</button><button class="btn s" data-trcdc="${t.id}">Cahier des charges</button><button class="btn s" data-trpdf="${t.id}">Aperçu du cahier des charges</button><button class="btn s" data-trdup="${t.id}">Dupliquer</button><span class="sp"></span>${modif?`<button class="btn s" data-trraz="${t.id}">Revenir à la version d'origine</button>`:''}<button class="btn s d" data-trdel="${t.id}">Supprimer</button></div></div>`}).join('')||'<div class="empty">Aucune trame.</div>'}
+  ${(()=>{const D=TRAMES0.filter(t=>(get('trame',t.id)||{}).supprime);return D.length?`<p class="mut">Trames de base supprimées : ${D.map(t=>`${esc(t.nom)} <button class="btn s" data-trraz="${t.id}">Rétablir</button>`).join(' ')}</p>`:''})()}`};
+
+function enregTrame(t){put('trame',t)}
+function formTrame(t0){const n=!t0;const t=t0?clone(t0):{...clone(BASE_T),id:uid(),nom:'',desc:'',prestations:[Pr('Entretien courant des locaux','Quotidien',['Lu','Ma','Me','Je','Ve'],1)],cdc:{zones:[]}};t.clauses=t.clauses||[];
+  const b=ouvrir(`<h3>${n?'Nouvelle trame':'Trame · '+esc(t.nom)}</h3><form class="form" id="ftr">
+   <div class="two"><label>Nom de la trame *<input name="nom" required value="${esc(t.nom)}" placeholder="ex. Brasserie Bertrand, Au Bureau…"></label><label>Description courte<input name="desc" value="${esc(t.desc)}"></label></div>
+   <label>Objet du contrat<input name="objet" value="${esc(t.objet)}"></label>
+   <div class="three"><label>Durée<select name="dureeType" id="trDT">${opt('indeterminee','Indéterminée',t.dureeType==='indeterminee')}${opt('determinee','Déterminée',t.dureeType!=='indeterminee')}</select></label><label class="trDet">Durée (mois)<input name="duree" inputmode="numeric" value="${esc(t.duree)}"></label><label class="trDet" style="display:flex;gap:8px;align-items:center;margin-top:30px"><input type="checkbox" name="tacite" ${t.tacite?'checked':''} style="min-height:auto"> Reconduction tacite</label></div>
+   <div class="three"><label>Préavis (mois)<input name="preavis" inputmode="numeric" value="${esc(t.preavis)}"></label><label>Période probatoire (mois)<input name="essai" inputmode="numeric" value="${esc(t.essai)}"></label><label>Délai de paiement (jours)<input name="delai" inputmode="numeric" value="${esc(t.delai)}"></label></div>
+   <div class="two"><label>Produits et matériel fournis par<select name="produits">${opt('client','Le Client',t.produits==='client')}${opt('prestataire','MADY PROCLEAN',t.produits==='prestataire')}${opt('mixte','Le Client (produits) et MADY PROCLEAN (matériel)',t.produits==='mixte')}</select></label><label>Exceptions / précisions<input name="produitsExc" value="${esc(t.produitsExc)}"></label></div>
+   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="signElec" ${t.signElec?'checked':''} style="min-height:auto"> Signature électronique</label>
+   <h3 style="margin-top:16px">Prestations par défaut</h3><p class="mut" style="margin:0 0 6px">Les prix et horaires peuvent rester vides : ils se renseignent dans chaque contrat.</p><div id="trPr"></div><button type="button" class="btn s" id="trAddPr">+ Prestation</button>
+   <h3 style="margin-top:16px">Clauses spécifiques</h3><p class="mut" style="margin:0 0 6px">Articles ajoutés au contrat pour ce type de client (ex. audits de l'enseigne, horaires imposés, badge…).</p><div id="trCl"></div><button type="button" class="btn s" id="trAddCl">+ Clause</button>
+   <label style="margin-top:14px">Conditions particulières par défaut<textarea name="conditions">${esc(t.conditions)}</textarea></label>
+   <p class="mut">Le cahier des charges de la trame se modifie avec le bouton « Cahier des charges » de la liste des trames.</p>
+   <div class="tools" style="margin-top:10px"><button class="btn p">Enregistrer la trame</button><button type="button" class="btn" data-close>Annuler</button></div></form>`,true);
+  const majDT=()=>b.querySelectorAll('.trDet').forEach(x=>x.style.visibility=b.querySelector('#trDT').value==='determinee'?'':'hidden');b.querySelector('#trDT').onchange=majDT;majDT();
+  const majPr=()=>{const w=b.querySelector('#trPr');w.innerHTML=t.prestations.map((p,i)=>`<div class="card" style="padding:10px;margin:6px 0"><div class="row"><input data-tp="${i}" data-k="libelle" value="${esc(p.libelle)}" placeholder="Prestation" style="flex:2;min-width:200px"><select data-tp="${i}" data-k="freq">${FREQS.filter(f=>f!=='Chaque passage').map(f=>opt(f,f,f===p.freq)).join('')}</select>
+     <input type="time" data-tp="${i}" data-k="debut" value="${esc(p.debut)}"><input type="time" data-tp="${i}" data-k="fin" value="${esc(p.fin)}"><input data-tp="${i}" data-k="agents" value="${esc(p.agents)}" placeholder="Agents" style="width:70px"><input data-tp="${i}" data-k="prix" value="${esc(p.prix)}" placeholder="Prix HT/mois" inputmode="decimal" style="width:110px"><button type="button" class="btn s d" data-tprm="${i}" aria-label="Supprimer">✕</button></div>
+     <div class="row" style="margin-top:6px">${JOURS.map(j=>`<label class="chip" style="margin:0"><input type="checkbox" data-tpj="${i}" value="${j}" ${(p.jours||[]).includes(j)?'checked':''} style="min-height:auto">${j}</label>`).join('')}</div></div>`).join('')||'<p class="mut">Aucune prestation.</p>';
+    w.querySelectorAll('[data-tp]').forEach(x=>x.oninput=x.onchange=()=>t.prestations[+x.dataset.tp][x.dataset.k]=x.value);
+    w.querySelectorAll('[data-tpj]').forEach(x=>x.onchange=()=>{t.prestations[+x.dataset.tpj].jours=[...w.querySelectorAll(`[data-tpj="${x.dataset.tpj}"]:checked`)].map(y=>y.value)});
+    w.querySelectorAll('[data-tprm]').forEach(x=>x.onclick=()=>{t.prestations.splice(+x.dataset.tprm,1);majPr()})};majPr();
+  b.querySelector('#trAddPr').onclick=()=>{t.prestations.push(Pr('','Mensuel'));majPr()};
+  b.querySelector('#trAddCl').onclick=editeurClauses(b.querySelector('#trCl'),t.clauses);
+  b.querySelector('#ftr').onsubmit=e=>{e.preventDefault();const d=formData(e.target);Object.assign(t,d,{nom:d.nom.trim(),tacite:!!d.tacite,signElec:!!d.signElec,duree:num(d.duree),preavis:num(d.preavis),essai:num(d.essai),delai:num(d.delai)});
+    t.prestations=t.prestations.filter(p=>p.libelle.trim());t.clauses=t.clauses.filter(x=>x.titre.trim()||x.texte.trim());enregTrame(t);fermer();render();toast('Trame enregistrée')}}
+
 /* ---------- Formulaires ---------- */
 function formClient(c){const n=!c;c=c||{id:uid(),nom:''};const b=ouvrir(`<h3>${n?'Nouveau client':'Modifier le client'}</h3><form class="form" id="fcl">
   <div class="two"><label>Raison sociale *<input name="nom" required value="${esc(c.nom)}"></label><label>N° client (EBP)<input name="code" value="${esc(c.code)}"></label></div>
@@ -311,10 +388,11 @@ function formSite(s,cid){const n=!s;s=s||{id:uid(),clientId:cid,nom:''};const b=
   b.querySelector('#fsi').onsubmit=e=>{e.preventDefault();Object.assign(s,formData(e.target));put('site',s);fermer();render();toast('Site enregistré')};
   const d=b.querySelector('#delSi');if(d)d.onclick=()=>{if(contrats().some(x=>(x.siteIds||[]).includes(s.id)))return toast('Ce site figure dans un contrat : retirez-le du contrat d\'abord.');ask('Supprimer le site '+s.nom+' ?',()=>{del('site',s.id);render()})}}
 
-function formContrat(c){const n=!c,p=P();c=c?JSON.parse(JSON.stringify(c)):{id:uid(),numero:nouveauNumero(),statut:'Brouillon',objet:'Nettoyage et entretien des locaux',debut:'',dureeType:'indeterminee',duree:p.duree,tacite:true,preavis:p.preavis,essai:3,delai:p.delaiPaiement,produits:'client',produitsExc:'Nettoyeur haute pression (Kärcher) et matériel de nettoyage des vitres',prestations:[],siteIds:[],cdc:{zones:[]}};
+function formContrat(c,nouveau){const n=!c||!!nouveau,p=P();c=c?JSON.parse(JSON.stringify(c)):{id:uid(),numero:nouveauNumero(),statut:'Brouillon',objet:'Nettoyage et entretien des locaux',debut:'',dureeType:'indeterminee',duree:p.duree,tacite:true,preavis:p.preavis,essai:3,delai:p.delaiPaiement,produits:'client',produitsExc:'Nettoyeur haute pression (Kärcher) et matériel de nettoyage des vitres',prestations:[],siteIds:[],cdc:{zones:[]}};
   const cls=all('client').sort((a,b)=>a.nom.localeCompare(b.nom));
   if(!cls.length)return toast('Ajoutez d\'abord un client (onglet Clients et sites).');
   const b=ouvrir(`<h3>${n?'Nouveau contrat':'Modifier le contrat '+esc(c.numero)}</h3><form class="form" id="fct">
+   ${n?`<label>Trame de départ<select id="ctTr">${opt('','— Contrat vierge —')}${trames().map(t=>opt(t.id,t.nom+(t.desc?' — '+t.desc:''),t.id===c.trameId)).join('')}</select></label><p class="mut" style="margin:2px 0 8px">La trame pré-remplit prestations, durée, clauses et cahier des charges. Vous pouvez tout adapter pour ce contrat.</p>`:''}
    <div class="three"><label>N° de contrat<input name="numero" required value="${esc(c.numero)}"></label><label>Client *<select name="clientId" id="ctCl" required>${opt('','Choisir…')}${cls.map(x=>opt(x.id,x.nom,x.id===c.clientId)).join('')}</select></label><label>Statut<select name="statut">${STATUTS.map(s=>opt(s,s,s===c.statut)).join('')}</select></label></div>
    <label>Sites concernés</label><div id="ctSites" class="row" style="margin-top:4px"></div>
    <label>Objet<input name="objet" value="${esc(c.objet)}"></label>
@@ -327,7 +405,8 @@ function formContrat(c){const n=!c,p=P();c=c?JSON.parse(JSON.stringify(c)):{id:u
    <h3 style="margin-top:18px">Prestations et prix</h3><p class="mut" style="margin:0 0 6px">Une ligne par prestation (entretien quotidien, vitrerie mensuelle…). Le prix mensuel du contrat est la somme des lignes.</p>
    <div id="ctPr"></div><button type="button" class="btn s" id="ctAddPr" style="margin-top:6px">+ Ajouter une prestation</button>
    <div class="two"><label>Prix mensuel HT si non détaillé par ligne<input name="prixHT" inputmode="decimal" value="${esc(c.prixHT)}"></label><label>Total mensuel HT<input id="ctTot" disabled></label></div>
-   <label>Conditions particulières (reprises dans le contrat)<textarea name="conditions">${esc(c.conditions)}</textarea></label>
+   <h3 style="margin-top:18px">Clauses spécifiques</h3><div id="ctCla"></div><button type="button" class="btn s" id="ctAddCla">+ Clause</button>
+   <label style="margin-top:12px">Conditions particulières (reprises dans le contrat)<textarea name="conditions">${esc(c.conditions)}</textarea></label>
    <label>Notes internes (non imprimées)<textarea name="notes">${esc(c.notes)}</textarea></label>
    <p class="err" id="ctErr"></p>
    <div class="tools" style="margin-top:10px"><button class="btn p">Enregistrer</button><button type="button" class="btn" data-close>Annuler</button></div></form>`,true);
@@ -347,15 +426,18 @@ function formContrat(c){const n=!c,p=P();c=c?JSON.parse(JSON.stringify(c)):{id:u
   b.querySelector('#ctAddPr').onclick=()=>{c.prestations.push({libelle:c.prestations.length?'':'Entretien courant des locaux',freq:c.prestations.length?'Mensuel':'Quotidien',jours:c.prestations.length?[]:['Lu','Ma','Me','Je','Ve','Sa'],debut:'',fin:'',agents:1,prix:'',siteId:''});majPr()};
   const majDT=()=>b.querySelectorAll('.ctDet').forEach(x=>x.style.display=b.querySelector('#ctDT').value==='determinee'?'':'none');b.querySelector('#ctDT').onchange=majDT;majDT();
   b.querySelector('[name=prixHT]').oninput=majTot;majSites();majPr();
+  c.clauses=c.clauses||[];b.querySelector('#ctAddCla').onclick=editeurClauses(b.querySelector('#ctCla'),c.clauses);
+  const tr=b.querySelector('#ctTr');if(tr)tr.onchange=()=>{const t=trame(tr.value),f=b.querySelector('#fct');const x={id:c.id,numero:f.numero.value,statut:f.statut.value,clientId:f.clientId.value,siteIds:c.siteIds||[],debut:f.debut.value,objet:'Nettoyage et entretien des locaux',dureeType:'indeterminee',duree:p.duree,tacite:true,preavis:p.preavis,essai:3,delai:p.delaiPaiement,produits:'client',produitsExc:'',prestations:[],cdc:{zones:[]},clauses:[]};
+    if(t)trameVersContrat(t,x);else x.trameId='';formContrat(x,true)};
   b.querySelector('#fct').onsubmit=e=>{e.preventDefault();const d=formData(e.target),err=b.querySelector('#ctErr');
     if(!d.clientId){err.textContent='Choisissez le client.';return}
     if(contrats().some(x=>x.numero===d.numero.trim()&&x.id!==c.id)){err.textContent='Ce n° de contrat existe déjà.';return}
     Object.assign(c,d,{numero:d.numero.trim(),tacite:!!d.tacite,signElec:!!d.signElec,duree:num(d.duree),preavis:num(d.preavis),essai:num(d.essai),delai:num(d.delai),prixHT:num(d.prixHT)});
-    c.prestations=c.prestations.filter(p=>p.libelle||num(p.prix));put('contrat',c);republier(c.id);fermer();location.hash='#contrat/'+c.id;render();toast('Contrat enregistré')}}
+    c.prestations=c.prestations.filter(p=>p.libelle||num(p.prix));c.clauses=(c.clauses||[]).filter(x=>(x.titre||'').trim()||(x.texte||'').trim());put('contrat',c);republier(c.id);fermer();location.hash='#contrat/'+c.id;render();toast('Contrat enregistré')}}
 
-function editeurCdc(c){const cdc=JSON.parse(JSON.stringify(c.cdc||{zones:[]}));
-  const b=ouvrir(`<h3>Cahier des charges · ${esc(c.numero)} · ${esc(client(c.clientId).nom)}</h3>
-   <div class="tools"><span class="mut">Partir d'un modèle :</span>${Object.keys(MODELES).map(m=>`<button type="button" class="btn s" data-mod="${esc(m)}">${esc(m)}</button>`).join('')}
+function editeurCdc(c,save){const cdc=JSON.parse(JSON.stringify(c.cdc||{zones:[]}));
+  const b=ouvrir(`<h3>Cahier des charges · ${c.numero?esc(c.numero)+' · '+esc(client(c.clientId).nom):'trame '+esc(c.nom)}</h3>
+   <div class="tools"><span class="mut">Ajouter les zones d'une trame :</span>${trames().filter(t=>t.id!==c.id).map(t=>`<button type="button" class="btn s" data-mod="${esc(t.id)}">${esc(t.nom)}</button>`).join('')}
     <select id="cdcCopy"><option value="">Copier depuis un autre contrat…</option>${contrats().filter(x=>x.id!==c.id&&(x.cdc||{}).zones&&x.cdc.zones.length).map(x=>opt(x.id,x.numero+' · '+client(x.clientId).nom)).join('')}</select></div>
    <div id="cdcZ"></div><button type="button" class="btn s" id="cdcAddZ">+ Ajouter une zone</button>
    <div class="tools" style="margin-top:14px"><button class="btn p" id="cdcOk">Enregistrer</button><button class="btn" data-close>Annuler</button></div>`,true);
@@ -375,10 +457,10 @@ function editeurCdc(c){const cdc=JSON.parse(JSON.stringify(c.cdc||{zones:[]}));
     w.querySelectorAll('[data-zrm]').forEach(x=>x.onclick=()=>{cdc.zones.splice(+x.dataset.zrm,1);maj()});
     w.querySelectorAll('[data-zu]').forEach(x=>x.onclick=()=>{const i=+x.dataset.zu;if(i>0){[cdc.zones[i-1],cdc.zones[i]]=[cdc.zones[i],cdc.zones[i-1]];maj()}})};
   const ajoute=Z=>{Z.forEach(z=>cdc.zones.push(JSON.parse(JSON.stringify(z))));maj()};
-  b.querySelectorAll('[data-mod]').forEach(x=>x.onclick=()=>ajoute(MODELES[x.dataset.mod].map(z=>({nom:z.nom,siteId:'',taches:z.taches.map(([t,f])=>({t,f}))}))));
+  b.querySelectorAll('[data-mod]').forEach(x=>x.onclick=()=>ajoute(((trame(x.dataset.mod)||{}).cdc||{zones:[]}).zones.map(z=>({...z,siteId:''}))));
   b.querySelector('#cdcCopy').onchange=e=>{const x=get('contrat',e.target.value);if(x)ajoute(x.cdc.zones.map(z=>({...z,siteId:''})));e.target.value=''};
   b.querySelector('#cdcAddZ').onclick=()=>{cdc.zones.push({nom:'',siteId:'',taches:[{t:'',f:'Chaque passage'}]});maj()};
-  b.querySelector('#cdcOk').onclick=()=>{cdc.zones=cdc.zones.map(z=>({...z,nom:z.nom.trim()||'Zone',taches:(z.taches||[]).filter(t=>t.t.trim())})).filter(z=>z.taches.length||z.nom!=='Zone');c.cdc=cdc;put('contrat',c);republier(c.id);fermer();render();toast('Cahier des charges enregistré')};
+  b.querySelector('#cdcOk').onclick=()=>{cdc.zones=cdc.zones.map(z=>({...z,nom:z.nom.trim()||'Zone',taches:(z.taches||[]).filter(t=>t.t.trim())})).filter(z=>z.taches.length||z.nom!=='Zone');c.cdc=cdc;if(save)save(c);else{put('contrat',c);republier(c.id)}fermer();render();toast('Cahier des charges enregistré')};
   maj()}
 
 /* ---------- Fiche mission ---------- */
@@ -425,7 +507,7 @@ function imprimer(html,titre){const w=window.open('','_blank');if(!w){toast('Aut
   w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titre||'Document')}</title><style>${PRINT_CSS}</style></head><body>${html}<script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);w.document.close()}
 const entete=t=>{const p=P();return `<div class="hd"><div><h1>${esc(t)}</h1></div><div style="text-align:right;font-size:9pt;white-space:nowrap;flex:0 0 auto"><img src="${new URL('../logo.jpg',location.href).href}" alt=""><br><b>${esc(p.raison)}</b><br>${esc(p.adresse)}<br>${esc(p.cpVille)}</div></div>`};
 function htmlCdc(c,seul,checklist){const z=(c.cdc||{}).zones||[];
-  return `${seul?entete(checklist?'Check-list de nettoyage':'Cahier des charges'):'<h1 class="pb">Annexe 2 · Cahier des charges</h1>'}<p><b>${esc(client(c.clientId).nom)}</b> · ${(c.siteIds||[]).map(s=>esc(site(s).nom)).join(', ')} · contrat ${esc(c.numero)}</p>
+  return `${seul?entete(checklist?'Check-list de nettoyage':'Cahier des charges'):'<h1 class="pb">Annexe 2 · Cahier des charges</h1>'}${c.clientId?`<p><b>${esc(client(c.clientId).nom)}</b> · ${(c.siteIds||[]).map(s=>esc(site(s).nom)).join(', ')} · contrat ${esc(c.numero)}</p>`:`<p><b>Modèle — ${esc(c.numero)}</b></p>`}
   ${checklist?'<p>Date : ………………… &nbsp; Agent(s) : ……………………………… &nbsp; Contrôlé par : ………………………</p>':''}
   ${z.length?z.map(x=>`<table style="break-inside:avoid"><thead><tr><th colspan="3" style="text-align:center;font-size:11pt;background:#cfe3e3">${esc(x.nom.toUpperCase())}${x.siteId?' · '+esc(site(x.siteId).nom):''}</th></tr><tr><th style="width:44%">Désignation</th><th style="width:18%">Fréquence</th><th>${checklist?'Fait ✓ / Observations':'Observations'}</th></tr></thead><tbody>${(x.taches||[]).map(t=>`<tr><td>${esc(t.t)}</td><td>${esc(t.f)}</td><td></td></tr>`).join('')}</tbody></table>`).join(''):'<p>Cahier des charges à compléter.</p>'}
   ${checklist?'<h3>Observations générales</h3><div class="box" style="min-height:90px"></div>':'<p class="mut">« Chaque passage » / « Quotidien » : à chaque intervention prévue à l\'Annexe 1. Toute tâche non prévue au présent cahier des charges fait l\'objet d\'un devis préalable accepté par écrit.</p>'}`}
@@ -473,6 +555,7 @@ function htmlContrat(c){const p=P(),cl=client(c.clientId),S=(c.siteIds||[]).map(
   ${A('Confidentialité',`<p>Chacune des Parties s'engage, pour elle-même et pour son personnel, à garder strictement confidentielles les Informations confidentielles et à ne les utiliser que pour l'exécution du Contrat. Cette obligation demeure pendant cinq (5) ans après la fin du Contrat.</p>`)}
   ${A('Sous-traitance et cession',`<p>Le Prestataire peut confier une partie des Prestations à des entreprises qualifiées, sous sa responsabilité et après en avoir informé le Client. Le Contrat ne peut être cédé par l'une des Parties sans l'accord écrit de l'autre.</p>`)}
   ${A('Indépendance des Parties',`<p>Les Parties sont et demeurent des partenaires commerciaux indépendants. Aucune d'elles ne peut engager l'autre ni être considérée comme son mandataire.</p>`)}
+  ${(c.clauses||[]).filter(x=>x.titre||x.texte).map(x=>A(esc(x.titre||'Clause particulière'),`<p>${nl(x.texte)}</p>`)).join('')}
   ${c.conditions?A('Conditions particulières',`<p>${nl(c.conditions)}</p>`):''}
   ${A('Notifications',`<p>Les notifications prévues au Contrat sont faites par lettre recommandée avec avis de réception aux adresses figurant en tête du Contrat. Les échanges courants peuvent être faits par courriel aux adresses indiquées à l'Annexe 1. Chaque Partie informe l'autre de tout changement d'adresse.</p>`)}
   ${A('Intégralité',`<p>Le Contrat et ses annexes expriment l'intégralité de l'accord des Parties sur son objet et remplacent tout engagement antérieur. Toute modification fait l'objet d'un avenant écrit signé par les Parties. Si une clause était déclarée nulle, les autres clauses resteraient en vigueur.</p>`)}
@@ -497,7 +580,7 @@ function htmlFiche(d,lien){return `<div class="hd"><div><h1>Fiche mission · ${e
   ${d.securite?`<h2>Sécurité</h2><div class="box">${nl(d.securite)}</div>`:''}<p class="mut" style="margin-top:14px">En cas de problème, prévenez votre superviseur ou le bureau${d.bureau?' : '+esc(d.bureau):''}.</p>`}
 
 /* ---------- Rendu et évènements ---------- */
-const NAV=[['suivi','Suivi'],['contrats','Contrats'],['clients','Clients et sites'],['fiches','Fiches mission'],['reglages','Réglages']];
+const NAV=[['suivi','Suivi'],['contrats','Contrats'],['clients','Clients et sites'],['fiches','Fiches mission'],['trames','Trames'],['reglages','Réglages']];
 function render(){const h=(location.hash||'#suivi').slice(1),[v,arg]=h.split('/');const vue=V[v]?v:'suivi';
   $('#nav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${(vue===k||(vue==='contrat'&&k==='contrats'))?'on':''}">${l}</a>`).join('');
   $('#main').innerHTML=V[vue](arg)}
@@ -505,6 +588,12 @@ addEventListener('hashchange',()=>{if(USER)render();scrollTo(0,0)});
 $('#main').addEventListener('click',e=>{const t=e.target,b=t.closest('button,[data-ct]');if(!b)return;const d=b.dataset;
   if(d.ct&&!t.closest('button')){location.hash='#contrat/'+d.ct;return}
   if(b.id==='addCt')formContrat();else if(b.id==='addCl')formClient();
+  else if(b.id==='addTr')formTrame();else if(d.trm)formTrame(trame(d.trm));
+  else if(d.trcdc)editeurCdc(clone(trame(d.trcdc)),t=>enregTrame(t));
+  else if(d.trpdf){const t=trame(d.trpdf);imprimer(htmlCdc({cdc:t.cdc,clientId:'',siteIds:[],numero:'trame '+t.nom},true),'Cahier des charges '+t.nom)}
+  else if(d.trdup){const t=clone(trame(d.trdup));t.id=uid();t.nom=t.nom+' (copie)';delete t.supprime;enregTrame(t);render();toast('Trame dupliquée : modifiez-la')}
+  else if(d.trraz){const t=trame(d.trraz)||trameBase(d.trraz);ask('Revenir à la version d\'origine de la trame « '+t.nom+' » ? Vos modifications de cette trame seront perdues (les contrats déjà créés ne changent pas).',()=>{del('trame',t.id);render()})}
+  else if(d.trdel){const t=trame(d.trdel);ask('Supprimer la trame « '+t.nom+' » ? Les contrats déjà créés ne changent pas.',()=>{if(trameBase(t.id))put('trame',{id:t.id,supprime:true});else del('trame',t.id);render()})}
   else if(d.editcl)formClient(get('client',d.editcl));else if(d.addsite)formSite(null,d.addsite);else if(d.editsite)formSite(get('site',d.editsite));
   else if(d.fst!=null){FC.st=d.fst;render()}else if(d.fichec)ouvrirFiche(d.fichec,d.fiches);
   else{const id=(location.hash.split('/')[1]||''),c=get('contrat',id);if(!c)return;
