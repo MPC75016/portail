@@ -13,6 +13,13 @@ h2{font-size:16px;margin:0 0 8px;color:#0b5d63}.mut{color:#5d686c;font-size:14px
 details summary{font-weight:700;cursor:pointer;padding:4px 0}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .tabs button{border:1px solid #c9d2d3;background:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:14px}.tabs button.on{background:#0b5d63;color:#fff;border-color:#0b5d63}
 .err{text-align:center;padding:40px 20px}
+.ck{border:2px solid #0b5d63}.sec{font-weight:700;margin:14px 0 4px;color:#0b5d63;font-size:15px}
+.it{border-top:1px solid #eef1f1;padding:9px 0}.it .l{display:flex;gap:10px;align-items:flex-start}.it .l span{flex:1}
+.it input[type=checkbox]{width:26px;height:26px;flex:0 0 auto;margin:0}.it.ok .tx{text-decoration:line-through;color:#5d686c}
+.it .nf{border:1px solid #c9d2d3;background:#fff;border-radius:8px;font:inherit;font-size:13px;padding:3px 8px;flex:0 0 auto}.it.nfo .nf{background:#b42318;color:#fff;border-color:#b42318}
+.it textarea{width:100%;margin-top:6px;border:1px solid #c9d2d3;border-radius:8px;padding:6px 8px;font:inherit;font-size:14px;min-height:42px}
+.inp{width:100%;border:1px solid #c9d2d3;border-radius:10px;padding:10px;font:inherit}.big{width:100%;border:0;border-radius:12px;background:#0b5d63;color:#fff;font:inherit;font-weight:700;padding:14px;margin-top:12px}
+.bar{height:8px;background:#eef1f1;border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:#1a7f4b}.st{font-size:13px;color:#5d686c}
 </style></head><body>
 <header><div class="s">MADY PROCLEAN · Fiche mission</div><h1 id="t">Chargement…</h1><div class="s" id="a"></div></header>
 <main id="m"></main>
@@ -37,8 +44,9 @@ if(d.horaires&&d.horaires.length)h+='<div class="card"><h2>Horaires</h2>'+d.hora
 if(d.agents||d.contact)h+='<div class="card">'+(d.agents?`<p style="margin:0 0 6px"><b>Agent(s) :</b> ${esc(d.agents)}</p>`:'')+(d.contact?`<p style="margin:0"><b>Contact sur place :</b> ${esc(d.contact)}</p>`:'')+'</div>';
 if(d.acces)h+=`<div class="card"><h2>Accès</h2><div class="box">${esc(d.acces)}</div></div>`;
 if(d.consignes)h+=`<div class="card"><h2>Consignes</h2><div class="box">${esc(d.consignes)}</div></div>`;
+if(d.zones&&d.zones.length)h+='<div class="card ck" id="ck"></div>';
 if(d.zones&&d.zones.length){const freqs=[...new Set(d.zones.flatMap(z=>z.taches.map(t=>t.f)))];
-  h+=`<div class="card"><h2>Travaux à réaliser</h2><div class="tabs" id="fq"><button class="on" data-f="">Tout</button>${freqs.map(f=>`<button data-f="${esc(f)}">${esc(f)}</button>`).join('')}</div><div id="z"></div><p class="mut">Les cases cochées servent d'aide-mémoire sur ce téléphone pour aujourd'hui.</p></div>`}
+  h+=`<div class="card"><h2>Travaux à réaliser</h2><div class="tabs" id="fq"><button class="on" data-f="">Tout</button>${freqs.map(f=>`<button data-f="${esc(f)}">${esc(f)}</button>`).join('')}</div><div id="z"></div><p class="mut">Liste complète du cahier des charges, pour information. Les tâches du jour se cochent dans la check-list ci-dessus.</p></div>`}
 if(d.produits||d.materiel)h+=`<div class="card"><h2>Produits et matériel</h2>${d.produits?`<p style="margin:0 0 6px"><b>Produits :</b> ${nl(d.produits)}</p>`:''}${d.materiel?`<p style="margin:0"><b>Matériel :</b> ${nl(d.materiel)}</p>`:''}</div>`;
 if(d.securite)h+=`<div class="card"><h2>Sécurité</h2><div class="box">${esc(d.securite)}</div></div>`;
 h+=`<p class="mut" style="text-align:center">Un problème ? Prévenez votre superviseur ou le bureau${d.bureau?' ('+esc(d.bureau)+')':''}.<br>Fiche mise à jour le ${FR(d.maj)}.</p>`;
@@ -46,9 +54,62 @@ m.innerHTML=h;
 const day=new Date().toISOString().slice(0,10),CC='coches_'+tok+'_'+day;let coches={};try{coches=JSON.parse(localStorage.getItem(CC)||'{}')}catch(e){}
 const z=document.getElementById('z');let F='';
 const draw=()=>{if(!z)return;z.innerHTML=d.zones.map((x,i)=>{const T=x.taches.map((t,j)=>[t,j]).filter(([t])=>!F||t.f===F);if(!T.length)return'';
-  return `<details open><summary>${esc(x.nom)}</summary>${T.map(([t,j])=>{const k=i+'_'+j;return `<label class="t${coches[k]?' ok':''}"><input type="checkbox" data-k="${k}" ${coches[k]?'checked':''}><span>${t.h?'<b>'+esc(t.h)+'</b> · ':''}${esc(t.t)}</span><span class="f">${esc(t.f)}${t.j?'<br>'+esc(t.j):''}</span></label>`}).join('')}</details>`}).join('')||'<p class="mut">Aucune tâche pour cette fréquence.</p>';
+  return `<details open><summary>${esc(x.nom)}</summary>${T.map(([t,j])=>{const k=i+'_'+j;return `<label class="t"><span>${t.h?'<b>'+esc(t.h)+'</b> · ':''}${esc(t.t)}</span><span class="f">${esc(t.f)}${t.j?'<br>'+esc(t.j):''}</span></label>`}).join('')}</details>`}).join('')||'<p class="mut">Aucune tâche pour cette fréquence.</p>';
   z.querySelectorAll('input').forEach(c=>c.onchange=()=>{coches[c.dataset.k]=c.checked;c.closest('.t').classList.toggle('ok',c.checked);try{localStorage.setItem(CC,JSON.stringify(coches))}catch(e){}})};
 const fq=document.getElementById('fq');if(fq)fq.onclick=e=>{const b=e.target.closest('button');if(!b)return;F=b.dataset.f;fq.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
 draw();
+/* ===== Check-list du jour ===== */
+const ck=document.getElementById('ck');if(!ck)return;
+const JS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const Q=['chaque passage','quotidien'],H=['2 fois par semaine','3 fois par semaine','hebdomadaire','toutes les 2 semaines'],M=['mensuel'];
+const iso=x=>{const y=new Date(x.getTime()-x.getTimezoneOffset()*60000);return y.toISOString().slice(0,10)};
+let off=0,etat={agent:'',t:{}},valideA=null,chrono=null,dirty=false;
+const AG='agent_'+tok;try{etat.agent=localStorage.getItem(AG)||''}catch(e){}
+function jour(){const x=new Date();x.setDate(x.getDate()-off);return x}
+function liste(x){const wd=JS[x.getDay()],nth=Math.ceil(x.getDate()/7),S={jour:[],tache:[],sem:[],mois:[]};
+  d.zones.forEach((z,i)=>z.taches.forEach((t,j)=>{const f=norm(t.f),jj=norm(t.j),k=i+'_'+j,it={k,t,z:z.nom};
+    const wj=JS.find(w=>jj.includes(w)),n=(jj.match(/(\d)/)||[])[1];
+    if(Q.includes(f)){S.jour.push(it);return}
+    if(H.includes(f)){if(wj){if(wj===wd)S.tache.push(it)}else S.sem.push(it);return}
+    if(M.includes(f)){if(wj&&n){if(wj===wd&&+n===nth)S.tache.push(it)}else if(wj&&jj.includes('dernier')){const y=new Date(x);y.setDate(x.getDate()+7);if(wj===wd&&y.getMonth()!==x.getMonth())S.tache.push(it)}else S.mois.push(it)}}));
+  S.jour.sort((a,b)=>(a.t.h||'99').localeCompare(b.t.h||'99'));return S}
+const cle=()=>'ck_'+tok+'_'+iso(jour());
+function sauveLocal(){try{localStorage.setItem(cle(),JSON.stringify({etat,valideA,dirty}))}catch(e){}}
+async function rpc(n,b){const r=await fetch(SB+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok){let m='Erreur '+r.status;try{m=(await r.json()).message||m}catch(e){}throw new Error(m)}return r.json()}
+async function charge(){etat={agent:etat.agent,t:{}};valideA=null;dirty=false;
+  try{const l=JSON.parse(localStorage.getItem(cle())||'null');if(l){etat=l.etat;valideA=l.valideA;dirty=l.dirty}}catch(e){}
+  dessine();if(dirty)return envoie(false);
+  try{const r=await rpc('check_lire',{p_token:tok,p_jour:iso(jour())});if(r&&r.data){etat={agent:r.agent||etat.agent,t:r.data.t||{}};valideA=r.valide_a;sauveLocal();dessine()}}catch(e){}}
+let enCours=null;
+async function envoie(valider){const S=liste(jour()),tot=[...S.jour,...S.tache,...S.sem,...S.mois];
+  const t={};tot.forEach(x=>{const v=etat.t[x.k];if(v)t[x.k]={...v,l:x.t.t,z:x.z,f:x.t.f+(x.t.j?' · '+x.t.j:''),h:x.t.h||''}});
+  const data={t,total:S.jour.length+S.tache.length,faits:[...S.jour,...S.tache].filter(x=>(etat.t[x.k]||{}).s==='ok').length,nonfaits:tot.filter(x=>(etat.t[x.k]||{}).s==='nf').length,
+    liste:tot.map(x=>({k:x.k,l:x.t.t,z:x.z,f:x.t.f+(x.t.j?' · '+x.t.j:''),h:x.t.h||'',p:S.jour.includes(x)||S.tache.includes(x)?1:0}))};
+  dirty=true;sauveLocal();const st=document.getElementById('ckst');
+  try{await rpc('check_enreg',{p_token:tok,p_jour:iso(jour()),p_agent:etat.agent,p_data:data,p_valider:!!valider});dirty=false;if(valider)valideA=new Date().toISOString();sauveLocal();
+    if(st)st.textContent=valideA?'Check-list validée à '+new Date(valideA).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+(valider?'':' · modifications enregistrées'):'Enregistré à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});return true}
+  catch(e){if(st)st.textContent='Pas de connexion : enregistré sur ce téléphone, envoi automatique dès que possible.';if(/valable|modifiable/.test(e.message)&&st)st.textContent=e.message;return false}}
+function plusTard(){clearTimeout(chrono);chrono=setTimeout(()=>envoie(false),1200)}
+addEventListener('online',()=>{if(dirty)envoie(false)});
+function dessine(){const x=jour(),S=liste(x),pr=[...S.jour,...S.tache],fait=pr.filter(i=>(etat.t[i.k]||{}).s==='ok').length;
+  const item=i=>{const v=etat.t[i.k]||{};return `<div class="it${v.s==='ok'?' ok':''}${v.s==='nf'?' nfo':''}" data-k="${i.k}"><div class="l"><input type="checkbox" ${v.s==='ok'?'checked':''} aria-label="Fait"><span><span class="tx">${i.t.h?'<b>'+esc(i.t.h)+'</b> · ':''}${esc(i.t.t)}</span><br><span class="st">${esc(i.z)}${i.t.j?' · '+esc(i.t.j):''}</span></span><button class="nf" type="button">${v.s==='nf'?'Non fait':'Non fait ?'}</button></div>${v.s==='nf'||v.o?`<textarea placeholder="Pourquoi / anomalie (manque de produit, accès impossible…)">${esc(v.o||'')}</textarea>`:''}</div>`};
+  const sec=(t,L)=>L.length?`<div class="sec">${t}</div>`+L.map(item).join(''):'';
+  ck.innerHTML=`<h2>Check-list du jour</h2><div class="tabs" id="ckj"><button class="${off===0?'on':''}" data-o="0">Aujourd'hui</button><button class="${off===1?'on':''}" data-o="1">Hier</button></div>
+   <p style="margin:4px 0"><b>${x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</b></p>
+   <input class="inp" id="ckag" placeholder="Votre prénom et nom" value="${esc(etat.agent)}">
+   <div class="bar"><i style="width:${pr.length?Math.round(fait/pr.length*100):0}%"></i></div><div class="st">${fait} / ${pr.length} tâches du jour faites</div>
+   ${sec('Tous les jours',S.jour)}${sec('Tâche du jour ('+JS[x.getDay()]+')',S.tache)}${sec('À faire cette semaine (cochez le jour où c\'est fait)',S.sem)}${sec('À faire ce mois-ci',S.mois)}
+   <button class="big" id="ckok">${valideA?'Valider à nouveau':'Valider la check-list'}</button><p class="st" id="ckst" style="text-align:center">${valideA?'Check-list validée à '+new Date(valideA).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):dirty?'Pas encore envoyée : envoi dès que la connexion revient.':''}</p>`;
+  ck.querySelector('#ckj').onclick=e=>{const b=e.target.closest('button');if(!b)return;off=+b.dataset.o;charge()};
+  ck.querySelector('#ckag').onchange=e=>{etat.agent=e.target.value.trim();try{localStorage.setItem(AG,etat.agent)}catch(x){}plusTard()};
+  ck.querySelectorAll('.it').forEach(el=>{const k=el.dataset.k,v=()=>etat.t[k]=etat.t[k]||{};
+    el.querySelector('input').onchange=e=>{const o=v();o.s=e.target.checked?'ok':'';if(!o.s&&!o.o)delete etat.t[k];sauveLocal();dessine();plusTard()};
+    el.querySelector('.nf').onclick=()=>{const o=v();o.s=o.s==='nf'?'':'nf';sauveLocal();dessine();plusTard();const ta=ck.querySelector(`.it[data-k="${k}"] textarea`);if(ta&&o.s==='nf')ta.focus()};
+    const ta=el.querySelector('textarea');if(ta)ta.oninput=()=>{v().o=ta.value;sauveLocal();plusTard()}});
+  ck.querySelector('#ckok').onclick=async()=>{if(!etat.agent){const a=ck.querySelector('#ckag');a.focus();a.style.borderColor='#b42318';return}
+    const manque=pr.filter(i=>!(etat.t[i.k]||{}).s).length;if(manque&&!confirm(manque+' tâche(s) du jour ni cochée(s) ni marquée(s) « non fait ». Valider quand même ?'))return;
+    const b=ck.querySelector('#ckok');b.disabled=true;b.textContent='Envoi…';await envoie(true);dessine()}}
+charge();
 })();
 </script></body></html>

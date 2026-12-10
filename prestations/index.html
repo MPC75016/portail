@@ -426,6 +426,39 @@ function cdcVersContrat(x){const p=P(),c={id:uid(),numero:nouveauNumero(),statut
   const t=x.trameId&&trame(x.trameId);if(t)trameVersContrat(t,c);c.cdc=clone(x.cdc||{zones:[]});c.cdcSource=x.numero;
   if(!x.clientId)toast('Créez d\'abord le client « '+(x.clientNom||'')+' » dans Clients et sites, puis choisissez-le.');formContrat(c,true)}
 
+/* ---------- Check-lists remplies par les agents ---------- */
+let CKS=null,CKJ=14,CKload=false;
+async function chargerChecks(){if(CKload)return;CKload=true;await 0;const du=addDays(TODAY,-CKJ+1);
+  try{if(APP.test){CKS=(window.__cks||[]).filter(x=>x.jour>=du)}else{const{data,error}=await sb.from('presta_checks').select('token,jour,agent,data,valide_a,updated_at').gte('jour',du).order('jour');if(error)throw error;CKS=data}}
+  catch(e){toast('Lecture des check-lists impossible : '+(e.message||e));CKS=CKS||[]}CKload=false;if((location.hash||'').startsWith('#checks'))render()}
+const ficheParToken=tk=>all('fiche').find(f=>f.token===tk);
+const tauxCk=x=>{const d=x.data||{};return d.total?Math.round((d.faits||0)/d.total*100):null};
+V.checks=()=>{if(!CKS){chargerChecks();return '<div class="empty">Chargement des check-lists…</div>'}
+  const F=all('fiche').filter(f=>f.token).map(f=>{const[cid,sid]=f.id.split('_');return{f,c:get('contrat',cid),sid}}).filter(x=>x.c).sort((a,b)=>site(a.sid).nom.localeCompare(site(b.sid).nom));
+  const J=[];for(let i=CKJ-1;i>=0;i--)J.push(addDays(TODAY,-i));
+  const M=new Map(CKS.map(x=>[x.token+'|'+x.jour,x]));
+  const cell=(f,j)=>{const x=M.get(f.token+'|'+j);if(!x)return `<td class="n mut" style="text-align:center">—</td>`;const t=tauxCk(x),nf=(x.data||{}).nonfaits||0,col=t==null?'':t>=90?'#1a7f4b':t>=60?'#b45309':'#b42318';
+    return `<td style="text-align:center;cursor:pointer" data-ckv="${esc(x.token)}|${x.jour}" title="${esc(x.agent||'')}"><b style="color:${col}">${t==null?'✓':t+'%'}</b>${nf?'<br><span class="tag t-bad" style="font-size:10px">'+nf+' non fait</span>':''}${x.valide_a?'':'<br><span class="mut" style="font-size:10px">non validée</span>'}</td>`};
+  const tot=CKS.length,anom=CKS.reduce((a,x)=>a+((x.data||{}).nonfaits||0),0);
+  return `<div class="tools"><h2 class="sp">Check-lists des agents</h2><select id="ckJ">${[7,14,31].map(n=>opt(n,n+' derniers jours',n===CKJ)).join('')}</select><button class="btn" id="ckR">Actualiser</button><button class="btn" id="ckCsv">Exporter (Excel)</button></div>
+  <p class="lead">Les agents cochent les tâches du jour sur la fiche mission (lien ou QR code du site) et valident. Chaque case du tableau = une journée : pourcentage des tâches du jour faites. Cliquez pour voir le détail et les anomalies.</p>
+  <div class="kpis"><div class="kpi"><b>${tot}</b><span>check-lists reçues</span></div><div class="kpi${anom?' alert':''}"><b>${anom}</b><span>tâches signalées « non fait »</span></div><div class="kpi"><b>${F.length}</b><span>sites avec fiche publiée</span></div></div>
+  ${F.length?`<div class="card" style="padding:6px 10px;overflow-x:auto"><table><thead><tr><th>Site</th>${J.map(j=>`<th style="text-align:center;font-size:11px">${D(j).toLocaleDateString('fr-FR',{weekday:'short'})}<br>${j.slice(8)}/${j.slice(5,7)}</th>`).join('')}</tr></thead><tbody>
+  ${F.map(({f,c,sid})=>`<tr><td><b>${esc(site(sid).nom)}</b><br><span class="mut">${esc(client(c.clientId).nom)}</span></td>${J.map(j=>cell(f,j)).join('')}</tr>`).join('')}</tbody></table></div>`
+  :'<div class="empty">Aucune fiche mission publiée. Publiez la fiche d\'un site (onglet Fiches mission) et donnez le QR code à l\'agent.</div>'}`};
+function voirCheck(tk,jour){const x=CKS.find(y=>y.token===tk&&y.jour===jour);if(!x)return;const f=ficheParToken(tk),[cid,sid]=(f?f.id:'_').split('_'),d=x.data||{},L=d.liste||Object.entries(d.t||{}).map(([k,v])=>({k,...v,p:1}));
+  const ligne=i=>{const v=(d.t||{})[i.k]||{};return `<tr><td style="width:34px;text-align:center;font-size:18px">${v.s==='ok'?'<span style="color:#1a7f4b">✓</span>':v.s==='nf'?'<span style="color:#b42318">✗</span>':'<span class="mut">·</span>'}</td><td>${i.h?'<b>'+esc(i.h)+'</b> · ':''}${esc(i.l)}${v.o?`<br><span style="color:#b42318">${esc(v.o)}</span>`:''}</td><td class="mut">${esc(i.z)}</td><td class="mut">${esc(i.f)}</td></tr>`};
+  const P1=L.filter(i=>i.p),P2=L.filter(i=>!i.p);
+  ouvrir(`<h3>Check-list · ${esc(sid?site(sid).nom:'')} · ${fr(jour)}</h3><p class="mut">Agent : <b>${esc(x.agent||'—')}</b> · ${x.valide_a?'validée le '+new Date(x.valide_a).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'<span class="tag t-warn">non validée</span>'} · ${d.faits||0} / ${d.total||0} tâches du jour faites${d.nonfaits?' · <b style="color:#b42318">'+d.nonfaits+' non fait</b>':''}</p>
+   <table><tbody>${P1.map(ligne).join('')}</tbody></table>${P2.length?`<p class="mut" style="margin:12px 0 4px">Tâches de la semaine / du mois proposées ce jour-là</p><table><tbody>${P2.map(ligne).join('')}</tbody></table>`:''}
+   <div class="tools" style="margin-top:12px"><button class="btn" data-close>Fermer</button></div>`,true)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ckv],#ckR,#ckCsv');if(!b||!$('#main').contains(b))return;
+  if(b.id==='ckR'){CKS=null;render()}else if(b.id==='ckCsv'){const R=[['Date','Site','Client','Agent','Validée','Tâches du jour','Faites','Non faites','Tâche','Zone','Fréquence','État','Observation']];
+    CKS.forEach(x=>{const f=ficheParToken(x.token),[cid,sid]=(f?f.id:'_').split('_'),c=get('contrat',cid),d=x.data||{};(d.liste||[]).forEach(i=>{const v=(d.t||{})[i.k]||{};R.push([fr(x.jour),sid?site(sid).nom:'',c?client(c.clientId).nom:'',x.agent||'',x.valide_a?'oui':'non',d.total||0,d.faits||0,d.nonfaits||0,i.l,i.z,i.f,v.s==='ok'?'Fait':v.s==='nf'?'Non fait':'',v.o||''])})});
+    const cv=v=>/[;"\n]/.test(v=String(v??''))?'"'+v.replace(/"/g,'""')+'"':v,a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+R.map(r=>r.map(cv).join(';')).join('\r\n')],{type:'text/csv'}));a.download='Check-lists '+TODAY+'.csv';a.click()}
+  else{const[tk,j]=b.dataset.ckv.split('|');voirCheck(tk,j)}});
+document.addEventListener('change',e=>{if(e.target.id==='ckJ'){CKJ=+e.target.value;CKS=null;render()}});
+
 /* ---------- Formulaires ---------- */
 function formClient(c){const n=!c;c=c||{id:uid(),nom:''};const b=ouvrir(`<h3>${n?'Nouveau client':'Modifier le client'}</h3><form class="form" id="fcl">
   <div class="two"><label>Raison sociale *<input name="nom" required value="${esc(c.nom)}"></label><label>N° client (EBP)<input name="code" value="${esc(c.code)}"></label></div>
@@ -665,7 +698,7 @@ function htmlFiche(d,lien){return `<div class="hd"><div><h1>Fiche mission · ${e
   ${d.securite?`<h2>Sécurité</h2><div class="box">${nl(d.securite)}</div>`:''}<p class="mut" style="margin-top:14px">En cas de problème, prévenez votre superviseur ou le bureau${d.bureau?' : '+esc(d.bureau):''}.</p>`}
 
 /* ---------- Rendu et évènements ---------- */
-const NAV=[['suivi','Suivi'],['contrats','Contrats'],['clients','Clients et sites'],['cdc','Cahiers des charges'],['fiches','Fiches mission'],['trames','Trames'],['reglages','Réglages']];
+const NAV=[['suivi','Suivi'],['contrats','Contrats'],['clients','Clients et sites'],['cdc','Cahiers des charges'],['fiches','Fiches mission'],['checks','Check-lists'],['trames','Trames'],['reglages','Réglages']];
 function render(){const h=(location.hash||'#suivi').slice(1),[v,arg]=h.split('/');const vue=V[v]?v:'suivi';
   $('#nav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${(vue===k||(vue==='contrat'&&k==='contrats'))?'on':''}">${l}</a>`).join('');
   $('#main').innerHTML=V[vue](arg)}
