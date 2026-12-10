@@ -159,7 +159,7 @@ async function demarrer(){
   PROFIL=p;$('#who').textContent=(p.nom||s.user.email);
   // affichage immédiat depuis la mémoire de l'appareil, puis mise à jour
   try{const c=JSON.parse(localStorage.getItem(APP.cache)||'null');if(c&&c.email===USER.email){for(const k in c.o)DB[k]=new Map(c.o[k].map(x=>[x.id,x]));(c.p||[]).forEach(([k,v])=>PENDING.set(k,v));render()}}catch(e){}
-  try{await charger()}catch(e){setSt('Hors connexion : données de cet appareil')}
+  try{await charger()}catch(e){const m=(e&&e.message)||'';setSt(!navigator.onLine||/fetch|network/i.test(m)?'Hors connexion : données de cet appareil':'⚠ Erreur de lecture du serveur : '+m+' (données de cet appareil seulement)')}
   render();flush()}
 window.__boot=d=>{APP.test=true;USER={email:'test@exemple.fr'};PROFIL={nom:'Test',role:'direction'};for(const k in d)DB[k]=new Map(d[k].map(x=>[x.id,x]));$('#login').hidden=true;render()};
 window.__DB=DB;
