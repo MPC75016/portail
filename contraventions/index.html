@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contraventions et véhicules — MADY PROCLEAN</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b5d63">
+<link rel="icon" href="../logo.jpg"><link rel="apple-touch-icon" href="../icon-180.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+/* THÈME MADY PROCLEAN (identique au portail, aux stocks, aux prestations et aux contrats de travail) :
+   sarcelle #0b5d63, fond gris clair, cartes blanches arrondies, bandeau blanc avec logo, onglets soulignés ; police système */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f0,#0d1416);--panel:light-dark(#fff,#132024);--ink:light-dark(#14161a,#e6ecec);--mute:light-dark(#5b6366,#9fb0b2);--line:light-dark(#d9dede,#24363a);--teal:#0b5d63;--teal2:light-dark(#0b5d63,#5fb7bd);--tealbg:light-dark(#e8f2f2,#10292c);--red:light-dark(#b42318,#ff8a7a);--redbg:light-dark(#fdecea,#3a1c1a);--ok:light-dark(#13703a,#7fd0c4);--okbg:light-dark(#e6f5ec,#123024);--warn:light-dark(#9a3b00,#ffb37a);--warnbg:light-dark(#fff4ea,#2a1c10);--soft:light-dark(#f4f7f7,#18282c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:18px}h2{font-size:20px}h3{font-size:16px}
+a{color:var(--teal2)}
+.app-head{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.hin{max-width:1240px;margin:0 auto;padding:10px max(3vw,16px);display:flex;align-items:center;gap:12px}
+.hin img{width:40px;height:40px;object-fit:contain;border-radius:8px;background:#fff;flex:none}
+.hin .t{font-weight:700;letter-spacing:.2px}.hin .t small{display:block;font-weight:400;font-size:12.5px;color:var(--mute);letter-spacing:0}
+.hin .sp{flex:1}
+nav[role=tablist]{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px);display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav[role=tablist] button{flex:none;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 12px;min-height:44px;color:var(--mute);font-weight:600}
+nav[role=tablist] button[aria-selected=true]{color:var(--teal2);border-bottom-color:var(--teal2);background:none}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 60px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.kpi b{display:block;font-size:clamp(22px,2.6vw,28px);font-weight:700;line-height:1.1;white-space:nowrap}.kpi span{font-size:13px;color:var(--mute)}
+.kpi.alert b{color:var(--red)}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+button,.btn{font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.ghost,.btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}button.ghost:hover,.btn.ghost:hover{border-color:var(--teal2)}
+button.danger{background:var(--panel);border-color:var(--line);color:var(--red)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:2px solid var(--teal2);outline-offset:1px}
+input,select,textarea{font:inherit;font-size:16px;min-height:42px;padding:8px 10px;border:1px solid light-dark(#c9d2d3,#2c4045);border-radius:8px;background:light-dark(#fff,#0f1a1d);color:var(--ink);width:100%}
+textarea{min-height:70px;resize:vertical}
+label{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-bottom:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.drop{border:2px dashed var(--teal2);border-radius:12px;background:var(--panel);padding:24px 18px;text-align:center;cursor:pointer;transition:background .15s}
+.drop:hover,.drop.over{background:var(--tealbg)}.drop strong{font-size:17px;display:block;color:var(--teal2)}.drop span{color:var(--mute);font-size:14px}
+.status{margin-top:10px;font-weight:600;min-height:24px}.status.err{color:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 10px}.bar input{max-width:280px}.bar select{max-width:220px}
+.range{display:inline-flex;gap:6px;align-items:center}.range input{width:160px}.bar .grow{flex:1}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;background:var(--panel);font-size:14px}
+th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.4px;padding:10px;background:var(--bg);border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}td.nw{white-space:nowrap}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--soft)}
+.plate{font-weight:700;font-size:13px;border:1.5px solid var(--ink);border-radius:4px;padding:1px 6px;white-space:nowrap;letter-spacing:.5px;background:light-dark(#fff,transparent)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--tealbg);color:var(--teal2);white-space:nowrap}
+.tag.t0{background:var(--redbg);color:var(--red)}.tag.t2{background:var(--okbg);color:var(--ok)}.tag.t3,.tag.t5{background:var(--warnbg);color:var(--warn)}.tag.t4{background:var(--soft);color:var(--mute)}
+.due.late{color:var(--red);font-weight:700}.due.soon{color:var(--warn);font-weight:700}
+.none{color:var(--mute);font-style:italic}
+.empty{padding:32px;text-align:center;color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:12px}
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(1100px,96vw);max-height:94vh;background:var(--panel);color:var(--ink);box-shadow:0 20px 50px rgba(10,40,45,.25)}
+dialog::backdrop{background:rgba(13,20,22,.5)}
+.dlg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0;max-height:94vh}
+.prev{background:var(--bg);overflow:auto;padding:12px;max-height:94vh}.prev img{width:100%;display:block;margin-bottom:8px;border:1px solid var(--line);border-radius:6px}
+.form{padding:18px;overflow:auto;max-height:94vh}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.grid .full{grid-column:1/-1}
+.driver{border:1px solid var(--teal2);background:var(--tealbg);border-radius:10px;padding:12px;margin-top:14px}.driver.miss{border-color:var(--red);background:var(--redbg)}.driver p{margin:4px 0 8px;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px;position:sticky;bottom:-18px;background:var(--panel);padding:10px 0;border-top:1px solid var(--line)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+@media(max-width:800px){.dlg{grid-template-columns:1fr}.prev{max-height:30vh}.grid{grid-template-columns:1fr}}
+.aff{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:8px}
+@media(max-width:600px){.aff{grid-template-columns:1fr 1fr}.aff>*:first-child{grid-column:1/-1}}
+.addv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;gap:8px;align-items:end;margin-bottom:18px}
+@media(max-width:600px){.addv{grid-template-columns:1fr}}
+.dup{background:var(--red);color:#fff;border-radius:6px;padding:14px 16px;margin-top:14px}.dup h3{font-size:18px;margin-bottom:6px}.dup p{margin:0 0 10px;font-size:14px}.dup button{background:#fff;color:#0d0f11;border-color:#fff}
+.selbar{position:sticky;top:112px;z-index:3;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;background:var(--teal);color:#fff;border-radius:12px;padding:10px 14px;margin-bottom:8px}
+.selbar b{font-weight:700;font-size:20px;white-space:nowrap}.selbar small{opacity:.8;white-space:nowrap}.selbar .grow{flex:1}.selbar button{background:transparent;color:#fff;border-color:rgba(255,255,255,.6);min-height:36px}
+td.ck,th.ck{width:44px;text-align:center}.ck input{width:20px;height:20px;min-height:0;cursor:pointer;accent-color:var(--teal)}
+tr.row.on td{background:var(--soft)}
+@media(max-width:600px){.stack td.ck{padding-inline-start:0}.stack td.ck::before{display:none}}
+.dtype{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}.dtype label{margin:0}.dtype select{max-width:300px}
+.tag.t5{color:var(--warn)}.src{display:inline-block;font-size:11px;font-weight:700;border:1.5px solid currentColor;border-radius:3px;padding:0 4px;margin-left:4px;color:var(--mute)}
+.fsum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px 0 12px;padding:10px 12px;background:var(--tealbg);border-radius:10px}.fsum b{white-space:nowrap}.fsum .bad{color:var(--red);font-weight:700}
+.fl{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}.fl.isdup{border-color:var(--red)}.fl.skip{opacity:.55}
+.fl-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.fl-h strong{flex:1}.fl-h select{width:auto;max-width:240px}.fl-h button{min-height:38px;padding:0 10px}
+.fl-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.fl-g .w2{grid-column:span 2}.fl-g .w4{grid-column:1/-1}
+.fl-g label{font-size:12px;margin-bottom:2px}.fl-g input{min-height:40px;padding:6px 8px;font-size:15px}
+.fl-i{font-size:13px;margin-top:8px;color:var(--mute)}.fl-i .warn{color:var(--red);font-weight:600}
+@media(max-width:700px){.fl-g{grid-template-columns:repeat(2,minmax(0,1fr))}.fl-g .w2,.fl-g .w4{grid-column:1/-1}}
+.seg{display:inline-flex;margin-bottom:10px}.seg button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:0}.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0;border-left:0}.seg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+#syn tr.row{cursor:pointer}tfoot td{border-top:1px solid var(--line);border-bottom:0;font-weight:700;background:var(--tealbg)}
+.vform{max-height:94vh;overflow:auto;padding:18px 20px}
+#vdlg,#idlg{width:min(980px,96vw)}
+.vnav{position:sticky;top:-18px;z-index:2;background:var(--panel);display:flex;gap:4px 14px;flex-wrap:wrap;padding:10px 0;border-bottom:1.5px solid var(--line);font-size:14px}.vnav a{color:var(--teal2);font-weight:600;text-decoration:none;white-space:nowrap}.vnav a:hover{text-decoration:underline}
+.vsh{margin:22px 0 8px;padding-top:6px;font-size:18px;scroll-margin-top:60px}
+.ech{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.ech button{all:unset;display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--panel)}.ech button:hover,.ech button:focus-visible{border-color:var(--teal2)}.ech button:focus-visible{outline:2px solid var(--teal2)}
+.ech .d{font-weight:700;white-space:nowrap}.ech .late{color:var(--red)}.ech .soon{color:var(--warn)}
+@media(max-width:600px){.ech button{grid-template-columns:minmax(0,1fr) auto}.ech button .p{grid-column:1/-1}}
+.vbadge{font-size:12px;color:var(--mute)}.vd.late{color:var(--red);font-weight:700}.vd.soon{color:var(--warn);font-weight:700}
+.cost{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:4px 0 10px}.cost b{white-space:nowrap}
+.docs{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.docs div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.docs a{color:var(--ink);font-weight:600}.docs button{min-height:36px;padding:0 10px}
+.updoc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}@media(max-width:600px){.updoc{grid-template-columns:1fr}}
+.gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px}.gcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;max-width:400px;text-align:center}.gcard img{width:96px;height:96px;object-fit:contain;border-radius:12px;background:#fff}
+.who{text-align:right;font-size:12.5px;line-height:1.25;color:var(--mute)}.who b{display:block;font-size:14px;color:var(--ink)}.who span{display:block}
+@media(max-width:700px){.who,#csv{display:none}}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:6px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="gate" class="gate"><div class="gcard"><img src="../logo.jpg" alt=""><p id="gmsg">Connexion…</p><a class="btn" id="gbtn" href="../" hidden>Retour au portail</a></div></div>
+<header class="app-head">
+ <div class="hin"><a href="../" title="Retour au portail"><img src="../logo.jpg" alt="MADY PROCLEAN"></a><h1 class="t">Contraventions et véhicules<small>MADY PROCLEAN · avis, factures de refacturation, flotte et échéances</small></h1><span class="sp"></span><button class="ghost" id="csv">Copier en CSV</button><span class="who"><b id="who"></b><span id="st"></span></span><button class="ghost" id="out">Sortir</button></div>
+ <nav role="tablist">
+ <button role="tab" data-v="avis" aria-selected="true">Avis</button>
+ <button role="tab" data-v="factures" aria-selected="false">Factures Silog</button>
+ <button role="tab" data-v="vehicules" aria-selected="false">Véhicules</button>
+ <button role="tab" data-v="synthese" aria-selected="false">Synthèses</button>
+</nav>
+</header>
+<div class="wrap">
+
+<div class="kpis" id="gkpis">
+ <div class="kpi alert"><b id="k0">0</b><span>avis à traiter</span></div>
+ <div class="kpi alert"><b id="k1">0</b><span>échéance dans 7 jours ou dépassée</span></div>
+ <div class="kpi"><b id="k2">0 €</b><span>montant en cours</span></div>
+ <div class="kpi"><b id="k3">0 €</b><span>payé au total</span></div>
+</div>
+
+
+
+<section id="v-avis">
+ <div class="drop" id="drop" tabindex="0" role="button" aria-label="Importer un avis de contravention ou une facture">
+  <strong>Déposer un avis de contravention ou une facture Silog</strong>
+  <span>PDF, photo ou scan (JPG, PNG) — ou cliquer pour choisir. L'appli lit le document et remplit les fiches automatiquement.</span>
+  <input type="file" id="file" accept="application/pdf,image/*" hidden>
+ </div>
+ <div class="dtype"><label for="dtype">Type de document</label><select id="dtype"><option value="auto">Détection automatique</option><option value="avis">Avis de contravention</option><option value="facture">Facture de refacturation (Silog…)</option></select></div>
+ <div class="status" id="status" aria-live="polite"></div>
+ <div class="bar">
+  <input id="q" type="search" placeholder="Rechercher plaque, conducteur, lieu, n° de télépaiement…">
+  <select id="fs"><option value="">Tous les statuts</option></select>
+  <select id="fe" aria-label="Filtrer par échéance">
+   <option value="">Toutes les échéances</option>
+   <option value="late">Échéance dépassée</option>
+   <option value="7">Dans les 7 jours</option>
+   <option value="30">Dans les 30 jours</option>
+   <option value="month">Ce mois-ci</option>
+   <option value="nextmonth">Le mois prochain</option>
+   <option value="none">Sans échéance</option>
+   <option value="custom">Période personnalisée…</option>
+  </select>
+  <span class="range" id="ferange" hidden><input type="date" id="fe1" aria-label="Échéance du"><span>au</span><input type="date" id="fe2" aria-label="Échéance au"></span>
+  <span class="grow"></span>
+  <button class="ghost" id="manual">Saisie manuelle</button>
+ </div>
+ <div class="selbar" id="selbar" hidden aria-live="polite"></div>
+ <div id="list"></div>
+</section>
+
+<section id="v-factures" hidden>
+ <p class="hint" style="margin:0 0 4px">Pour ajouter une facture, déposez-la dans la zone d'import de l'onglet « Avis » : chaque contravention de la facture devient une fiche.</p>
+ <div class="bar">
+  <input id="fq" type="search" placeholder="Rechercher n° de facture, plaque…">
+  <select id="ffs"><option value="">Tous les statuts</option><option>À payer</option><option>Payée</option><option>Contestée</option></select>
+  <span class="grow"></span>
+  <button class="ghost" id="fmanual">Saisir une facture</button>
+ </div>
+ <div id="flist"></div>
+</section>
+
+<section id="v-vehicules" hidden>
+ <div class="kpis" id="vkpis"></div>
+ <div class="panel" style="margin-bottom:16px">
+  <h2>Échéances à venir</h2>
+  <p class="hint">Contrôles techniques, révisions, assurances et fins de leasing dépassés ou prévus dans les 90 prochains jours.</p>
+  <div id="vech"></div>
+ </div>
+ <div class="bar">
+  <input id="vq" type="search" placeholder="Rechercher plaque, modèle, conducteur, loueur…">
+  <select id="vfs"><option value="">Tous les véhicules</option><option>En service</option><option>Immobilisé</option><option>Rendu / vendu</option></select>
+  <span class="grow"></span>
+  <button id="vnew">Ajouter un véhicule</button>
+ </div>
+ <div id="vehs"></div>
+</section>
+
+<section id="v-synthese" hidden>
+ <div class="seg" role="group" aria-label="Type de synthèse"><button type="button" data-s="cond" aria-pressed="true">Par conducteur</button><button type="button" data-s="veh" aria-pressed="false">Par véhicule</button></div>
+ <p class="hint" style="margin:0 0 10px">Cliquez sur une ligne pour voir ses contraventions dans la liste des avis.</p>
+ <div id="syn"></div>
+ <details class="panel" style="margin-top:20px"><summary><strong>Reprise des données de l'ancienne appli</strong></summary><p class="hint">Importez le fichier <b>export-contraventions.json</b> téléchargé depuis l'ancienne appli (bouton « Exporter tout »). Les fiches, factures, véhicules, interventions et documents joints sont copiés ici. À faire une seule fois.</p><input type="file" id="impfile" accept="application/json,.json"><p class="hint" id="impst"></p></details>
+</section>
+</div>
+
+<dialog id="dlg"><div class="dlg">
+ <div class="prev" id="prev"></div>
+ <form class="form" id="frm">
+  <h2 id="ftitle">Fiche contravention</h2>
+  <div class="dup" id="dup" role="alert" hidden></div>
+  <div class="driver" id="drv"></div>
+  <div class="grid">
+   <div><label for="f_plaque">Plaque d'immatriculation</label><input id="f_plaque"></div>
+   <div><label for="f_numero_avis">N° de l'avis</label><input id="f_numero_avis"></div>
+   <div class="full"><label for="f_motif">Motif de l'infraction</label><textarea id="f_motif"></textarea></div>
+   <div class="full"><label for="f_lieu">Lieu de l'infraction</label><input id="f_lieu"></div>
+   <div><label for="f_date_infraction">Date de l'infraction</label><input type="date" id="f_date_infraction"></div>
+   <div><label for="f_heure_infraction">Heure</label><input type="time" id="f_heure_infraction"></div>
+   <div><label for="f_date_avis">Date de l'avis</label><input type="date" id="f_date_avis"></div>
+   <div><label for="f_echeance">Échéance (désignation / paiement)</label><input type="date" id="f_echeance"></div>
+   <div><label for="f_montant_minore">Montant minoré (€)</label><input type="number" step="0.01" id="f_montant_minore"></div>
+   <div><label for="f_montant_forfaitaire">Montant forfaitaire (€)</label><input type="number" step="0.01" id="f_montant_forfaitaire"></div>
+   <div><label for="f_montant_majore">Montant majoré (€)</label><input type="number" step="0.01" id="f_montant_majore"></div>
+   <div><label for="f_statut">Statut</label><select id="f_statut"></select></div>
+   <div><label for="f_frais_gestion">Frais de refacturation (€)</label><input type="number" step="0.01" id="f_frais_gestion"></div>
+   <div><label for="f_numero_telepaiement">N° de télépaiement</label><input id="f_numero_telepaiement"></div>
+   <div><label for="f_site_paiement">Site de paiement</label><input id="f_site_paiement"></div>
+   <div class="full"><label for="f_notes">Notes</label><textarea id="f_notes" placeholder="Retenue sur salaire, désignation faite le…, contestation…"></textarea></div>
+  </div>
+  <div class="links" id="lnk"></div>
+  <div class="acts">
+   <button type="button" class="danger" id="del">Supprimer</button>
+   <span style="flex:1"></span>
+   <button type="button" class="ghost" id="cancel">Annuler</button>
+   <button type="submit" id="save">Enregistrer</button>
+  </div>
+ </form>
+</div></dialog>
+
+<dialog id="fdlg"><div class="dlg">
+ <div class="prev" id="fprev"></div>
+ <form class="form" id="ffrm">
+  <h2 id="fftitle">Facture de refacturation</h2>
+  <div class="dup" id="fdup" role="alert" hidden></div>
+  <div class="grid">
+   <div><label for="g_fournisseur">Fournisseur</label><input id="g_fournisseur"></div>
+   <div><label for="g_numero">N° de facture</label><input id="g_numero"></div>
+   <div><label for="g_date_facture">Date de facture</label><input type="date" id="g_date_facture"></div>
+   <div><label for="g_date_echeance">Échéance de paiement</label><input type="date" id="g_date_echeance"></div>
+   <div><label for="g_total_ht">Total HT (€)</label><input type="number" step="0.01" id="g_total_ht"></div>
+   <div><label for="g_tva">TVA (€)</label><input type="number" step="0.01" id="g_tva"></div>
+   <div><label for="g_total_ttc">Total TTC (€)</label><input type="number" step="0.01" id="g_total_ttc"></div>
+   <div><label for="g_frais_globaux">Frais non rattachés à une ligne (€)</label><input type="number" step="0.01" id="g_frais_globaux"></div>
+   <div><label for="g_mode_reglement">Mode de règlement</label><input id="g_mode_reglement" list="dl_mr" placeholder="Prélèvement, virement…"><datalist id="dl_mr"><option value="Prélèvement"><option value="Virement"><option value="Chèque"><option value="Carte bancaire"></datalist></div>
+   <div><label for="g_statut">Statut de la facture</label><select id="g_statut"><option>À payer</option><option>Payée</option><option>Contestée</option></select></div>
+   <div class="full"><label for="g_notes">Notes</label><textarea id="g_notes"></textarea></div>
+  </div>
+  <h3>Contraventions de la facture</h3>
+  <div class="fsum" id="fsum"></div>
+  <div id="flines"></div>
+  <button type="button" class="ghost" id="faddl">+ Ajouter une contravention</button>
+  <div class="links" id="flnk"></div>
+  <div class="acts">
+   <button type="button" class="danger" id="fdel">Supprimer</button>
+   <span style="flex:1"></span>
+   <button type="button" class="ghost" id="fcancel">Annuler</button>
+   <button type="submit" id="fsave">Enregistrer la facture</button>
+  </div>
+ </form>
+</div></dialog>
+<dialog id="vdlg"><form class="form vform" id="vfrm">
+ <h2 id="vtitle">Véhicule</h2>
+ <nav class="vnav" id="vnav"><a href="#vs-id">Identité</a><a href="#vs-fin">Financement</a><a href="#vs-ass">Assurance</a><a href="#vs-ct">CT et révision</a><a href="#vs-cond">Conducteurs</a><a href="#vs-ent">Entretien</a><a href="#vs-doc">Documents</a><a href="#vs-pv">Contraventions</a></nav>
+ <div id="vfields"></div>
+ <h3 class="vsh" id="vs-cond">Conducteurs</h3>
+ <p class="hint">Qui conduit le véhicule et sur quelle période. Sert à identifier le conducteur d'une contravention. Laissez « au » vide si l'affectation est en cours.</p>
+ <div id="vaffs"></div>
+ <button type="button" class="ghost" id="vadda">+ Ajouter un conducteur / une période</button>
+ <h3 class="vsh" id="vs-ent">Entretien, contrôles et réparations</h3>
+ <div id="vent"></div>
+ <h3 class="vsh" id="vs-doc">Documents</h3>
+ <p class="hint">Carte grise, attestation d'assurance, contrat de leasing…</p>
+ <div id="vdocs"></div>
+ <h3 class="vsh" id="vs-pv">Contraventions</h3>
+ <div id="vpv"></div>
+ <div class="acts">
+  <button type="button" class="danger" id="vdel">Supprimer</button>
+  <span style="flex:1"></span>
+  <button type="button" class="ghost" id="vcancel">Fermer</button>
+  <button type="submit" id="vsave">Enregistrer</button>
+ </div>
+</form></dialog>
+
+<dialog id="idlg"><form class="form vform" id="ifrm">
+ <h2 id="ititle">Intervention</h2>
+ <div class="grid">
+  <div><label for="i_type">Type</label><select id="i_type"><option>Contrôle technique</option><option>Révision / vidange</option><option>Réparation</option><option>Pneus</option><option>Carrosserie</option><option>Sinistre</option><option>Autre</option></select></div>
+  <div><label for="i_date">Date</label><input type="date" id="i_date"></div>
+  <div><label for="i_km">Kilométrage</label><input type="number" id="i_km" min="0"></div>
+  <div><label for="i_prestataire">Garage / centre</label><input id="i_prestataire"></div>
+  <div class="full"><label for="i_description">Détail des travaux</label><textarea id="i_description"></textarea></div>
+  <div><label for="i_montant_ht">Montant HT (€)</label><input type="number" step="0.01" id="i_montant_ht"></div>
+  <div><label for="i_montant_ttc">Montant TTC (€)</label><input type="number" step="0.01" id="i_montant_ttc"></div>
+  <div><label for="i_facture_num">N° de facture</label><input id="i_facture_num"></div>
+  <div><label for="i_prise_en_charge">Pris en charge par</label><select id="i_prise_en_charge"><option>MADY PROCLEAN</option><option>Assurance</option><option>Loueur / leasing</option><option>Garantie</option><option>Conducteur</option></select></div>
+  <div class="ifct"><label for="i_resultat">Résultat du contrôle</label><select id="i_resultat"><option value="">—</option><option>Favorable</option><option>Défavorable (contre-visite)</option><option>Défavorable critique</option></select></div>
+  <div class="ifnext"><label for="i_prochaine_date" id="l_prochaine">Prochaine échéance</label><input type="date" id="i_prochaine_date"></div>
+  <div class="ifrev"><label for="i_prochain_km">Prochaine révision à (km)</label><input type="number" id="i_prochain_km" min="0"></div>
+  <div class="full"><label for="i_file">Justificatif (facture, PV de contrôle…)</label><input type="file" id="i_file" accept="application/pdf,image/*"><div id="i_curfile" class="hint"></div></div>
+ </div>
+ <p class="hint" id="ihint"></p>
+ <div class="acts">
+  <button type="button" class="danger" id="idel">Supprimer</button>
+  <span style="flex:1"></span>
+  <button type="button" class="ghost" id="icancel">Annuler</button>
+  <button type="submit" id="isave">Enregistrer</button>
+ </div>
+</form></dialog>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUTS=['À traiter','Conducteur désigné','Payée','Contestée','Classée','Refacturée'];
+const FIELDS=['plaque','numero_avis','motif','lieu','date_infraction','heure_infraction','date_avis','echeance','montant_minore','montant_forfaitaire','montant_majore','statut','numero_telepaiement','site_paiement','frais_gestion','notes'];
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const addDays=(s,n)=>{if(!/^\d{4}-\d\d-\d\d$/.test(s||''))return '';const[y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())};
+const daysTo=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);const[a,b,c]=today().split('-').map(Number);return Math.round((new Date(y,m-1,d)-new Date(a,b-1,c))/864e5)};
+const fr=s=>s&&/^\d{4}-\d\d-\d\d$/.test(s)?s.split('-').reverse().join('/'):'';
+const eur=n=>(Number(n)||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const normP=p=>String(p||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const fmtP=p=>{const n=normP(p);return /^[A-Z]{2}\d{3}[A-Z]{2}$/.test(n)?n.slice(0,2)+'-'+n.slice(2,5)+'-'+n.slice(5):String(p||'').toUpperCase()};
+const montant=r=>Number(r.montant_forfaitaire)||Number(r.montant_minore)||Number(r.montant_majore)||0;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+const setStatus=(m,err)=>{const s=$('#status');s.textContent=m;s.className='status'+(err?' err':'')};
+
+let db=null,assets=null,sample=null,PV=[],VEH=[],cur=null,pending=null,pvSig='',vehSig='',FA=[],faSig='',pvLoaded=false,faLoaded=false,autoBusy=false,fcur=null,flines=[],fpending=null;
+
+/* ---------- onglets ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ ['avis','factures','vehicules','synthese'].forEach(v=>$('#v-'+v).hidden=v!==b.dataset.v);$('#gkpis').hidden=b.dataset.v==='vehicules';
+}));
+$('#fs').innerHTML+=STATUTS.map(s=>`<option>${esc(s)}</option>`).join('');
+$('#f_statut').innerHTML=STATUTS.map(s=>`<option>${esc(s)}</option>`).join('');
+
+/* ---------- identification du conducteur ---------- */
+function findDriver(plaque,date){
+ const p=normP(plaque);if(!p)return {etat:'plaque'};
+ const v=VEH.find(x=>normP(x.plaque)===p);
+ if(!v)return {etat:'inconnu'};
+ if(!date)return {etat:'date',v};
+ const a=(v.affectations||[]).find(a=>a.conducteur&&(!a.du||a.du<=date)&&(!a.au||date<=a.au));
+ return a?{etat:'ok',v,conducteur:a.conducteur}:{etat:'periode',v};
+}
+const conducteurs=()=>[...new Set(VEH.flatMap(v=>(v.affectations||[]).map(a=>a.conducteur)).filter(Boolean))].sort();
+
+function renderDriver(){
+ const plaque=$('#f_plaque').value,date=$('#f_date_infraction').value,r=findDriver(plaque,date);
+ const box=$('#drv'),val=cur?.conducteur||'';
+ const msg={ok:`Identifié automatiquement : véhicule ${r.v?.modele||''} affecté à ce conducteur le ${fr(date)}.`,
+  inconnu:'Plaque absente du registre des véhicules. Ajoutez-la dans l\'onglet « Véhicules et conducteurs » ou choisissez le conducteur ci-dessous.',
+  periode:'Véhicule connu, mais aucune affectation ne couvre la date de l\'infraction.',
+  date:'Indiquez la date de l\'infraction pour identifier le conducteur.',plaque:'Indiquez la plaque pour identifier le conducteur.'}[r.etat];
+ const auto=r.etat==='ok'?r.conducteur:'';
+ const shown=val||auto;
+ box.className='driver'+(shown?'':' miss');
+ box.innerHTML=`<h3>Conducteur : ${shown?esc(shown):'<span class="none">non identifié</span>'}</h3><p>${esc(msg)}</p>
+  <label for="f_conducteur">Conducteur retenu</label><input id="f_conducteur" list="dl_c" value="${esc(shown)}" placeholder="Nom du conducteur">
+  <datalist id="dl_c">${conducteurs().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+ $('#f_conducteur').addEventListener('input',e=>{cur.conducteur=e.target.value});
+ if(cur&&!val&&auto)cur.conducteur=auto;
+}
+['#f_plaque','#f_date_infraction'].forEach(s=>$(s).addEventListener('change',()=>{if(cur){cur.conducteur='';renderDriver()}}));
+$('#f_date_avis').addEventListener('change',e=>{if(!$('#f_echeance').value)$('#f_echeance').value=addDays(e.target.value,45)});
+
+/* ---------- doublons ---------- */
+const normN=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/CLE/g,'').replace(/[^A-Z0-9]/g,'');
+function findDup(r){
+ return PV.find(p=>{
+  if(p.id&&p.id===r.id)return false;
+  const rn=[r.numero_avis,r.numero_telepaiement].map(normN).filter(x=>x.length>=6),pn=[p.numero_avis,p.numero_telepaiement].map(normN);
+  if(rn.some(x=>pn.includes(x)))return true;
+  if(rn.length&&pn.some(x=>x.length>=6))return false;
+  return normP(r.plaque)&&r.date_infraction&&normP(p.plaque)===normP(r.plaque)&&p.date_infraction===r.date_infraction&&(!r.heure_infraction||!p.heure_infraction||p.heure_infraction===r.heure_infraction);
+ });
+}
+let dupOk=false;
+function formRec(){const r={id:cur?.id};['numero_avis','numero_telepaiement','plaque','date_infraction','heure_infraction'].forEach(k=>r[k]=$('#f_'+k).value.trim());return r}
+function checkDup(){
+ const d=findDup(formRec()),box=$('#dup');
+ if(!d){box.hidden=true;dupOk=false;$('#save').textContent='Enregistrer';return null}
+ const same=normN(d.numero_avis)&&normN(d.numero_avis)===normN($('#f_numero_avis').value)?'le même numéro d\'avis':normN(d.numero_telepaiement)&&normN(d.numero_telepaiement)===normN($('#f_numero_telepaiement').value)?'le même numéro de télépaiement':'la même plaque à la même date';
+ box.hidden=false;
+ box.innerHTML=`<h3>Cette contravention est déjà enregistrée</h3><p>Un avis avec ${esc(same)} existe déjà : plaque ${esc(d.plaque||'—')}, infraction du ${esc(fr(d.date_infraction)||'—')}${d.heure_infraction?' à '+esc(d.heure_infraction):''}, conducteur ${esc(d.conducteur||'non identifié')}, statut « ${esc(d.statut||'À traiter')} »${d.numero_avis?', avis n° '+esc(d.numero_avis):''}.</p><button type="button" id="opendup">Ouvrir la fiche existante</button>`;
+ $('#opendup').onclick=()=>openForm(d);
+ $('#save').textContent=dupOk?'Enregistrer quand même':'Enregistrer';
+ return d;
+}
+['#f_numero_avis','#f_numero_telepaiement','#f_plaque','#f_date_infraction','#f_heure_infraction'].forEach(s=>$(s).addEventListener('input',()=>{dupOk=false;checkDup()}));
+
+/* ---------- fiche ---------- */
+function openForm(rec,images){
+ cur={...rec};pending=images||null;dupOk=false;
+ $('#ftitle').textContent=rec.id?'Fiche contravention':'Nouvelle contravention — vérifiez avant d\'enregistrer';
+ FIELDS.forEach(f=>{$('#f_'+f).value=rec[f]??''});
+ if(!rec.statut)$('#f_statut').value='À traiter';
+ if(!rec.echeance&&rec.date_avis)$('#f_echeance').value=addDays(rec.date_avis,45);
+ $('#del').hidden=!rec.id;
+ const prev=$('#prev');prev.innerHTML='';
+ if(images&&images.length)images.forEach(b=>{const i=new Image();i.src=URL.createObjectURL(b);i.alt='Avis de contravention';prev.append(i)});
+ else if(rec.fichier&&rec.fichierType?.startsWith('image/')){const i=new Image();blobImg(i,rec.fichier);i.alt='Avis';prev.append(i)}
+ else prev.innerHTML='<p class="none" style="padding:20px">'+(rec.fichier?'Avis original en PDF : utilisez le lien « Ouvrir l\'avis original ».':'Aucun document joint.')+'</p>';
+ renderLinks();renderDriver();checkDup();
+ const d=$('#dlg');if(!d.open)d.showModal();
+}
+function siteUrl(s){s=String(s||'').trim();if(!s)return '';if(!/^https?:\/\//i.test(s))s='https://'+s.replace(/^\/+/,'');s=s.replace(/^http:/i,'https:');try{const u=new URL(s);return /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(u.hostname)?u.href:''}catch{return ''}}
+function renderLinks(){
+ const l=$('#lnk');l.innerHTML='';
+ const u=siteUrl($('#f_site_paiement').value);
+ if(u){const a=document.createElement('a');a.className='btn';a.href=u;a.target='_blank';a.rel='noopener';a.textContent='Payer sur '+new URL(u).hostname;l.append(a)}
+ const n=$('#f_numero_telepaiement').value.trim();
+ if(n){const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent='Copier le n° de télépaiement';b.onclick=()=>navigator.clipboard.writeText(n).then(()=>toast('Numéro copié')).catch(()=>toast('Copie refusée — sélectionnez le numéro'));l.append(b)}
+ if(cur?.fichier){const a=document.createElement('a');a.className='btn ghost';a.href='#';a.dataset.blob=cur.fichier;a.target='_blank';a.rel='noopener';a.textContent='Ouvrir le document original';l.append(a)}
+ if(cur?.facture_id){const fa=FA.find(f=>f.id===cur.facture_id);if(fa){const b=document.createElement('button');b.type='button';b.className='ghost';b.textContent='Voir la facture '+(fa.fournisseur||'')+' n° '+(fa.numero||'');b.onclick=()=>{$('#dlg').close();openFacture(fa)};l.append(b)}}
+}
+['#f_site_paiement','#f_numero_telepaiement'].forEach(s=>$(s).addEventListener('input',renderLinks));
+$('#cancel').onclick=()=>$('#dlg').close();
+$('#manual').onclick=()=>openForm({});
+$('#frm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!db)return toast('Base de données indisponible');
+ if(checkDup()&&!dupOk){dupOk=true;$('#save').textContent='Enregistrer quand même';$('#dup').scrollIntoView({block:'nearest'});return toast('Doublon détecté : cliquez à nouveau pour enregistrer quand même')}
+ const rec={...cur};FIELDS.forEach(f=>rec[f]=$('#f_'+f).value.trim());
+ rec.plaque=fmtP(rec.plaque);rec.conducteur=($('#f_conducteur')?.value||'').trim();
+ ['montant_minore','montant_forfaitaire','montant_majore','frais_gestion'].forEach(k=>rec[k]=rec[k]===''?null:Number(rec[k]));
+ const id=rec.id||('pv'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));delete rec.id;
+ rec.maj=new Date().toISOString();if(!rec.cree)rec.cree=rec.maj;
+ $('#save').disabled=true;
+ try{await db.collection('pv').doc(id).set(rec);$('#dlg').close();toast('Contravention enregistrée')}
+ catch(err){toast(err?.code==='quota_exceeded'?'Base pleine : supprimez d\'anciennes fiches':'Enregistrement impossible ('+(err?.code||'erreur')+')')}
+ $('#save').disabled=false;
+});
+$('#del').onclick=async()=>{
+ if($('#del').dataset.c!=='1'){$('#del').dataset.c='1';$('#del').textContent='Confirmer la suppression';setTimeout(()=>{$('#del').dataset.c='';$('#del').textContent='Supprimer'},4000);return}
+ try{await db.collection('pv').doc(cur.id).delete();$('#dlg').close();toast('Fiche supprimée')}catch{toast('Suppression impossible')}
+ $('#del').dataset.c='';$('#del').textContent='Supprimer';
+};
+
+/* ---------- import + analyse ---------- */
+const drop=$('#drop'),inp=$('#file');
+drop.onclick=()=>inp.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click()}};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])handle(e.dataTransfer.files[0])};
+inp.onchange=()=>{if(inp.files[0])handle(inp.files[0]);inp.value=''};
+
+const canvasBlob=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+async function pdfImages(file){
+ if(!window.pdfjsLib)throw new Error('Lecteur PDF non chargé');
+ const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const out=[];
+ for(let i=1;i<=Math.min(pdf.numPages,10);i++){const pg=await pdf.getPage(i);const vp=pg.getViewport({scale:1});const sc=Math.min(2.2,(pdf.numPages>3?1500:1800)/vp.width);const v=pg.getViewport({scale:sc});
+  const c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;out.push(await canvasBlob(c))}
+ return out;
+}
+async function imgImage(file){
+ const bmp=await createImageBitmap(file);const sc=Math.min(1,2000/Math.max(bmp.width,bmp.height));
+ const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return [await canvasBlob(c)];
+}
+const AVIS_JSON=`{"type":"avis","plaque":"immatriculation du véhicule, ex AB-123-CD","numero_avis":"numéro de l'avis de contravention","motif":"nature/motif de l'infraction en clair (ex : Excès de vitesse inférieur à 20 km/h, vitesse retenue 56 km/h pour 50 km/h)","lieu":"lieu complet de l'infraction (voie, commune, département)","date_infraction":"AAAA-MM-JJ","heure_infraction":"HH:MM","date_avis":"date d'envoi/édition de l'avis AAAA-MM-JJ","montant_minore":nombre ou null,"montant_forfaitaire":nombre ou null,"montant_majore":nombre ou null,"numero_telepaiement":"numéro de télépaiement","site_paiement":"site internet de paiement indiqué, ex www.amendes.gouv.fr"}`;
+const FAC_JSON=`{"type":"facture","fournisseur":"société qui émet la facture, ex Silog","numero_facture":"numéro de la facture","date_facture":"AAAA-MM-JJ","date_echeance":"date limite de paiement AAAA-MM-JJ ou null","total_ht":nombre ou null,"tva":nombre ou null,"total_ttc":nombre ou null,"frais_globaux":nombre ou null,"mode_reglement":"ex Prélèvement, Virement, ou null","site_paiement":"site de consultation des avis indiqué sur la facture ou null","lignes":[{"plaque":"AB-123-CD","date_infraction":"AAAA-MM-JJ","date_avis":"date de l'avis / de la contravention AAAA-MM-JJ ou null","heure_infraction":"HH:MM ou null","motif":"motif de l'infraction","lieu":"lieu de l'infraction ou null","numero_avis":"n° d'avis / n° de PV / référence de la contravention ou null","numero_telepaiement":"n° de télépaiement ou null","montant_amende":nombre,"frais_gestion":nombre ou null,"conducteur":"nom du conducteur s'il est écrit, sinon null"}]}`;
+function buildPrompt(mode){
+ const rules=`Mets null pour une information absente ou illisible. N'invente rien. Les montants sont des nombres en euros (point décimal). Renvoie UNIQUEMENT l'objet JSON, sans texte autour.`;
+ const fac=`Pour une facture de refacturation de contraventions (par exemple Silog, loueur ou gestionnaire de flotte qui refacture des amendes) : crée UNE entrée dans "lignes" par contravention, sur toutes les pages, même s'il y a plusieurs véhicules. "montant_amende" est le montant de l'amende elle-même ; "frais_gestion" sont les frais de traitement/refacturation propres à cette contravention (s'ils apparaissent sur une ligne séparée juste après l'amende, rattache-les à cette contravention). Les frais facturés globalement, sans lien avec une contravention précise, vont dans "frais_globaux". Cas des factures SILOG : chaque contravention apparaît comme une ligne « FPS Contravention du JJ/MM/AAAA n°XXXXXXXX » (la date est date_avis, le numéro après n° est numero_avis, copié en entier sans espace ; montant_amende = Montant HT de cette ligne ; motif = « Forfait post-stationnement (FPS) » si la référence est FPS), suivie de « Immatriculation XX-XXX-XX - infraction du JJ/MM/AAAA » (plaque et date_infraction), puis d'une ligne « PRESTAIN Frais sur avance du règlement… » dont le montant est le frais_gestion de cette même contravention. L'échéance (date_echeance) est la date indiquée dans « Conditions de règlement » (ex : Prélèvement 20/01/26 → 2026-01-20, mode_reglement Prélèvement). Le total TTC et le total HT figurent en bas de la dernière page ; sur les autres pages ils sont masqués par des XXXX, ignore-les. Format :\n${FAC_JSON}`;
+ const avis=`Pour un avis de contravention français (ANTAI ou autre), format :\n${AVIS_JSON}`;
+ if(mode==='facture')return `Tu analyses une facture de refacturation de contraventions. Lis toutes les images.\n${fac}\n${rules}`;
+ if(mode==='avis')return `Tu analyses un avis de contravention. Lis les images.\n${avis}\n${rules}`;
+ return `Tu analyses un document lié à des contraventions routières. Détermine d'abord s'il s'agit d'un AVIS de contravention (une seule infraction, adressé par l'administration) ou d'une FACTURE de refacturation de contraventions (émise par une société, avec un numéro de facture, pouvant lister plusieurs contraventions sur plusieurs véhicules).\n${avis}\n${fac}\n${rules}`;
+}
+function parseJSON(t){const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('Réponse illisible');return JSON.parse(m[0])}
+const num=v=>v===null||v===undefined||v===''||isNaN(Number(v))?null:Number(v);
+const str=v=>v===null||v===undefined?'':String(v).trim();
+
+async function handle(file){
+ const isPdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name);
+ if(!isPdf&&!file.type.startsWith('image/'))return setStatus('Format non pris en charge : utilisez un PDF ou une image.',true);
+ const mode=$('#dtype').value;
+ let imgs;
+ try{setStatus('Lecture du document…');imgs=isPdf?await pdfImages(file):await imgImage(file)}
+ catch(e){return setStatus('Impossible de lire ce fichier ('+(e.message||e)+').',true)}
+ const doc={};
+ if(assets){try{setStatus('Archivage du document…');const a=await assets.upload(file);doc.fichier=a.id;doc.fichierType=file.type||'application/pdf';doc.fichierNom=file.name}catch{toast('Document non archivé — les fiches seront enregistrées sans lui')}}
+ let j;
+ try{
+  setStatus('Lecture du texte du document…');
+  let txt=isPdf?await pdfTexte(file):'';
+  if(txt.replace(/\s/g,'').length<40){setStatus('Document scanné ou photo : reconnaissance du texte… (30 secondes environ)');txt=await ocrTexte(imgs)}
+  j=analyseTexte(txt,mode);
+ }catch(e){
+  setStatus('Lecture automatique impossible ('+((e&&e.message)||e)+') : complétez à la main.',true);
+  return mode==='facture'?openFacture({...doc,fournisseur:'SILOG LOCATION'},imgs,[newLine()]):openForm({statut:'À traiter',...doc},imgs);
+ }
+ if(mode==='facture'||(mode==='auto'&&(j.type==='facture'||Array.isArray(j.lignes)))){
+  const f={...doc,fournisseur:str(j.fournisseur)||'SILOG LOCATION',numero:str(j.numero_facture),date_facture:str(j.date_facture),date_echeance:str(j.date_echeance),total_ht:num(j.total_ht),tva:num(j.tva),total_ttc:num(j.total_ttc),frais_globaux:num(j.frais_globaux),statut:'À payer'};
+  f.mode_reglement=str(j.mode_reglement);f.site_paiement=str(j.site_paiement);
+  const lines=(j.lignes||[]).map(l=>newLine({plaque:fmtP(str(l.plaque)),date_infraction:str(l.date_infraction),date_avis:str(l.date_avis),heure_infraction:str(l.heure_infraction),motif:str(l.motif),lieu:str(l.lieu),numero_avis:str(l.numero_avis),numero_telepaiement:str(l.numero_telepaiement),montant:num(l.montant_amende),frais_gestion:num(l.frais_gestion),conducteurDoc:str(l.conducteur)}));
+  const nd=lines.filter(l=>l.dupId).length;
+  setStatus(`Facture analysée : ${lines.length} contravention${lines.length>1?'s':''} trouvée${lines.length>1?'s':''}${nd?`, dont ${nd} déjà enregistrée${nd>1?'s':''}`:''} — vérifiez puis enregistrez.`,!!nd);
+  return openFacture(f,imgs,lines.length?lines:[newLine()]);
+ }
+ const rec={statut:'À traiter',...doc};
+ for(const k of FIELDS)if(j[k]!=null&&j[k]!=='')rec[k]=typeof j[k]==='number'?j[k]:String(j[k]);
+ if(rec.plaque)rec.plaque=fmtP(rec.plaque);
+ if(rec.date_avis)rec.echeance=addDays(rec.date_avis,45);
+ const dup=findDup(rec);
+ const vides=['plaque','date_infraction','motif','montant_forfaitaire'].filter(k=>!rec[k]).length;
+ setStatus(dup?'Attention : cette contravention est déjà enregistrée (voir la fiche).':vides?'Lecture partielle : complétez les champs vides puis enregistrez.':'Lecture terminée — vérifiez les informations puis enregistrez.',!!dup||vides>1);
+ openForm(rec,imgs);
+}
+
+/* ---------- factures de refacturation ---------- */
+function newLine(o={}){
+ const l={plaque:'',date_infraction:'',date_avis:'',heure_infraction:'',motif:'',lieu:'',numero_avis:'',numero_telepaiement:'',montant:null,frais_gestion:null,conducteur:'',condManuel:false,action:'create',dupId:'',...o};
+ if(l.conducteurDoc){l.conducteur=l.conducteurDoc;l.condManuel=true}
+ lineCheck(l,true);return l;
+}
+function lineCheck(l,setAction){
+ if(!l.condManuel){const r=findDriver(l.plaque,l.date_infraction);l.conducteur=r.etat==='ok'?r.conducteur:''}
+ const d=findDup({...l});const prev=l.dupId;l.dupId=d?d.id:'';
+ if(setAction||prev!==l.dupId)l.action=l.dupId?'link':'create';
+}
+const LF=[['plaque','Plaque',''],['date_infraction','Date de l\'infraction','date'],['date_avis','Date de l\'avis','date'],['conducteur','Conducteur',''],['motif','Motif','','w4'],['lieu','Lieu','','w2'],['numero_avis','N° d\'avis / PV',''],['numero_telepaiement','N° de télépaiement',''],['montant','Amende (€)','number'],['frais_gestion','Frais (€)','number']];
+function lineInfo(l){
+ const d=PV.find(p=>p.id===l.dupId);
+ let h='';
+ if(d)h+=`<span class="warn">Déjà enregistrée : ${esc(d.plaque)} du ${esc(fr(d.date_infraction))}, ${esc(d.conducteur||'conducteur non identifié')}, statut « ${esc(d.statut||'À traiter')} »${d.facture_numero?`, déjà sur la facture n° ${esc(d.facture_numero)}`:''}.</span> `;
+ if(d&&d.statut==='Payée')h+=`<span class="warn">Cet avis est marqué payé : vérifiez qu'il n'est pas payé deux fois.</span> `;
+ if(!l.conducteur){const r=findDriver(l.plaque,l.date_infraction);h+=r.etat==='inconnu'?'Plaque absente du registre des véhicules.':r.etat==='periode'?'Aucun conducteur affecté à cette date.':'Conducteur non identifié.'}
+ else if(!l.condManuel)h+='Conducteur identifié par le registre des véhicules.';
+ return h;
+}
+function renderLines(){
+ const box=$('#flines');
+ if(!fcur?.id){
+  box.innerHTML=flines.map((l,i)=>`<div class="fl${l.dupId?' isdup':''}${l.action==='skip'?' skip':''}" data-i="${i}">
+   <div class="fl-h"><strong>Contravention ${i+1}</strong>
+    <select data-a="action" aria-label="Action pour cette contravention">${l.dupId?`<option value="link"${l.action==='link'?' selected':''}>Rattacher à la fiche existante</option>`:''}<option value="create"${l.action==='create'?' selected':''}>Créer une fiche</option><option value="skip"${l.action==='skip'?' selected':''}>Ignorer</option></select>
+    ${l.dupId?'<button type="button" class="ghost" data-a="open">Voir la fiche</button>':''}
+    <button type="button" class="ghost" data-a="rm" aria-label="Retirer cette ligne">✕</button></div>
+   <div class="fl-g">${LF.map(([k,lab,t,w])=>`<div class="${w||''}"><label>${esc(lab)}</label><input data-k="${k}" ${t?`type="${t}"`:''} ${t==='number'?'step="0.01"':''} ${k==='conducteur'?'list="dl_fc"':''} value="${esc(l[k]??'')}"></div>`).join('')}</div>
+   <div class="fl-i">${lineInfo(l)}</div></div>`).join('')+`<datalist id="dl_fc">${conducteurs().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+ }else{
+  const rows=PV.filter(p=>p.facture_id===fcur.id).sort((a,b)=>(a.date_infraction||'').localeCompare(b.date_infraction||''));
+  box.innerHTML=rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Infraction</th><th>Plaque</th><th>Conducteur</th><th>Motif</th><th class="num">Amende</th><th class="num">Frais</th><th>Statut</th></tr></thead><tbody>${rows.map(r=>`<tr class="row" data-id="${esc(r.id)}" tabindex="0"><td class="nw">${esc(fr(r.date_infraction))}</td><td><span class="plate">${esc(r.plaque)}</span></td><td>${r.conducteur?esc(r.conducteur):'<span class="none">à identifier</span>'}</td><td>${esc(r.motif)}</td><td class="num">${esc(eur(montant(r)))}</td><td class="num">${r.frais_gestion?esc(eur(r.frais_gestion)):''}</td><td><span class="tag t${STATUTS.indexOf(r.statut)}">${esc(r.statut||'')}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Aucune fiche rattachée à cette facture.</div>';
+ }
+ renderFsum();
+}
+function factTotals(){
+ if(fcur?.id){const rows=PV.filter(p=>p.facture_id===fcur.id);return {n:rows.length,am:rows.reduce((s,r)=>s+montant(r),0),fr:rows.reduce((s,r)=>s+(Number(r.frais_gestion)||0),0)}}
+ const ls=flines.filter(l=>l.action!=='skip');return {n:ls.length,am:ls.reduce((s,l)=>s+(Number(l.montant)||0),0),fr:ls.reduce((s,l)=>s+(Number(l.frais_gestion)||0),0)};
+}
+function renderFsum(){
+ const t=factTotals(),fg=Number($('#g_frais_globaux').value)||0,tot=t.am+t.fr+fg;
+ const ht=Number($('#g_total_ht').value)||0,ttc=Number($('#g_total_ttc').value)||0;
+ const ref=ttc||ht,ecart=ref?Math.round((ref-tot)*100)/100:0;
+ $('#fsum').innerHTML=`<span>${t.n} contravention${t.n>1?'s':''}</span><span>Amendes : <b>${esc(eur(t.am))}</b></span><span>Frais : <b>${esc(eur(t.fr+fg))}</b></span><span>Total calculé : <b>${esc(eur(tot))}</b></span>${ref?(Math.abs(ecart)<0.01?`<span>✓ égal au total ${ttc?'TTC':'HT'} de la facture</span>`:`<span class="bad">Écart de ${esc(eur(ecart))} avec le total ${ttc?'TTC':'HT'} de la facture (TVA sur les frais ou ligne manquante ?)</span>`):''}`;
+}
+function openFacture(f,images,lines){
+ fcur={...f};fpending=images||null;flines=lines||[];fdupOk=false;
+ $('#fftitle').textContent=f.id?`Facture ${f.fournisseur||''} n° ${f.numero||''}`:'Nouvelle facture — vérifiez avant d\'enregistrer';
+ ['fournisseur','numero','date_facture','date_echeance','total_ht','tva','total_ttc','frais_globaux','mode_reglement','notes'].forEach(k=>$('#g_'+k).value=f[k]??'');
+ $('#g_statut').value=f.statut||'À payer';
+ $('#fdel').hidden=!f.id;$('#faddl').hidden=!!f.id;
+ $('#fsave').textContent=f.id?'Enregistrer':'Enregistrer la facture et créer les fiches';
+ const prev=$('#fprev');prev.innerHTML='';
+ if(images&&images.length)images.forEach(b=>{const i=new Image();i.src=URL.createObjectURL(b);i.alt='Facture';prev.append(i)});
+ else if(f.fichier&&f.fichierType?.startsWith('image/')){const i=new Image();blobImg(i,f.fichier);i.alt='Facture';prev.append(i)}
+ else prev.innerHTML='<p class="none" style="padding:20px">'+(f.fichier?'Facture en PDF : utilisez le lien « Ouvrir la facture ».':'Aucun document joint.')+'</p>';
+ const l=$('#flnk');l.innerHTML='';
+ if(f.fichier){const a=document.createElement('a');a.className='btn ghost';a.href='#';a.dataset.blob=f.fichier;a.target='_blank';a.rel='noopener';a.textContent='Ouvrir la facture';l.append(a)}
+ renderLines();checkFdup();
+ const d=$('#fdlg');if(!d.open)d.showModal();
+}
+let fdupOk=false;
+function checkFdup(){
+ const n=normN($('#g_numero').value),box=$('#fdup');
+ const d=n&&FA.find(f=>f.id!==fcur?.id&&normN(f.numero)===n&&normN(f.fournisseur)===normN($('#g_fournisseur').value));
+ if(!d){box.hidden=true;return null}
+ box.hidden=false;box.innerHTML=`<h3>Cette facture est déjà enregistrée</h3><p>Facture ${esc(d.fournisseur)} n° ${esc(d.numero)} du ${esc(fr(d.date_facture))}, ${d.nb||0} contravention(s), statut « ${esc(d.statut)} ».</p>`;
+ return d;
+}
+['#g_numero','#g_fournisseur'].forEach(s=>$(s).addEventListener('input',()=>{fdupOk=false;checkFdup()}));
+['#g_frais_globaux','#g_total_ht','#g_total_ttc'].forEach(s=>$(s).addEventListener('input',renderFsum));
+$('#flines').addEventListener('input',e=>{
+ const k=e.target.dataset.k;if(!k)return;const card=e.target.closest('.fl'),i=+card.dataset.i,l=flines[i];
+ l[k]=['montant','frais_gestion'].includes(k)?num(e.target.value):e.target.value;
+ if(k==='conducteur')l.condManuel=!!e.target.value.trim();
+ if(['plaque','date_infraction','numero_avis','numero_telepaiement'].includes(k)){
+  const before=l.dupId;lineCheck(l,false);
+  if(!l.condManuel)card.querySelector('[data-k=conducteur]').value=l.conducteur;
+  if(before!==l.dupId){renderLines();const el=$(`#flines .fl[data-i="${i}"] [data-k="${k}"]`);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch{}}return}
+ }
+ card.querySelector('.fl-i').innerHTML=lineInfo(l);renderFsum();
+});
+$('#flines').addEventListener('change',e=>{if(e.target.dataset.a==='action'){flines[+e.target.closest('.fl').dataset.i].action=e.target.value;renderLines()}});
+$('#flines').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-a]');
+ if(b){const i=+b.closest('.fl').dataset.i;
+  if(b.dataset.a==='rm'){flines.splice(i,1);renderLines()}
+  if(b.dataset.a==='open'){const r=PV.find(p=>p.id===flines[i].dupId);if(r)openForm(r)}
+  return}
+ const tr=e.target.closest('tr.row');if(tr){const r=PV.find(p=>p.id===tr.dataset.id);if(r)openForm(r)}
+});
+$('#faddl').onclick=()=>{flines.push(newLine());renderLines()};
+$('#fcancel').onclick=()=>$('#fdlg').close();
+$('#fmanual').onclick=()=>openFacture({fournisseur:'Silog',statut:'À payer'},null,[newLine()]);
+$('#ffrm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!db)return toast('Base de données indisponible');
+ if(checkFdup()&&!fdupOk){fdupOk=true;$('#fsave').textContent='Enregistrer quand même';return toast('Facture déjà enregistrée : cliquez à nouveau pour enregistrer quand même')}
+ const f={...fcur};
+ ['fournisseur','numero','date_facture','date_echeance','mode_reglement','notes'].forEach(k=>f[k]=$('#g_'+k).value.trim());
+ ['total_ht','tva','total_ttc','frais_globaux'].forEach(k=>f[k]=num($('#g_'+k).value));
+ const oldStatut=fcur.statut;f.statut=$('#g_statut').value;
+ const id=f.id||('fa'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));delete f.id;
+ const now=new Date().toISOString();f.maj=now;if(!f.cree)f.cree=now;
+ $('#fsave').disabled=true;
+ try{
+  const ref=`${f.fournisseur||'Fournisseur'} n° ${f.numero||'?'}${f.date_facture?' du '+fr(f.date_facture):''}`;
+  if(!fcur.id){
+   const ids=[];
+   for(const l of flines){
+    if(l.action==='skip')continue;
+    if(l.action==='link'&&l.dupId){
+     const ex=PV.find(p=>p.id===l.dupId);
+     await db.collection('pv').doc(l.dupId).update({facture_id:id,facture_numero:f.numero,source:f.fournisseur,frais_gestion:l.frais_gestion,statut:f.statut==='Payée'?'Payée':(['Payée','Classée'].includes(ex?.statut)?ex.statut:'Refacturée'),notes:((ex?.notes||'')+(ex?.notes?' · ':'')+`Refacturée par la facture ${ref}.`),conducteur:ex?.conducteur||l.conducteur,maj:now});
+     ids.push(l.dupId);continue;
+    }
+    const pid='pv'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    await db.collection('pv').doc(pid).set({plaque:fmtP(l.plaque),conducteur:str(l.conducteur),numero_avis:str(l.numero_avis),numero_telepaiement:str(l.numero_telepaiement),motif:str(l.motif),lieu:str(l.lieu),date_infraction:str(l.date_infraction),heure_infraction:str(l.heure_infraction),date_avis:str(l.date_avis),echeance:f.date_echeance||'',montant_minore:null,montant_forfaitaire:num(l.montant),montant_majore:null,frais_gestion:num(l.frais_gestion),statut:f.statut==='Payée'?'Payée':'Refacturée',site_paiement:f.site_paiement||'',notes:`Refacturée par la facture ${ref}${f.mode_reglement?' (règlement par '+f.mode_reglement.toLowerCase()+')':''}.`,source:f.fournisseur,facture_id:id,facture_numero:f.numero,cree_par_facture:true,fichier:f.fichier||'',fichierType:f.fichierType||'',cree:now,maj:now});
+    ids.push(pid);
+   }
+   f.lignes=ids;
+  }else if(f.statut!==oldStatut||f.numero!==fcur.numero){
+   for(const r of PV.filter(p=>p.facture_id===id)){
+    const u={facture_numero:f.numero,maj:now};
+    if(f.statut==='Payée'&&r.statut==='Refacturée')u.statut='Payée';
+    if(oldStatut==='Payée'&&f.statut!=='Payée'&&r.statut==='Payée')u.statut='Refacturée';
+    await db.collection('pv').doc(r.id).update(u);
+   }
+  }
+  const t=fcur.id?factTotals():(()=>{const ls=flines.filter(l=>l.action!=='skip');return {n:ls.length,am:ls.reduce((s,l)=>s+(Number(l.montant)||0),0),fr:ls.reduce((s,l)=>s+(Number(l.frais_gestion)||0),0)}})();
+  f.nb=t.n;f.total_amendes=t.am;f.total_frais=t.fr+(f.frais_globaux||0);
+  await db.collection('factures').doc(id).set(f);
+  $('#fdlg').close();toast(fcur.id?'Facture enregistrée':`Facture enregistrée : ${t.n} contravention${t.n>1?'s':''} traitée${t.n>1?'s':''}`);
+ }catch(err){toast(err?.code==='quota_exceeded'?'Base pleine : supprimez d\'anciennes fiches':'Enregistrement interrompu ('+(err?.code||'erreur')+') — vérifiez les fiches')}
+ $('#fsave').disabled=false;
+});
+$('#fdel').onclick=async()=>{
+ const b=$('#fdel');
+ if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer : supprimer la facture et ses fiches créées';setTimeout(()=>{b.dataset.c='';b.textContent='Supprimer'},5000);return}
+ b.dataset.c='';b.textContent='Supprimer';
+ try{
+  for(const r of PV.filter(p=>p.facture_id===fcur.id)){
+   if(r.cree_par_facture)await db.collection('pv').doc(r.id).delete();
+   else await db.collection('pv').doc(r.id).update({facture_id:'',facture_numero:'',source:'',frais_gestion:null,statut:r.statut==='Refacturée'?'À traiter':r.statut});
+  }
+  await db.collection('factures').doc(fcur.id).delete();$('#fdlg').close();toast('Facture supprimée');
+ }catch{toast('Suppression impossible')}
+};
+const estPrelev=f=>/pr[ée]l[èe]v/i.test(f.mode_reglement||'');
+async function autoPay(){
+ if(!db||!pvLoaded||!faLoaded||autoBusy)return;
+ const t=today(),dues=FA.filter(f=>f.statut==='À payer'&&estPrelev(f)&&f.date_echeance&&f.date_echeance<t&&!f.auto_paye);
+ if(!dues.length)return;
+ autoBusy=true;
+ try{
+  for(const f of dues){
+   const now=new Date().toISOString(),note=`Passée automatiquement en « Payée » : prélèvement du ${fr(f.date_echeance)}.`;
+   for(const r of PV.filter(p=>p.facture_id===f.id&&p.statut==='Refacturée'))await db.collection('pv').doc(r.id).update({statut:'Payée',maj:now});
+   await db.collection('factures').doc(f.id).update({statut:'Payée',auto_paye:true,notes:(f.notes?f.notes+' · ':'')+note,maj:now});
+  }
+  toast(dues.length>1?`${dues.length} factures prélevées passées en « Payée »`:`Facture n° ${dues[0].numero||''} prélevée : passée en « Payée »`);
+ }catch(e){}
+ autoBusy=false;
+}
+function renderFactures(){
+ const q=$('#fq').value.trim().toLowerCase(),qn=normN(q),fs=$('#ffs').value;
+ const rows=FA.filter(f=>(!fs||f.statut===fs)&&(!q||[f.numero,f.fournisseur,f.notes].join(' ').toLowerCase().includes(q)||(qn.length>=2&&PV.some(p=>p.facture_id===f.id&&(normP(p.plaque).includes(qn)||normN(p.numero_avis).includes(qn))))))
+  .sort((a,b)=>(b.date_facture||'').localeCompare(a.date_facture||''));
+ if(!FA.length){$('#flist').innerHTML='<div class="empty">Aucune facture pour l\'instant. Déposez une facture Silog dans la zone d\'import de l\'onglet « Avis ».</div>';return}
+ if(!rows.length){$('#flist').innerHTML='<div class="empty">Aucune facture ne correspond à la recherche.</div>';return}
+ $('#flist').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Facture</th><th>Date</th><th>Échéance</th><th class="num">Contraventions</th><th class="num">Amendes</th><th class="num">Frais</th><th class="num">Total TTC</th><th>Statut</th></tr></thead><tbody>${rows.map(f=>{
+  const d=daysTo(f.date_echeance),late=f.statut==='À payer'&&!estPrelev(f)&&f.date_echeance&&d<0,soon=f.statut==='À payer'&&f.date_echeance&&d>=0&&d<=7;
+  return `<tr class="row" data-id="${esc(f.id)}" tabindex="0"><td><strong>${esc(f.fournisseur)}</strong> n° ${esc(f.numero||'—')}</td><td class="nw">${esc(fr(f.date_facture))}</td><td class="nw"><span class="due ${late?'late':soon?'soon':''}">${esc(fr(f.date_echeance))}</span></td><td class="num">${f.nb||0}</td><td class="num">${esc(eur(f.total_amendes))}</td><td class="num">${esc(eur(f.total_frais))}</td><td class="num">${f.total_ttc!=null?esc(eur(f.total_ttc)):''}</td><td><span class="tag ${f.statut==='Payée'?'t2':f.statut==='Contestée'?'t3':'t0'}">${esc(f.statut||'À payer')}</span>${estPrelev(f)?`<br><small>${f.statut==='À payer'?'prélèvement le '+esc(fr(f.date_echeance)):'par prélèvement'}</small>`:''}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+$('#flist').addEventListener('click',e=>{const tr=e.target.closest('tr.row');if(tr){const f=FA.find(x=>x.id===tr.dataset.id);if(f)openFacture(f)}});
+$('#flist').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr.row');if(tr)tr.click()}});
+$('#fq').addEventListener('input',renderFactures);$('#ffs').addEventListener('change',renderFactures);
+
+/* ---------- liste ---------- */
+function dueCell(r){
+ if(['Payée','Classée'].includes(r.statut)||!r.echeance)return `<td class="nw">${esc(fr(r.echeance))}</td>`;
+ const d=daysTo(r.echeance);const cls=d<0?'late':d<=7?'soon':'';
+ return `<td class="nw"><span class="due ${cls}">${esc(fr(r.echeance))}</span>${d<0?'<br><small>dépassée</small>':d<=7?`<br><small>J-${d}</small>`:''}</td>`;
+}
+function renderList(){
+ const q=$('#q').value.trim().toLowerCase(),fs=$('#fs').value;
+ const nk=normN,qn=nk(q),fe=$('#fe').value;
+ const t=today(),[ty,tm]=t.split('-').map(Number),ym=(y,m)=>y+'-'+pad(m);
+ const thisM=ym(ty,tm),nextM=tm===12?ym(ty+1,1):ym(ty,tm+1),f1=$('#fe1').value,f2=$('#fe2').value;
+ const soldee=r=>['Payée','Classée'].includes(r.statut);
+ const okE=r=>{const e=r.echeance||'';
+  switch(fe){case 'late':return e&&e<t&&!soldee(r);case '7':return e&&e>=t&&e<=addDays(t,7);case '30':return e&&e>=t&&e<=addDays(t,30);
+   case 'month':return e.startsWith(thisM);case 'nextmonth':return e.startsWith(nextM);case 'none':return !e;
+   case 'custom':return e&&(!f1||e>=f1)&&(!f2||e<=f2);default:return true}};
+ const rows=PV.filter(r=>(!fs||r.statut===fs)&&okE(r)&&(!q||[r.plaque,normP(r.plaque),r.conducteur,r.lieu,r.motif,r.numero_avis,r.numero_telepaiement,r.facture_numero,r.source].join(' ').toLowerCase().includes(q)
+  ||(qn.length>=3&&[r.numero_telepaiement,r.numero_avis].some(n=>nk(n).includes(qn)))))
+  .sort((a,b)=>fe&&fe!=='none'?(a.echeance||'9').localeCompare(b.echeance||'9'):(b.date_infraction||'').localeCompare(a.date_infraction||''));
+ visible=rows.map(r=>r.id);
+ for(const id of [...sel])if(!PV.some(p=>p.id===id))sel.delete(id);
+ renderSel();
+ if(!PV.length){$('#list').innerHTML='<div class="empty">Aucune contravention pour l\'instant. Déposez un premier avis ci-dessus.</div>';return}
+ if(!rows.length){$('#list').innerHTML='<div class="empty">Aucun avis ne correspond à la recherche.</div>';return}
+ const all=rows.every(r=>sel.has(r.id));
+ $('#list').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th class="ck"><input type="checkbox" id="ckall" aria-label="Tout sélectionner" ${all?'checked':''}></th><th>Infraction</th><th>Plaque</th><th>Conducteur</th><th>Motif</th><th>Lieu</th><th class="num">Montant</th><th>Échéance</th><th>Statut</th></tr></thead><tbody>${rows.map(r=>`<tr class="row${sel.has(r.id)?' on':''}" data-id="${esc(r.id)}" tabindex="0">
+  <td class="ck"><input type="checkbox" class="cks" aria-label="Sélectionner cet avis" ${sel.has(r.id)?'checked':''}></td>
+  <td class="nw">${esc(fr(r.date_infraction))}${r.heure_infraction?'<br><small>'+esc(r.heure_infraction)+'</small>':''}</td>
+  <td><span class="plate">${esc(r.plaque||'—')}</span></td>
+  <td>${r.conducteur?esc(r.conducteur):'<span class="none">à identifier</span>'}</td>
+  <td>${esc(r.motif)}</td><td>${esc(r.lieu)}</td>
+  <td class="num">${montant(r)?esc(eur(montant(r))):''}</td>${dueCell(r)}
+  <td><span class="tag t${STATUTS.indexOf(r.statut)}">${esc(r.statut||'À traiter')}</span>${r.facture_id?`<span class="src" title="Facture n° ${esc(r.facture_numero)}">${esc(r.source||'Facture')}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+}
+let sel=new Set(),visible=[];
+function renderSel(){
+ const s=PV.filter(r=>sel.has(r.id)),bar=$('#selbar');
+ if(!s.length){bar.hidden=true;return}
+ const sum=k=>s.reduce((t,r)=>t+(Number(r[k])||0),0);
+ const hid=s.filter(r=>!visible.includes(r.id)).length;
+ const det=[['minoré','montant_minore'],['forfaitaire','montant_forfaitaire'],['majoré','montant_majore']].filter(([,k])=>sum(k)).map(([l,k])=>l+' '+eur(sum(k))).join(' · ');
+ const fr_=sum('frais_gestion'),am=s.reduce((t,r)=>t+montant(r),0);
+ bar.hidden=false;
+ bar.innerHTML=`<span>${s.length} avis sélectionné${s.length>1?'s':''}${hid?` <small>(dont ${hid} masqué${hid>1?'s':''} par le filtre)</small>`:''}</span><b>Total : ${esc(eur(am+fr_))}</b>${fr_?`<small>amendes ${esc(eur(am))} + frais de refacturation ${esc(eur(fr_))}</small>`:''}${det?`<small>${esc(det)}</small>`:''}<span class="grow"></span><button type="button" id="selclr">Tout désélectionner</button>`;
+ $('#selclr').onclick=()=>{sel.clear();renderList()};
+}
+function syncSel(){
+ document.querySelectorAll('#list tr.row').forEach(tr=>{const c=tr.querySelector('.cks');const on=sel.has(tr.dataset.id);if(c)c.checked=on;tr.classList.toggle('on',on)});
+ const all=$('#ckall');if(all)all.checked=visible.length>0&&visible.every(id=>sel.has(id));
+ renderSel();
+}
+$('#list').addEventListener('click',e=>{
+ const cell=e.target.closest('.ck');
+ if(cell){
+  const inp=cell.querySelector('input');if(!inp)return;
+  if(e.target!==inp)inp.checked=!inp.checked;
+  if(inp.id==='ckall')visible.forEach(id=>inp.checked?sel.add(id):sel.delete(id));
+  else{const id=cell.closest('tr.row').dataset.id;inp.checked?sel.add(id):sel.delete(id)}
+  syncSel();return;
+ }const tr=e.target.closest('tr.row');if(tr){const r=PV.find(p=>p.id===tr.dataset.id);if(r)openForm(r)}});
+$('#list').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.target.closest('.ck')){const tr=e.target.closest('tr.row');if(tr)tr.click()}});
+$('#q').addEventListener('input',renderList);$('#fs').addEventListener('change',renderList);
+$('#fe').addEventListener('change',()=>{$('#ferange').hidden=$('#fe').value!=='custom';renderList()});
+['#fe1','#fe2'].forEach(s=>$(s).addEventListener('change',renderList));
+
+function renderKpis(){
+ const open=PV.filter(r=>!['Payée','Classée'].includes(r.statut));
+ $('#k0').textContent=PV.filter(r=>(r.statut||'À traiter')==='À traiter').length;
+ $('#k1').textContent=open.filter(r=>r.echeance&&daysTo(r.echeance)<=7).length;
+ $('#k2').textContent=eur(open.reduce((s,r)=>s+montant(r),0));
+ $('#k3').textContent=eur(PV.filter(r=>r.statut==='Payée').reduce((s,r)=>s+montant(r),0));
+}
+let synMode='cond';
+function renderSyn(){
+ const open=r=>!['Payée','Classée'].includes(r.statut);
+ const agg=key=>{const m={};PV.forEach(r=>{const k=key(r);const g=(m[k]??={n:0,am:0,fr:0,open:0,openAm:0,last:'',conds:new Set(),plaques:new Set()});g.n++;g.am+=montant(r);g.fr+=Number(r.frais_gestion)||0;if(open(r)){g.open++;g.openAm+=montant(r)+(Number(r.frais_gestion)||0)}if((r.date_infraction||'')>g.last)g.last=r.date_infraction;if(r.conducteur)g.conds.add(r.conducteur);if(r.plaque)g.plaques.add(r.plaque)});return Object.entries(m).sort((a,b)=>(b[1].am+b[1].fr)-(a[1].am+a[1].fr))};
+ if(!PV.length){$('#syn').innerHTML='<div class="empty">La synthèse apparaîtra après le premier avis enregistré.</div>';return}
+ const tot=rows=>rows.reduce((t,[,g])=>({n:t.n+g.n,open:t.open+g.open,am:t.am+g.am,fr:t.fr+g.fr,openAm:t.openAm+g.openAm}),{n:0,open:0,am:0,fr:0,openAm:0});
+ const nums=g=>`<td class="num">${g.n}</td><td class="num">${g.open}</td><td class="num">${esc(eur(g.am))}</td><td class="num">${g.fr?esc(eur(g.fr)):''}</td><td class="num"><strong>${esc(eur(g.am+g.fr))}</strong></td><td class="num">${g.openAm?esc(eur(g.openAm)):''}</td>`;
+ const head='<th class="num">Avis</th><th class="num">Non soldés</th><th class="num">Amendes</th><th class="num">Frais de refacturation</th><th class="num">Total</th><th class="num">Reste à régler</th>';
+ if(synMode==='veh'){
+  const rows=agg(r=>fmtP(r.plaque)||'Sans plaque'),t=tot(rows);
+  $('#syn').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Véhicule</th><th>Conducteurs</th>${head}<th>Dernière infraction</th></tr></thead><tbody>${rows.map(([p,g])=>{const v=VEH.find(x=>normP(x.plaque)===normP(p));return `<tr class="row" data-q="${esc(p)}" tabindex="0"><td><span class="plate">${esc(p)}</span>${v?.modele?`<br><small>${esc(v.modele)}</small>`:''}${!v&&p!=='Sans plaque'?'<br><small class="none">absent du registre</small>':''}</td><td>${g.conds.size?esc([...g.conds].join(', ')):'<span class="none">non identifié</span>'}</td>${nums(g)}<td class="nw">${esc(fr(g.last))}</td></tr>`}).join('')}</tbody><tfoot><tr><td><strong>Total</strong></td><td>${rows.length} véhicule${rows.length>1?'s':''}</td>${nums(t)}<td></td></tr></tfoot></table></div>`;
+ }else{
+  const rows=agg(r=>r.conducteur||'Non identifié'),t=tot(rows);
+  $('#syn').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Conducteur</th><th>Véhicules</th>${head}</tr></thead><tbody>${rows.map(([c,g])=>`<tr class="row" data-q="${c==='Non identifié'?'':esc(c)}" tabindex="0"><td>${c==='Non identifié'?'<span class="none">Non identifié</span>':esc(c)}</td><td>${[...g.plaques].map(p=>`<span class="plate">${esc(p)}</span>`).join(' ')}</td>${nums(g)}</tr>`).join('')}</tbody><tfoot><tr><td><strong>Total</strong></td><td></td>${nums(t)}</tr></tfoot></table></div>`;
+ }
+}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{synMode=b.dataset.s;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderSyn()}));
+const synGo=tr=>{if(!tr||!tr.dataset.q)return;$('#q').value=tr.dataset.q;$('#fs').value='';$('#fe').value='';$('#ferange').hidden=true;document.querySelector('nav button[data-v=avis]').click();renderList();window.scrollTo({top:$('.bar').offsetTop-10})};
+$('#syn').addEventListener('click',e=>synGo(e.target.closest('tr.row')));
+$('#syn').addEventListener('keydown',e=>{if(e.key==='Enter')synGo(e.target.closest('tr.row'))});
+$('#csv').onclick=()=>{
+ const cols=['date_infraction','heure_infraction','plaque','conducteur','motif','lieu','date_avis','echeance','montant_minore','montant_forfaitaire','montant_majore','frais_gestion','numero_avis','numero_telepaiement','site_paiement','statut','source','facture_numero','notes'];
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const t=[cols.join(';'),...PV.map(r=>cols.map(c=>q(r[c])).join(';'))].join('\n');
+ navigator.clipboard.writeText(t).then(()=>toast('Tableau copié : collez-le dans Excel')).catch(()=>toast('Copie refusée par le navigateur'));
+};
+
+/* ---------- véhicules : flotte ---------- */
+let IV=[],ivSig='',vcur=null,icur=null,ifile=null;
+const VSECT=[
+ ['vs-id','Identité',[['plaque','Plaque d\'immatriculation'],['modele','Marque et modèle'],['categorie','Catégorie','sel',['','Véhicule léger','Utilitaire léger','Utilitaire 12 m³','Utilitaire 20 m³','Poids lourd','Autre']],['statut_veh','Situation','sel',['En service','Immobilisé','Rendu / vendu']],['date_mec','1re mise en circulation','date'],['vin','N° de série (VIN)'],['carburant','Carburant','sel',['','Gazole','Essence','Électrique','Hybride','GPL']],['km','Kilométrage actuel','number'],['km_date','Relevé le','date']]],
+ ['vs-fin','Financement',[['financement','Mode','sel',['','Achat','Leasing (LLD)','LOA','Location courte durée','Crédit']],['loueur','Loueur / organisme'],['contrat_num','N° de contrat'],['contrat_debut','Début du contrat','date'],['leasing_fin','Fin du contrat / leasing','date'],['loyer','Loyer mensuel HT (€)','number'],['km_contrat','Kilométrage prévu au contrat','number']]],
+ ['vs-ass','Assurance',[['assureur','Assureur'],['assurance_contrat','N° de contrat'],['assurance_formule','Formule','sel',['','Tous risques','Tiers étendu','Tiers','Contrat flotte']],['assurance_echeance','Échéance du contrat','date'],['assurance_prime','Prime annuelle (€)','number'],['assurance_franchise','Franchise (€)','number'],['assurance_tel','Téléphone sinistres']]],
+ ['vs-ct','Contrôle technique et révision',[['ct_dernier','Dernier contrôle technique','date'],['ct_prochain','Prochain contrôle technique','date'],['revision_prochaine','Prochaine révision (date)','date'],['revision_km','Prochaine révision (km)','number'],['notes','Notes','area']]]
+];
+const VNUM=['km','loyer','km_contrat','assurance_prime','assurance_franchise','revision_km'];
+const curDriver=v=>{const t=today();const a=(v.affectations||[]).filter(a=>a.conducteur&&(!a.du||a.du<=t)&&(!a.au||a.au>=t));return a.length?a[a.length-1].conducteur:''};
+const dcls=(d,warn=30)=>{if(!d)return '';const n=daysTo(d);return n<0?'late':n<=warn?'soon':''};
+const yr=String(new Date().getFullYear());
+const ivOf=v=>IV.filter(i=>i.vehicule_id===v.id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+const coutAn=v=>ivOf(v).filter(i=>(i.date||'').startsWith(yr)&&(i.prise_en_charge||'MADY PROCLEAN')==='MADY PROCLEAN').reduce((s,i)=>s+(Number(i.montant_ttc)||Number(i.montant_ht)||0),0);
+function echeances(){
+ const out=[];
+ VEH.filter(v=>(v.statut_veh||'En service')!=='Rendu / vendu').forEach(v=>{
+  [['ct_prochain','Contrôle technique',60],['revision_prochaine','Révision',60],['assurance_echeance','Échéance assurance',60],['leasing_fin','Fin de '+((v.financement||'').startsWith('LOA')?'LOA':'leasing')+(v.loueur?' ('+v.loueur+')':''),90]].forEach(([k,l,w])=>{const d=v[k];if(d&&daysTo(d)<=90)out.push({v,l,d,n:daysTo(d),w})});
+ });
+ return out.sort((a,b)=>a.d.localeCompare(b.d));
+}
+function renderVeh(){
+ const enS=VEH.filter(v=>(v.statut_veh||'En service')==='En service').length,ech=echeances();
+ $('#vkpis').innerHTML=`<div class="kpi"><b>${enS}</b><span>véhicules en service</span></div><div class="kpi alert"><b>${ech.filter(e=>e.n<0).length}</b><span>échéances dépassées</span></div><div class="kpi alert"><b>${ech.filter(e=>e.n>=0&&e.n<=30).length}</b><span>échéances dans 30 jours</span></div><div class="kpi"><b>${esc(eur(VEH.reduce((s,v)=>s+coutAn(v),0)))}</b><span>entretien ${yr} à notre charge (TTC)</span></div>`;
+ $('#vech').innerHTML=ech.length?`<div class="ech">${ech.map(e=>`<button type="button" data-id="${esc(e.v.id)}"><span class="p"><span class="plate">${esc(e.v.plaque)}</span></span><span>${esc(e.l)}${e.v.modele?` <span class="vbadge">· ${esc(e.v.modele)}</span>`:''}</span><span class="d ${e.n<0?'late':e.n<=30?'soon':''}">${esc(fr(e.d))} · ${e.n<0?'dépassée de '+(-e.n)+' j':e.n===0?'aujourd\'hui':'dans '+e.n+' j'}</span></button>`).join('')}</div>`:'<div class="empty" style="padding:16px">Aucune échéance dans les 90 prochains jours. Renseignez les dates dans les fiches véhicules pour être alerté.</div>';
+ const q=$('#vq').value.trim().toLowerCase(),fs=$('#vfs').value;
+ const rows=VEH.filter(v=>(!fs||(v.statut_veh||'En service')===fs)&&(!q||[v.plaque,normP(v.plaque),v.modele,v.categorie,v.loueur,v.assureur,...(v.affectations||[]).map(a=>a.conducteur)].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.plaque.localeCompare(b.plaque));
+ if(!VEH.length){$('#vehs').innerHTML='<div class="empty">Aucun véhicule enregistré.</div>';return}
+ if(!rows.length){$('#vehs').innerHTML='<div class="empty">Aucun véhicule ne correspond.</div>';return}
+ $('#vehs').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Véhicule</th><th>Conducteur</th><th>Financement</th><th>Prochain CT</th><th>Assurance</th><th class="num">Entretien ${yr}</th><th class="num">Contraventions</th></tr></thead><tbody>${rows.map(v=>{
+  const pv=PV.filter(p=>normP(p.plaque)===normP(v.plaque)),pvt=pv.reduce((s,r)=>s+montant(r)+(Number(r.frais_gestion)||0),0);
+  return `<tr class="row" data-id="${esc(v.id)}" tabindex="0"><td><span class="plate">${esc(v.plaque)}</span><br><small>${esc([v.modele,v.categorie].filter(Boolean).join(' · '))}</small>${(v.statut_veh&&v.statut_veh!=='En service')?`<br><span class="tag">${esc(v.statut_veh)}</span>`:''}</td>
+  <td>${curDriver(v)?esc(curDriver(v)):'<span class="none">—</span>'}</td>
+  <td>${esc(v.financement||'')}${v.loueur?`<br><small>${esc(v.loueur)}</small>`:''}${v.leasing_fin?`<br><small class="vd ${dcls(v.leasing_fin,90)}">fin ${esc(fr(v.leasing_fin))}</small>`:''}</td>
+  <td class="nw"><span class="vd ${dcls(v.ct_prochain,60)}">${esc(fr(v.ct_prochain))}</span></td>
+  <td>${esc(v.assureur||'')}${v.assurance_echeance?`<br><small class="vd ${dcls(v.assurance_echeance,60)}">éch. ${esc(fr(v.assurance_echeance))}</small>`:''}</td>
+  <td class="num">${coutAn(v)?esc(eur(coutAn(v))):''}</td>
+  <td class="num">${pv.length?`${pv.length}<br><small>${esc(eur(pvt))}</small>`:''}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+$('#vq').addEventListener('input',renderVeh);$('#vfs').addEventListener('change',renderVeh);
+$('#vehs').addEventListener('click',e=>{const tr=e.target.closest('tr.row');if(tr){const v=VEH.find(x=>x.id===tr.dataset.id);if(v)openVeh(v)}});
+$('#vehs').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr.row');if(tr)tr.click()}});
+$('#vech').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b){const v=VEH.find(x=>x.id===b.dataset.id);if(v)openVeh(v)}});
+$('#vnew').onclick=()=>openVeh({statut_veh:'En service',affectations:[{conducteur:'',du:'',au:''}]});
+
+function openVeh(v){
+ vcur=structuredClone(v);vcur.affectations=vcur.affectations?.length?vcur.affectations:[{conducteur:'',du:'',au:''}];vcur.documents=vcur.documents||[];
+ $('#vtitle').textContent=v.id?`${v.plaque}${v.modele?' · '+v.modele:''}`:'Nouveau véhicule';
+ $('#vfields').innerHTML=VSECT.map(([sid,title,fs])=>`<h3 class="vsh" id="${sid}">${esc(title)}</h3><div class="grid">${fs.map(([k,l,t,o])=>`<div class="${t==='area'?'full':''}"><label for="v_${k}">${esc(l)}</label>${t==='sel'?`<select id="v_${k}">${o.map(x=>`<option value="${esc(x)}"${(vcur[k]??'')===x?' selected':''}>${esc(x||'—')}</option>`).join('')}</select>`:t==='area'?`<textarea id="v_${k}">${esc(vcur[k]??'')}</textarea>`:`<input id="v_${k}" ${t?`type="${t}"`:''} ${t==='number'?'step="any" min="0"':''} value="${esc(vcur[k]??'')}">`}</div>`).join('')}</div>`).join('');
+ $('#vdel').hidden=!v.id;
+ renderVAff();renderVSub();
+ const d=$('#vdlg');if(!d.open)d.showModal();$('#vfrm').scrollTop=0;
+}
+$('#vnav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();$(a.getAttribute('href'))?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})});
+function renderVAff(){
+ $('#vaffs').innerHTML=vcur.affectations.map((a,i)=>`<div class="aff" data-i="${i}"><div><label>Conducteur</label><input data-k="conducteur" list="dl_vc" value="${esc(a.conducteur)}"></div><div><label>Du</label><input type="date" data-k="du" value="${esc(a.du)}"></div><div><label>Au</label><input type="date" data-k="au" value="${esc(a.au)}"></div><button type="button" class="ghost" data-a="dela" aria-label="Supprimer cette affectation">✕</button></div>`).join('')+`<datalist id="dl_vc">${conducteurs().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
+}
+$('#vaffs').addEventListener('input',e=>{const k=e.target.dataset.k;if(k)vcur.affectations[+e.target.closest('.aff').dataset.i][k]=e.target.value.trim()});
+$('#vaffs').addEventListener('click',e=>{if(e.target.closest('[data-a=dela]')){vcur.affectations.splice(+e.target.closest('.aff').dataset.i,1);renderVAff()}});
+$('#vadda').onclick=()=>{vcur.affectations.push({conducteur:'',du:'',au:''});renderVAff()};
+function renderVSub(){
+ const v=vcur;
+ if(!v.id){['#vent','#vdocs','#vpv'].forEach(s=>$(s).innerHTML='<p class="hint">Enregistrez d\'abord le véhicule.</p>');return}
+ const ivs=ivOf(v),sum=f=>ivs.filter(f).reduce((s,i)=>s+(Number(i.montant_ttc)||Number(i.montant_ht)||0),0);
+ const nous=i=>(i.prise_en_charge||'MADY PROCLEAN')==='MADY PROCLEAN';
+ $('#vent').innerHTML=`<div class="cost"><span>${ivs.length} intervention${ivs.length>1?'s':''}</span><span>À notre charge en ${yr} : <b>${esc(eur(sum(i=>nous(i)&&(i.date||'').startsWith(yr))))}</b></span><span>À notre charge depuis le début : <b>${esc(eur(sum(nous)))}</b></span><span>Pris en charge par d'autres : <b>${esc(eur(sum(i=>!nous(i))))}</b></span></div>
+ <button type="button" id="vaddi">+ Ajouter une intervention</button>
+ ${ivs.length?`<div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Date</th><th>Type</th><th>Détail</th><th class="num">Km</th><th class="num">Montant TTC</th><th>Prise en charge</th></tr></thead><tbody>${ivs.map(i=>`<tr class="row" data-iv="${esc(i.id)}" tabindex="0"><td class="nw">${esc(fr(i.date))}</td><td>${esc(i.type)}${i.resultat?`<br><small>${esc(i.resultat)}</small>`:''}</td><td>${esc(i.prestataire||'')}${i.description?`<br><small>${esc(i.description)}</small>`:''}</td><td class="num">${i.km?esc(Number(i.km).toLocaleString('fr-FR')):''}</td><td class="num">${(i.montant_ttc||i.montant_ht)?esc(eur(i.montant_ttc||i.montant_ht)):''}${!i.montant_ttc&&i.montant_ht?'<br><small>HT</small>':''}</td><td>${esc(i.prise_en_charge||'MADY PROCLEAN')}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+ $('#vaddi').onclick=()=>openInterv({vehicule_id:v.id,plaque:v.plaque,type:'Réparation',date:today(),prise_en_charge:'MADY PROCLEAN'});
+ const docs=v.documents||[];
+ $('#vdocs').innerHTML=`<div class="docs">${docs.map((d,i)=>`<div><a href="#" data-blob="${esc(d.fichier)}">${esc(d.nom||'Document')}</a><small class="vbadge">${esc(fr(d.date))}</small><button type="button" class="ghost" data-dd="${i}">Retirer</button></div>`).join('')||'<p class="hint">Aucun document.</p>'}</div>${assets?`<div class="updoc"><div><label for="vdname">Nom du document</label><input id="vdname" placeholder="Carte grise, attestation d'assurance…"></div><div><label for="vdfile">Fichier</label><input type="file" id="vdfile" accept="application/pdf,image/*"></div><button type="button" id="vdup">Ajouter</button></div>`:'<p class="hint">L\'ajout de documents n\'est pas disponible ici.</p>'}`;
+ if(assets)$('#vdup').onclick=async()=>{
+  const f=$('#vdfile').files[0];if(!f)return toast('Choisissez un fichier');
+  try{$('#vdup').disabled=true;const a=await assets.upload(f);const d={nom:$('#vdname').value.trim()||f.name,fichier:a.id,type:f.type,date:today()};
+   const docs2=[...(VEH.find(x=>x.id===v.id)?.documents||[]),d];await db.collection('vehicules').doc(v.id).update({documents:docs2});vcur.documents=docs2;renderVSub();toast('Document ajouté')}
+  catch{toast('Ajout impossible')}finally{const b=$('#vdup');if(b)b.disabled=false}
+ };
+ const pv=PV.filter(p=>normP(p.plaque)===normP(v.plaque)).sort((a,b)=>(b.date_infraction||'').localeCompare(a.date_infraction||''));
+ const tot=pv.reduce((s,r)=>s+montant(r)+(Number(r.frais_gestion)||0),0),open=pv.filter(r=>!['Payée','Classée'].includes(r.statut));
+ $('#vpv').innerHTML=pv.length?`<div class="cost"><span>${pv.length} contravention${pv.length>1?'s':''}</span><span>Total : <b>${esc(eur(tot))}</b></span><span>Non soldées : <b>${open.length}</b></span></div><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Conducteur</th><th>Motif</th><th class="num">Montant</th><th>Statut</th></tr></thead><tbody>${pv.slice(0,10).map(r=>`<tr class="row" data-pv="${esc(r.id)}" tabindex="0"><td class="nw">${esc(fr(r.date_infraction))}</td><td>${r.conducteur?esc(r.conducteur):'<span class="none">à identifier</span>'}</td><td>${esc(r.motif)}</td><td class="num">${esc(eur(montant(r)+(Number(r.frais_gestion)||0)))}</td><td><span class="tag t${STATUTS.indexOf(r.statut)}">${esc(r.statut||'')}</span></td></tr>`).join('')}</tbody></table></div>${pv.length>10?`<p class="hint">Les 10 plus récentes sont affichées.</p>`:''}<button type="button" class="ghost" id="vgopv" style="margin-top:8px">Voir toutes ses contraventions dans la liste</button>`:'<p class="hint">Aucune contravention pour ce véhicule.</p>';
+ const g=$('#vgopv');if(g)g.onclick=()=>{$('#vdlg').close();$('#q').value=v.plaque;$('#fs').value='';$('#fe').value='';$('#ferange').hidden=true;document.querySelector('nav button[data-v=avis]').click();renderList()};
+}
+$('#vdocs').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-dd]');if(!b)return;
+ if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer';return}
+ const docs=[...(VEH.find(x=>x.id===vcur.id)?.documents||[])];const[d]=docs.splice(+b.dataset.dd,1);
+ try{await db.collection('vehicules').doc(vcur.id).update({documents:docs});vcur.documents=docs;try{if(assets&&d?.fichier)await assets.delete(d.fichier)}catch{}renderVSub()}catch{toast('Suppression impossible')}
+});
+['#vent','#vpv'].forEach(s=>$(s).addEventListener('click',e=>{const tr=e.target.closest('tr.row');if(!tr)return;
+ if(tr.dataset.iv){const i=IV.find(x=>x.id===tr.dataset.iv);if(i)openInterv(i)}
+ if(tr.dataset.pv){const r=PV.find(x=>x.id===tr.dataset.pv);if(r)openForm(r)}}));
+$('#vcancel').onclick=()=>$('#vdlg').close();
+$('#vfrm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!db)return toast('Base de données indisponible');
+ const base=vcur.id?structuredClone(VEH.find(x=>x.id===vcur.id)||vcur):{};
+ VSECT.forEach(([,,fs])=>fs.forEach(([k])=>{const val=$('#v_'+k).value.trim();base[k]=VNUM.includes(k)?(val===''?null:Number(val)):val}));
+ base.plaque=fmtP(base.plaque);if(!normP(base.plaque)){toast('Indiquez la plaque');return $('#v_plaque').focus()}
+ if(VEH.some(x=>x.id!==vcur.id&&normP(x.plaque)===normP(base.plaque)))return toast('Cette plaque existe déjà');
+ base.affectations=vcur.affectations.filter(a=>a.conducteur||a.du||a.au);base.documents=vcur.documents||base.documents||[];
+ const id=vcur.id||('v'+normP(base.plaque));delete base.id;
+ $('#vsave').disabled=true;
+ try{await db.collection('vehicules').doc(id).set(base);
+  for(const i of IV.filter(x=>x.vehicule_id===id&&x.plaque!==base.plaque))await db.collection('interventions').doc(i.id).update({plaque:base.plaque});
+  toast('Véhicule enregistré');if(!vcur.id){vcur={...base,id};$('#vdel').hidden=false;$('#vtitle').textContent=base.plaque+(base.modele?' · '+base.modele:'');renderVSub()}else $('#vdlg').close()}
+ catch(err){toast('Enregistrement impossible ('+(err?.code||'erreur')+')')}
+ $('#vsave').disabled=false;
+});
+$('#vdel').onclick=async()=>{
+ const b=$('#vdel');
+ if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer : supprimer le véhicule et son historique';setTimeout(()=>{b.dataset.c='';b.textContent='Supprimer'},5000);return}
+ b.dataset.c='';b.textContent='Supprimer';
+ try{for(const i of IV.filter(x=>x.vehicule_id===vcur.id))await db.collection('interventions').doc(i.id).delete();await db.collection('vehicules').doc(vcur.id).delete();$('#vdlg').close();toast('Véhicule supprimé (ses contraventions restent dans la liste)')}catch{toast('Suppression impossible')}
+};
+
+/* interventions */
+function ivUi(){
+ const t=$('#i_type').value,ct=t==='Contrôle technique',rev=t==='Révision / vidange';
+ document.querySelector('.ifct').hidden=!ct;document.querySelector('.ifnext').hidden=!(ct||rev);document.querySelector('.ifrev').hidden=!rev;
+ $('#l_prochaine').textContent=ct?'Prochain contrôle technique':'Prochaine révision (date)';
+ $('#ihint').textContent=ct?'La date du prochain contrôle est proposée automatiquement (2 ans pour un contrôle favorable, 2 mois pour une contre-visite) : vérifiez-la sur le procès-verbal.':rev?'La prochaine révision (date et/ou km) mettra à jour la fiche du véhicule.':'';
+}
+function suggestCT(){
+ if($('#i_type').value!=='Contrôle technique'||!$('#i_date').value||$('#i_prochaine_date').dataset.manual==='1')return;
+ const r=$('#i_resultat').value;const[y,m,d]=$('#i_date').value.split('-').map(Number);
+ const t=r.startsWith('Défavorable')?new Date(y,m+1,d):new Date(y+2,m-1,d);
+ $('#i_prochaine_date').value=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+}
+['#i_type','#i_date','#i_resultat'].forEach(s=>$(s).addEventListener('change',()=>{ivUi();suggestCT()}));
+$('#i_prochaine_date').addEventListener('input',e=>e.target.dataset.manual='1');
+$('#i_montant_ht').addEventListener('input',e=>{const t=$('#i_montant_ttc');if(!t.value||t.dataset.auto==='1'){t.value=e.target.value?(Math.round(Number(e.target.value)*120)/100).toFixed(2):'';t.dataset.auto='1'}});
+$('#i_montant_ttc').addEventListener('input',e=>e.target.dataset.auto='');
+const IFS=['type','date','km','prestataire','description','montant_ht','montant_ttc','facture_num','prise_en_charge','resultat','prochaine_date','prochain_km'];
+function openInterv(i){
+ icur={...i};ifile=null;$('#i_file').value='';
+ const v=VEH.find(x=>x.id===i.vehicule_id);
+ $('#ititle').textContent=(i.id?'Intervention':'Nouvelle intervention')+' · '+(v?.plaque||i.plaque||'');
+ IFS.forEach(k=>$('#i_'+k).value=i[k]??'');
+ $('#i_prochaine_date').dataset.manual=i.id?'1':'';$('#i_montant_ttc').dataset.auto='';
+ $('#i_curfile').innerHTML=i.fichier?`Justificatif actuel : <a href="#" data-blob="${esc(i.fichier)}">${esc(i.fichierNom||'ouvrir')}</a>`:'';
+ document.querySelector('#i_file').closest('div').hidden=!assets;
+ $('#idel').hidden=!i.id;ivUi();
+ $('#idlg').showModal();
+}
+$('#i_file').addEventListener('change',e=>ifile=e.target.files[0]||null);
+$('#icancel').onclick=()=>$('#idlg').close();
+$('#ifrm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!db)return toast('Base de données indisponible');
+ const r={...icur};IFS.forEach(k=>{const val=$('#i_'+k).value.trim();r[k]=['km','montant_ht','montant_ttc','prochain_km'].includes(k)?(val===''?null:Number(val)):val});
+ if(!r.date)return toast('Indiquez la date');
+ const ct=r.type==='Contrôle technique',rev=r.type==='Révision / vidange';
+ if(!ct)r.resultat='';if(!(ct||rev))r.prochaine_date='';if(!rev)r.prochain_km=null;
+ $('#isave').disabled=true;
+ try{
+  if(ifile&&assets){const a=await assets.upload(ifile);r.fichier=a.id;r.fichierType=ifile.type;r.fichierNom=ifile.name}
+  const id=r.id||('iv'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));delete r.id;r.maj=new Date().toISOString();
+  await db.collection('interventions').doc(id).set(r);
+  const v=VEH.find(x=>x.id===r.vehicule_id);
+  if(v){const u={};
+   if(r.km&&(!v.km||r.km>v.km)){u.km=r.km;u.km_date=r.date}
+   if(ct&&(!v.ct_dernier||r.date>=v.ct_dernier)){u.ct_dernier=r.date;if(r.prochaine_date)u.ct_prochain=r.prochaine_date}
+   if(rev&&(r.prochaine_date||r.prochain_km)){if(r.prochaine_date)u.revision_prochaine=r.prochaine_date;if(r.prochain_km)u.revision_km=r.prochain_km}
+   if(Object.keys(u).length){await db.collection('vehicules').doc(v.id).update(u);if(vcur?.id===v.id)Object.entries(u).forEach(([k,val])=>{vcur[k]=val;const el=$('#v_'+k);if(el)el.value=val})}
+  }
+  $('#idlg').close();toast('Intervention enregistrée');
+ }catch(err){toast('Enregistrement impossible ('+(err?.code||'erreur')+')')}
+ $('#isave').disabled=false;
+});
+$('#idel').onclick=async()=>{
+ const b=$('#idel');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmer la suppression';setTimeout(()=>{b.dataset.c='';b.textContent='Supprimer'},4000);return}
+ b.dataset.c='';b.textContent='Supprimer';
+ try{await db.collection('interventions').doc(icur.id).delete();$('#idlg').close();toast('Intervention supprimée')}catch{toast('Suppression impossible')}
+};
+
+function renderAll(){renderKpis();renderList();renderSyn();renderFactures();renderVeh();if($('#fdlg').open&&fcur?.id)renderLines();if($('#vdlg').open&&vcur?.id)renderVSub()}
+
+/* ---------- lecture locale des documents (sans IA) ---------- */
+const P_D=s=>{const m=String(s||'').match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})/);if(!m)return '';const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')};
+const P_N=s=>{if(s==null)return null;const v=parseFloat(String(s).replace(/\s/g,'').replace(/[^\d,.\-]/g,'').replace(',','.'));return isNaN(v)?null:v};
+const P_PL=/\b([A-Z]{2})\s?[-–]?\s?(\d{3})\s?[-–]?\s?([A-Z]{2})\b/;
+function parseSilog(txt){
+ const T=txt.replace(/\r/g,'');
+ const num=(T.match(/FACTURE\s*n[°o]\s*([A-Z]{1,3}\d{4,})/i)||[])[1]||'';
+ const dfa=P_D((T.match(/\bDate\s*:?\s*(\d{1,2}\/\d{1,2}\/\d{2,4})/i)||[])[1]);
+ const prel=T.match(/(Pr[ée]l[èe]vement|Virement|Ch[èe]que|LCR|Carte)\s*(?:le\s*)?(\d{1,2}\/\d{1,2}\/\d{2,4})?/i);
+ const lignes=[];let cur=null;
+ const re=/(FPS|PV|AFM|AMENDE)?\s*Contravention\s+du\s+(\d{1,2}\/\d{1,2}\/\d{2,4})\s*n[°o]\s*([\d ]{6,}?)\s+(\d+[.,]\d{2})\s+(\d+[.,]\d{2})\s+(\d+[.,]\d{2})|Immatriculation\s+([A-Z]{2}\s?-?\s?\d{3}\s?-?\s?[A-Z]{2})\s*-?\s*infraction\s+du\s+(\d{1,2}\/\d{1,2}\/\d{2,4})|PRESTAIN[^\n]*?(\d+[.,]\d{2})\s+(\d+[.,]\d{2})\s+(\d+[.,]\d{2})/gi;
+ let m;
+ while((m=re.exec(T))){
+  if(m[2]){cur={plaque:'',date_infraction:'',date_avis:P_D(m[2]),heure_infraction:null,numero_avis:m[3].replace(/\s+/g,' ').trim(),numero_telepaiement:null,motif:(m[1]||'FPS').toUpperCase()==='FPS'?'Forfait post-stationnement (FPS)':'Contravention',lieu:null,montant_amende:P_N(m[6]),frais_gestion:null,conducteur:null};lignes.push(cur)}
+  else if(m[7]&&cur){cur.plaque=m[7].replace(/\s/g,'');cur.date_infraction=P_D(m[8])}
+  else if(m[9]&&cur&&cur.frais_gestion==null){cur.frais_gestion=P_N(m[11])}
+ }
+ const tots=[...T.matchAll(/Total\s*HT\s*([\d\s]+[.,]\d{2})/gi)].map(x=>P_N(x[1]));
+ const ttcs=[...T.matchAll(/(?:Total\s*TTC|NET\s*A\s*PAYER)\s*([\d\s]+[.,]\d{2})/gi)].map(x=>P_N(x[1]));
+ const tva=[...T.matchAll(/\bTVA\b[^\n]*?([\d\s]+[.,]\d{2})\s*$/gim)].map(x=>P_N(x[1]));
+ return {type:'facture',fournisseur:/silog/i.test(T)?'SILOG LOCATION':'',numero_facture:num,date_facture:dfa,date_echeance:prel&&prel[2]?P_D(prel[2]):null,
+  total_ht:tots.length?tots[tots.length-1]:null,tva:null,total_ttc:ttcs.length?ttcs[ttcs.length-1]:null,frais_globaux:null,
+  mode_reglement:prel?prel[1].replace(/^./,c=>c.toUpperCase()):null,site_paiement:(T.match(/https?:\/\/(?:www\.)?stationnement\.gouv\.fr\/?\S*/i)||[])[0]||null,lignes};
+}
+function parseAvis(txt){
+ const T=txt.replace(/\r/g,''),F=T.replace(/\s+/g,' ');
+ const g=(re,s=F)=>{const m=s.match(re);return m?m[1]:null};
+ const plaque=(F.match(/Immatriculation\s*:?\s*([A-Z]{2}\s?-?\s?\d{3}\s?-?\s?[A-Z]{2})/i)||F.match(P_PL)||[]);
+ const pl=plaque[1]&&plaque[2]?plaque[1]+'-'+plaque[2]+'-'+plaque[3]:(plaque[1]||'').replace(/\s/g,'');
+ let numero=g(/Num[ée]ro de l'avis\s*(?:de contravention)?\s*(\d{8,12})\b/i)||g(/avis\s*n[°o]\s*:?\s*(\d{8,12})\b/i);
+ if(!numero){const v=F.match(/\bv\d{2}\.\d{2}\.\d{2}\.\d{2}\.\d{6,}\s+(\d{8,12})\b/);if(v)numero=v[1]}
+ const dc=F.match(/(?:constatation|constat[ée]e?|commise)\s*:?\s*(?:le\s*)?(\d{1,2}\/\d{1,2}\/\d{4})\s*(?:[àa]\s*(\d{1,2})\s*[h:]\s*(\d{2}))?/i);
+ let dateAvis=P_D(g(/Date de l'avis\s*(?:de contravention)?\s*(?:\D{0,200}?)(\d{1,2}\/\d{1,2}\/\d{4})/i));
+ if(!dateAvis)dateAvis=P_D(g(/(?:[àa] compter du|avis (?:envoy[ée]|[ée]dit[ée]|[ée]tabli) le)\s*(\d{1,2}\/\d{1,2}\/\d{4})/i));
+ let tele=null;const t1=F.match(/t[ée]l[ée]paiement[^0-9]{0,40}((?:\d[\d ]{12,24}\d))\s*(?:Cl[ée])?\s*(\d{2})\b/i);
+ if(t1)tele=t1[1].replace(/\s+/g,' ').trim()+' (clé '+t1[2]+')';
+ const forf=P_N(g(/amende forfaitaire pr[ée]vue[^€]{0,400}?(\d+(?:[.,]\d{2})?)\s*€/i)||g(/montant (?:de l'amende )?forfaitaire\s*:?\s*(\d+(?:[.,]\d{2})?)\s*€/i));
+ const maj=P_N(g(/amende major[ée]e?\s*:[^€]{0,400}?(\d+(?:[.,]\d{2})?)\s*€/i));
+ const min=P_N(g(/minor[ée]e?\s*:?\s*(\d+(?:[.,]\d{2})?)\s*€/i));
+ let motif=null;{const L=T.split('\n');const i=L.findIndex(l=>/DESCRIPTION DE L'INFRACTION|Nature de l'infraction/i.test(l));
+  if(i>=0){const parts=[];for(let k=i+1;k<Math.min(L.length,i+12);k++){const c=L[k].trim().split(/\s{3,}/)[0].trim();if(!c)continue;if(/^-?\s*Pr[ée]vue par|^Date \/ heure|^Lieu\s*:|^-?\s*R[ée]prim[ée]e/i.test(c))break;if(/Identification du v|Immatriculation|^[•·]/i.test(c))continue;parts.push(c)}
+   if(parts.length)motif=parts.join(' ').replace(/\s+/g,' ').trim()}}
+ if(!motif)motif=g(/DESCRIPTION DE L'INFRACTION\s*(?:Identification du v[ée]hicule)?\s*(.{10,260}?)(?:\s+[•·]|\s*-\s*Pr[ée]vue par|\s*Date \/ heure)/i)||g(/Nature de l'infraction\s*:?\s*(.{10,200}?)(?:\s{2}|Date|Lieu)/i);
+ if(motif){motif=motif.trim();motif=motif.charAt(0).toUpperCase()+motif.slice(1).toLowerCase()}
+ let lieu=null;const lm=T.match(/Lieu\s*:\s*([^\n]+)(?:\n\s*[•·]?\s*([^\n]+))?/i);
+ if(lm){lieu=lm[1].split(/\s{3,}/)[0].trim();const l2=(lm[2]||'').split(/\s{3,}/)[0].trim();if(l2&&/^[A-ZÉÈ' \-]+(?:\s*-\s*\d{2,3})?$/i.test(l2)&&!/effet|permis/i.test(l2))lieu+=', '+l2}
+ const site=(F.match(/www\.(?:amendes|stationnement|antai)\.gouv\.fr/i)||[])[0]||null;
+ return {type:'avis',plaque:pl||null,numero_avis:numero,motif,lieu,date_infraction:dc?P_D(dc[1]):null,heure_infraction:dc&&dc[2]?dc[2].padStart(2,'0')+':'+dc[3]:null,
+  date_avis:dateAvis||null,montant_minore:min,montant_forfaitaire:forf,montant_majore:maj,numero_telepaiement:tele,site_paiement:/stationnement/i.test(F)&&/FPS|post-stationnement/i.test(F)?'www.stationnement.gouv.fr':(/amendes\.gouv/i.test(F)?'www.amendes.gouv.fr':site)};
+}
+function analyseTexte(txt,mode){
+ const facture=mode==='facture'||(mode!=='avis'&&/FACTURE\s*n[°o]|Contravention\s+du\s+\d.*?n[°o]/i.test(txt)&&/Immatriculation\s+[A-Z]{2}.{0,12}infraction du/i.test(txt));
+ return facture?parseSilog(txt):parseAvis(txt);
+}
+
+/* ---------- Connexion portail + données Supabase (table flotte_items, documents dans le stockage « flotte ») ---------- */
+const SB='https://okdxjoiknlaysqcynrbv.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9rZHhqb2lrbmxheXNxY3lucmJ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMTkzMDIsImV4cCI6MjExMTU5NTMwMn0.0La-TwUE1cgeXtDIKdP4vILwON56PFWL9iLXMch6vSI';
+const PORTAIL='https://mpc75016.github.io/portail/',APPCODE='contraventions',TABLE='flotte_items',BUCKET='flotte',INACT_MIN=30;
+const sb=window.supabase?window.supabase.createClient(SB,SBK,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'mpcAuth'}}):null;
+let USER=null;
+const gate=(m,btn)=>{$('#gate').hidden=false;$('#gmsg').textContent=m;$('#gbtn').hidden=!btn};
+const toPortal=()=>{location.href=PORTAIL+'?retour='+encodeURIComponent(location.href.split('#')[0])};
+let lastMark=0;const marque=()=>{const n=Date.now();if(n-lastMark<10000)return;lastMark=n;try{localStorage.setItem('mpcActivite',String(n))}catch(e){}};
+const inactif=()=>{let t=0;try{t=+localStorage.getItem('mpcActivite')||0}catch(e){}return t&&Date.now()-t>INACT_MIN*60000};
+['click','keydown','touchstart','scroll'].forEach(ev=>addEventListener(ev,marque,{passive:true,capture:true}));
+setInterval(()=>{if(USER&&inactif()&&sb)sb.auth.signOut({scope:'local'})},60000);
+if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&USER){USER=null;gate('Vous avez été déconnecté(e).',true)}});
+$('#out').onclick=async()=>{USER=null;if(sb)await sb.auth.signOut({scope:'local'}).catch(()=>{});location.href=PORTAIL};
+const setSt=t=>{const e=$('#st');if(e)e.textContent=t};
+
+/* Magasin local + abonnements (même fonctionnement que l'appli d'origine) */
+const STORE={},LIS={};
+const emit=k=>(LIS[k]||[]).forEach(f=>f({docs:[...(STORE[k]||new Map()).entries()].map(([id,d])=>({id,data:()=>d}))}));
+async function envoyer(rows){const{error}=await sb.from(TABLE).upsert(rows);if(error){setSt('Erreur d\'enregistrement : '+error.message);throw {code:'unavailable',message:error.message}}setSt('Enregistré · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}
+const docRef=(k,id)=>({
+ async get(){const d=(STORE[k]||new Map()).get(id);return{id,exists:!!d,data:()=>d}},
+ async set(data){const d=JSON.parse(JSON.stringify(data));await envoyer([{kind:k,id,data:d,deleted:false}]);(STORE[k]=STORE[k]||new Map()).set(id,d);emit(k)},
+ async update(part){const cur=(STORE[k]||new Map()).get(id);if(!cur)throw {code:'invalid_argument',message:'absent'};const d={...cur,...JSON.parse(JSON.stringify(part))};await envoyer([{kind:k,id,data:d,deleted:false}]);STORE[k].set(id,d);emit(k)},
+ async delete(){await envoyer([{kind:k,id,data:{},deleted:true}]);if(STORE[k])STORE[k].delete(id);emit(k)}
+});
+db={collection:k=>({doc:id=>docRef(k,id||('x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))),onSnapshot(next){(LIS[k]=LIS[k]||[]).push(next);if(STORE[k])setTimeout(()=>next({docs:[...STORE[k].entries()].map(([id,d])=>({id,data:()=>d}))}),0);return()=>{}}})};
+let LAST=0;
+async function charger(){
+ const rows=[];for(let f=0;;f+=1000){const{data,error}=await sb.from(TABLE).select('kind,id,data').eq('deleted',false).range(f,f+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}
+ for(const k of ['pv','factures','vehicules','interventions'])STORE[k]=new Map();
+ for(const r of rows)(STORE[r.kind]=STORE[r.kind]||new Map()).set(r.id,r.data);
+ LAST=Date.now();for(const k in STORE)emit(k);setSt('À jour · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));
+}
+const ouvert=()=>[...document.querySelectorAll('dialog')].some(d=>d.open);
+async function rafraichir(force){if(!USER||ouvert())return;if(!force&&Date.now()-LAST<60000)return;try{await charger()}catch(e){}}
+addEventListener('focus',()=>rafraichir(false));setInterval(()=>{if(document.visibilityState==='visible')rafraichir(false)},120000);
+
+/* Documents : stockage privé, liens temporaires */
+assets={
+ async upload(file){const nom=String(file.name||'document').normalize('NFD').replace(/[^\w.\-]+/g,'_').slice(-80);const path=new Date().getFullYear()+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'-'+nom;
+  const{error}=await sb.storage.from(BUCKET).upload(path,file,{contentType:file.type||undefined,upsert:false});if(error)throw error;return{id:path}},
+ async delete(id){await sb.storage.from(BUCKET).remove([id])}
+};
+const SIGNED=new Map();
+async function signe(id){const c=SIGNED.get(id);if(c&&c.t>Date.now())return c.u;const{data,error}=await sb.storage.from(BUCKET).createSignedUrl(id,3600);if(error)throw error;SIGNED.set(id,{u:data.signedUrl,t:Date.now()+50*60000});return data.signedUrl}
+function blobImg(img,id){signe(id).then(u=>img.src=u).catch(()=>{img.alt='Image indisponible'})}
+document.addEventListener('click',async e=>{const a=e.target.closest('a[data-blob]');if(!a)return;e.preventDefault();const w=window.open('','_blank');try{const u=await signe(a.dataset.blob);if(w)w.location=u;else location.href=u}catch{if(w)w.close();toast('Document introuvable')}});
+
+/* Lecture locale des documents */
+async function pdfTexte(file){if(!window.pdfjsLib)throw new Error('lecteur PDF non chargé');const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let out='';
+ for(let p=1;p<=pdf.numPages;p++){const c=await (await pdf.getPage(p)).getTextContent();const rows=[];
+  for(const it of c.items){if(!it.str.trim())continue;const y=it.transform[5],x=it.transform[4];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r){r={y,items:[]};rows.push(r)}r.items.push({x,w:it.width||0,s:it.str})}
+  rows.sort((a,b)=>b.y-a.y).forEach(r=>{r.items.sort((a,b)=>a.x-b.x);let l='',end=null;for(const i of r.items){if(end!==null){const gap=i.x-end;l+=gap>12?'   ':(gap>1?' ':'')}l+=i.s;end=i.x+i.w}out+=l+'\n'})}
+ return out}
+async function chargerScript(src){if(document.querySelector(`script[src="${src}"]`)&&window.Tesseract)return;await new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('chargement impossible, vérifiez internet'));document.head.appendChild(s)})}
+async function ocrTexte(imgs){await chargerScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');let out='';
+ for(let i=0;i<imgs.length;i++){const r=await window.Tesseract.recognize(imgs[i],'fra',{logger:m=>{if(m.status==='recognizing text')setStatus(`Reconnaissance du texte, page ${i+1}/${imgs.length}… ${Math.round(m.progress*100)} %`)}});out+=r.data.text+'\n'}
+ return out}
+
+/* Démarrage */
+async function demarrer(){
+ if(!sb){gate('Connexion impossible (bibliothèque non chargée). Vérifiez internet.',true);return}
+ const{data}=await sb.auth.getSession();const s=data&&data.session;
+ if(!s||inactif()){if(s)await sb.auth.signOut({scope:'local'});toPortal();return}
+ const{data:p}=await sb.from('portail_profils').select('nom,role,applis,actif').eq('user_id',s.user.id).maybeSingle();
+ if(!p||!p.actif||(p.role!=='direction'&&!(p.applis||[]).includes(APPCODE))){gate("Votre compte n'a pas accès à cette application. Demandez l'accès à la direction (portail > Utilisateurs).",true);return}
+ USER={email:s.user.email,id:s.user.id,role:p.role};$('#who').textContent=p.nom||s.user.email;
+ $('#gate').hidden=true;
+ const timer=setTimeout(()=>setStatus('Les données ne sont pas encore joignables…',true),10000);
+ db.collection('pv').onSnapshot(s=>{clearTimeout(timer);if($('#status').textContent.startsWith('Les données'))setStatus('');const nv=s.docs.map(d=>({id:d.id,...d.data()})),sig=JSON.stringify(nv);if(sig===pvSig)return;pvSig=sig;PV=nv;pvLoaded=true;renderAll();autoPay()});
+ db.collection('factures').onSnapshot(s=>{const nv=s.docs.map(d=>({id:d.id,...d.data()})),sig=JSON.stringify(nv);if(sig===faSig)return;faSig=sig;FA=nv;faLoaded=true;renderFactures();autoPay()});
+ db.collection('vehicules').onSnapshot(s=>{const nv=s.docs.map(d=>({id:d.id,...d.data()})),sig=JSON.stringify(nv);if(sig===vehSig)return;vehSig=sig;VEH=nv;renderAll()});
+ db.collection('interventions').onSnapshot(s=>{const nv=s.docs.map(d=>({id:d.id,...d.data()})),sig=JSON.stringify(nv);if(sig===ivSig)return;ivSig=sig;IV=nv;renderVeh();if($('#vdlg').open&&vcur?.id)renderVSub()});
+ try{await charger()}catch(e){clearTimeout(timer);setStatus('Lecture des données impossible : '+((e&&e.message)||e),true)}
+}
+
+/* Reprise des données de l'ancienne appli (fichier JSON exporté depuis Claude) */
+function b64Blob(b64,type){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type||'application/octet-stream'})}
+$('#impfile')?.addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;const out=$('#impst');const say=t=>out.textContent=t;
+ try{
+  say('Lecture du fichier…');const J=JSON.parse(await f.text());const C=J.collections||{};const FILES=J.files||{};
+  const map={};const ids=Object.keys(FILES);let n=0,ko=0;
+  for(const id of ids){n++;say(`Envoi des documents : ${n}/${ids.length}…`);const fi=FILES[id];
+   try{const blob=b64Blob(fi.b64,fi.type);const file=new File([blob],fi.name||(id+(/pdf/.test(fi.type)?'.pdf':'.jpg')),{type:fi.type});const a=await assets.upload(file);map[id]=a.id}catch(err){ko++}}
+  const fix=o=>{o=JSON.parse(JSON.stringify(o));if(o.fichier)o.fichier=map[o.fichier]||'';if(Array.isArray(o.documents))o.documents=o.documents.map(d=>({...d,fichier:map[d.fichier]||''})).filter(d=>d.fichier);return o};
+  const rows=[];for(const k of ['pv','factures','vehicules','interventions'])for(const d of (C[k]||[])){const{id,...data}=d;rows.push({kind:k,id,data:fix(data),deleted:false})}
+  for(let i=0;i<rows.length;i+=200){say(`Enregistrement des fiches : ${Math.min(i+200,rows.length)}/${rows.length}…`);await envoyer(rows.slice(i,i+200))}
+  await charger();say(`Reprise terminée : ${rows.length} fiches et ${ids.length-ko} document(s) importés${ko?` (${ko} document(s) en échec)`:''}.`);toast('Reprise terminée');
+ }catch(err){say('Reprise impossible : '+((err&&err.message)||err))}
+ e.target.value='';
+});
+demarrer();
+}
+</script>
+</body>
+</html>
