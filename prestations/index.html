@@ -73,6 +73,7 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#f5f8f8}
   .mv tr{display:flex;flex-wrap:wrap;gap:2px 10px;padding:8px 0}.mv td{padding:0}.mv td::before{display:none}.mv td[data-l=Date],.mv td[data-l=Type],.mv td[data-l=Par]{color:var(--mute);font-size:13px}.mv td[data-l=Article]{flex-basis:100%;order:-1}.mv td:last-child{margin-left:auto}
   .hin .who{display:none}main{padding:14px 10px 80px}}
 @media print{header,nav,.tools,.noprint,#st,.toast{display:none!important}body{background:#fff}main{padding:0;max-width:none}.card{border:0;padding:0}}
+.form label>input[type=checkbox],.form label>input[type=radio]{display:inline-block;width:auto;margin:0;flex:0 0 auto}
 </style></head><body>
 <header><div class="hin"><a href="../" title="Portail"><img src="../logo.jpg" alt="MADY PROCLEAN"></a><span class="t">Contrats de prestation</span><span class="sp"></span><span class="who"><span id="who"></span><br><span id="st"></span></span><button class="btn s" id="out">Sortir</button></div><nav class="tabs" id="nav"></nav></header>
 <main id="main"></main>
@@ -167,7 +168,7 @@ window.__DB=DB;
 const APP={code:'prestations',table:'presta_items',cache:'mpc-presta-cache',test:false};
 const STATUTS=['Brouillon','Envoyé','Signé','Résilié','Terminé'];
 const ST_TAG={Brouillon:'',Envoyé:'t-info',Signé:'t-ok',Résilié:'t-bad',Terminé:''};
-const FREQS=['Chaque passage','Quotidien','2 fois par semaine','3 fois par semaine','Hebdomadaire','Toutes les 2 semaines','Mensuel','Trimestriel','Semestriel','Annuel','À la demande'];
+const FREQS=['Chaque passage','Quotidien','2 fois par semaine','3 fois par semaine','Hebdomadaire','Toutes les 2 semaines','Mensuel','Trimestriel','Semestriel','Annuel','Selon calendrier de collecte','À la demande'];
 const JOURS=['Lu','Ma','Me','Je','Ve','Sa','Di'];
 const JOURS_L={Lu:'lundi',Ma:'mardi',Me:'mercredi',Je:'jeudi',Ve:'vendredi',Sa:'samedi',Di:'dimanche'};
 const PARAMS0={raison:'MADY PROCLEAN',forme:'Société par actions simplifiée',capital:'5 000 €',adresse:'36 rue Scheffer',cpVille:'75016 Paris',siret:'941 162 554 00013',rcs:'RCS Paris 941 162 554',tva:'FR34 941 162 554',ape:'8121Z',
@@ -265,7 +266,7 @@ V.contrat=id=>{const c=get('contrat',id);if(!c)return'<div class="empty">Contrat
    <h3 style="margin-top:12px">Sites</h3>${(c.siteIds||[]).map(s=>{const x=site(s);return `<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0"><span><b>${esc(x.nom)}</b><br><span class="mut">${esc(x.adresse||'')}</span></span><button class="btn s" data-fiche="${s}">Fiche mission</button></div>`}).join('')||'<p class="mut">Aucun site.</p>'}</div></div>
   <div class="card"><h3>Prestations</h3>${(c.prestations||[]).length?`<table class="stack"><thead><tr><th>Prestation</th><th>Site</th><th>Fréquence</th><th>Jours</th><th>Horaires</th><th class="n">Agents</th><th class="n">Prix HT / mois</th></tr></thead><tbody>${c.prestations.map(p=>`<tr><td data-l="Prestation">${esc(p.libelle)}</td><td data-l="Site">${p.siteId?esc(site(p.siteId).nom):'Tous'}</td><td data-l="Fréquence">${esc(p.freq)}</td><td data-l="Jours">${esc(joursTxt(p.jours))}</td><td data-l="Horaires">${esc(horTxt(p))}</td><td class="n" data-l="Agents">${num(p.agents)||''}</td><td class="n" data-l="Prix">${num(p.prix)?eur(p.prix):''}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Aucune prestation détaillée.</p>'}</div>
   <div class="card"><div class="tools"><h3 class="sp" style="margin:0">Cahier des charges</h3><button class="btn p" data-act="cdc">${cdc.zones.length?'Modifier le cahier des charges':'Créer le cahier des charges'}</button></div>
-   ${cdc.zones.length?cdc.zones.map(z=>`<p style="margin:10px 0 4px"><b>${esc(z.nom)}</b>${z.siteId?' <span class="mut">· '+esc(site(z.siteId).nom)+'</span>':''}</p><table><tbody>${(z.taches||[]).map(t=>`<tr><td>${esc(t.t)}</td><td class="mut" style="white-space:nowrap;width:170px">${esc(t.f)}</td></tr>`).join('')}</tbody></table>`).join(''):'<p class="mut">Pas encore de cahier des charges. Partez d\'une trame (Burger King, brasserie, bureaux…) et adaptez-le.</p>'}</div>
+   ${cdc.zones.length?cdc.zones.map(z=>`<p style="margin:10px 0 4px"><b>${esc(z.nom)}</b>${z.siteId?' <span class="mut">· '+esc(site(z.siteId).nom)+'</span>':''}</p><table><tbody>${(z.taches||[]).map(t=>`<tr><td>${esc(t.t)}</td><td class="mut" style="white-space:nowrap;width:170px">${esc(t.f)}</td></tr>`).join('')}</tbody></table>`).join(''):'<p class="mut">Pas encore de cahier des charges. Partez d\'une trame (restaurant, bureaux, copropriété…) et adaptez-le.</p>'}</div>
   ${(c.clauses||[]).length?`<div class="card"><h3>Clauses spécifiques</h3>${c.clauses.map(x=>`<p><b>${esc(x.titre)}</b><br>${nl(x.texte)}</p>`).join('')}</div>`:''}
   ${c.conditions?`<div class="card"><h3>Conditions particulières</h3><p>${nl(c.conditions)}</p></div>`:''}${c.notes?`<div class="card"><h3>Notes internes</h3><p>${nl(c.notes)}</p></div>`:''}
   <div class="tools noprint"><span class="sp"></span><button class="btn d" data-act="del">Supprimer ce contrat</button></div>`};
@@ -307,6 +308,12 @@ const BRASSERIE=[
  {nom:'Réserves et chambres froides',taches:[['Balayage et lavage des sols des réserves','Hebdomadaire'],['Nettoyage des chambres froides (sols, parois, étagères vidées)','Mensuel']]},
  {nom:'Vestiaires, locaux du personnel et local poubelles',taches:[['Balayage et lavage des sols','Chaque passage'],['Vidage des corbeilles','Chaque passage'],['Lavage du local poubelles et des conteneurs','Hebdomadaire']]},
  {nom:'Vitrerie',taches:[['Vitres et devanture côté intérieur','Hebdomadaire'],['Vitres et devanture côté extérieur (accessibles sans nacelle)','Mensuel']]}];
+const COPRO=[
+ {nom:'Hall d\'entrée',taches:[['Balayage et lavage des sols','Chaque passage'],['Nettoyage des portes d\'entrée, poignées et interphone','Chaque passage'],['Nettoyage des boîtes aux lettres et du tableau d\'affichage','Chaque passage'],['Nettoyage du tapis / paillasson','Chaque passage'],['Nettoyage des vitres et portes vitrées du hall','Hebdomadaire'],['Dépoussiérage des luminaires accessibles','Mensuel']]},
+ {nom:'Escaliers et paliers',taches:[['Balayage des marches et paliers','Chaque passage'],['Lavage des marches et paliers','Hebdomadaire'],['Nettoyage des rampes et mains courantes','Chaque passage'],['Dépoussiérage des rebords et appuis de fenêtres','Mensuel'],['Nettoyage des plinthes','Mensuel'],['Nettoyage des vitres des cages d\'escalier (accessibles sans échafaudage)','Trimestriel']]},
+ {nom:'Ascenseur',taches:[['Nettoyage du sol de la cabine','Chaque passage'],['Nettoyage des parois, miroir et boutons','Chaque passage'],['Nettoyage des portes palières','Hebdomadaire']]},
+ {nom:'Local poubelles et conteneurs',taches:[['Sortie et rentrée des conteneurs','Selon calendrier de collecte'],['Nettoyage du local poubelles','Hebdomadaire'],['Lavage et désinfection des conteneurs','Hebdomadaire']]},
+ {nom:'Caves, parkings et abords',taches:[['Ramassage des papiers et déchets dans la cour et les abords','Chaque passage'],['Balayage des circulations de caves','Mensuel'],['Balayage du parking','Mensuel']]}];
 const BASE_T={objet:'Nettoyage et entretien des locaux',dureeType:'indeterminee',duree:12,tacite:true,preavis:2,essai:3,delai:30,produits:'client',produitsExc:'Nettoyeur haute pression (Kärcher) et matériel de nettoyage des vitres',signElec:false,conditions:'',clauses:[]};
 const TRAMES0=[
  {...BASE_T,id:'t-bk',nom:'Burger King / fast-food',desc:'Check-list type Burger King (13 zones), passage quotidien 7 j/7',objet:'Nettoyage et entretien du restaurant',
@@ -318,6 +325,9 @@ const TRAMES0=[
   prestations:[Pr('Entretien courant des locaux','Quotidien',['Lu','Ma','Me','Je','Ve','Sa'],1)],cdc:{zones:Zs(MODELES['Restaurant'])}},
  {...BASE_T,id:'t-bureaux',nom:'Bureaux',desc:'Bureaux et locaux tertiaires — passage du lundi au vendredi',objet:'Nettoyage et entretien des bureaux',
   prestations:[Pr('Entretien courant des bureaux','Quotidien',['Lu','Ma','Me','Je','Ve'],1),Pr('Vitrerie','Mensuel')],cdc:{zones:Zs(MODELES['Bureaux'])}},
+ {...BASE_T,id:'t-copro',nom:'Copropriété (parties communes)',desc:'Hall, escaliers, ascenseur, conteneurs, caves et abords — syndic ou conseil syndical',objet:'Entretien des parties communes de l\'immeuble',
+  prestations:[Pr('Entretien des parties communes','2 fois par semaine',['Lu','Je'],1),Pr('Sortie et rentrée des conteneurs','Selon calendrier de collecte')],cdc:{zones:Zs(COPRO)},
+  clauses:[{titre:'Collecte des déchets et encombrants',texte:'Le Client communique au Prestataire le calendrier de collecte des déchets et l\'informe sans délai de toute modification. L\'enlèvement des encombrants et dépôts sauvages dans les parties communes n\'est pas compris dans les Prestations ; il fait l\'objet d\'un devis préalable.'},{titre:'Interlocuteur du Client',texte:'Le Client est représenté par son syndic, qui est l\'interlocuteur du Prestataire pour l\'exécution du Contrat. Les demandes des copropriétaires ou occupants sont transmises par le syndic ou le conseil syndical.'}]},
  {...BASE_T,id:'t-cuisine',nom:'Cuisine professionnelle',desc:'Nettoyage approfondi de cuisine (dégraissage, hottes, chambres froides)',objet:'Nettoyage de la cuisine professionnelle',
   prestations:[Pr('Nettoyage de la cuisine','Hebdomadaire',[],1)],cdc:{zones:Zs(MODELES['Nettoyage de cuisine professionnelle'])}}];
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -417,7 +427,7 @@ function formClient(c){const n=!c;c=c||{id:uid(),nom:''};const b=ouvrir(`<h3>${n
   b.querySelector('#fcl').onsubmit=e=>{e.preventDefault();Object.assign(c,formData(e.target));put('client',c);fermer();render();toast('Client enregistré')};
   const d=b.querySelector('#delCl');if(d)d.onclick=()=>{if(contrats().some(x=>x.clientId===c.id))return toast('Ce client a des contrats : supprimez-les d\'abord.');ask('Supprimer le client '+c.nom+' et ses sites ?',()=>{sitesDe(c.id).forEach(s=>del('site',s.id));del('client',c.id);render()})}}
 function formSite(s,cid){const n=!s;s=s||{id:uid(),clientId:cid,nom:''};const b=ouvrir(`<h3>${n?'Nouveau site':'Modifier le site'} · ${esc(client(s.clientId).nom)}</h3><form class="form" id="fsi">
-  <div class="two"><label>Nom du site *<input name="nom" required value="${esc(s.nom)}" placeholder="ex. Hippo Wagram"></label><label>Adresse<input name="adresse" value="${esc(s.adresse)}"></label></div>
+  <div class="two"><label>Nom du site *<input name="nom" required value="${esc(s.nom)}" placeholder="ex. Hippo Wagram, Résidence Les Lilas, Bureaux Gennevilliers"></label><label>Adresse<input name="adresse" value="${esc(s.adresse)}"></label></div>
   <div class="three"><label>Contact sur place<input name="contact" value="${esc(s.contact)}" placeholder="ex. directeur de salle"></label><label>Téléphone<input name="tel" value="${esc(s.tel)}"></label><label>Surface (m²)<input name="surface" inputmode="numeric" value="${esc(s.surface)}"></label></div>
   <label>Accès (clés, badges, codes, alarme)<textarea name="acces" placeholder="Visible par l'agent sur la fiche mission">${esc(s.acces)}</textarea></label>
   <label>Notes internes<textarea name="notes">${esc(s.notes)}</textarea></label>
@@ -429,7 +439,7 @@ function formContrat(c,nouveau){const n=!c||!!nouveau,p=P();c=c?JSON.parse(JSON.
   const cls=all('client').sort((a,b)=>a.nom.localeCompare(b.nom));
   if(!cls.length)return toast('Ajoutez d\'abord un client (onglet Clients et sites).');
   const b=ouvrir(`<h3>${n?'Nouveau contrat':'Modifier le contrat '+esc(c.numero)}</h3><form class="form" id="fct">
-   ${n?`<label>Trame de départ<select id="ctTr">${opt('','— Contrat vierge —')}${trames().map(t=>opt(t.id,t.nom+(t.desc?' — '+t.desc:''),t.id===c.trameId)).join('')}</select></label><p class="mut" style="margin:2px 0 8px">La trame pré-remplit prestations, durée, clauses et cahier des charges. Vous pouvez tout adapter pour ce contrat.</p>`:''}
+   ${true?`<label>${n?'Trame de départ':'Appliquer une trame'}<select id="ctTr">${opt('','— Contrat vierge —')}${trames().map(t=>opt(t.id,t.nom+(t.desc?' — '+t.desc:''),t.id===c.trameId)).join('')}</select></label><p class="mut" style="margin:2px 0 8px">${n?'La trame pré-remplit prestations, durée, clauses et cahier des charges. Vous pouvez tout adapter pour ce contrat.':'Choisir une trame remplace les prestations, la durée, les clauses et le cahier des charges de ce contrat.'}</p>`:''}
    <div class="three"><label>N° de contrat<input name="numero" required value="${esc(c.numero)}"></label><label>Client *<select name="clientId" id="ctCl" required>${opt('','Choisir…')}${cls.map(x=>opt(x.id,x.nom,x.id===c.clientId)).join('')}</select></label><label>Statut<select name="statut">${STATUTS.map(s=>opt(s,s,s===c.statut)).join('')}</select></label></div>
    <label>Sites concernés</label><div id="ctSites" class="row" style="margin-top:4px"></div>
    <label>Objet<input name="objet" value="${esc(c.objet)}"></label>
@@ -464,7 +474,9 @@ function formContrat(c,nouveau){const n=!c||!!nouveau,p=P();c=c?JSON.parse(JSON.
   const majDT=()=>b.querySelectorAll('.ctDet').forEach(x=>x.style.display=b.querySelector('#ctDT').value==='determinee'?'':'none');b.querySelector('#ctDT').onchange=majDT;majDT();
   b.querySelector('[name=prixHT]').oninput=majTot;majSites();majPr();
   c.clauses=c.clauses||[];b.querySelector('#ctAddCla').onclick=editeurClauses(b.querySelector('#ctCla'),c.clauses);
-  const tr=b.querySelector('#ctTr');if(tr)tr.onchange=()=>{const t=trame(tr.value),f=b.querySelector('#fct');const x={id:c.id,numero:f.numero.value,statut:f.statut.value,clientId:f.clientId.value,siteIds:c.siteIds||[],debut:f.debut.value,objet:'Nettoyage et entretien des locaux',dureeType:'indeterminee',duree:p.duree,tacite:true,preavis:p.preavis,essai:3,delai:p.delaiPaiement,produits:'client',produitsExc:'',prestations:[],cdc:{zones:[]},clauses:[]};
+  const tr=b.querySelector('#ctTr');if(tr)tr.onchange=()=>{const t=trame(tr.value),f=b.querySelector('#fct');
+    if(!n){if(!t||!confirm('Appliquer la trame « '+t.nom+' » ? Les prestations, clauses et le cahier des charges actuels de ce contrat seront remplacés.')){tr.value=c.trameId||'';return}
+      const y=clone(c);y.clientId=f.clientId.value;y.numero=f.numero.value;y.statut=f.statut.value;y.debut=f.debut.value;trameVersContrat(t,y);formContrat(y);return}const x={id:c.id,numero:f.numero.value,statut:f.statut.value,clientId:f.clientId.value,siteIds:c.siteIds||[],debut:f.debut.value,objet:'Nettoyage et entretien des locaux',dureeType:'indeterminee',duree:p.duree,tacite:true,preavis:p.preavis,essai:3,delai:p.delaiPaiement,produits:'client',produitsExc:'',prestations:[],cdc:{zones:[]},clauses:[]};
     if(t)trameVersContrat(t,x);else x.trameId='';formContrat(x,true)};
   b.querySelector('#fct').onsubmit=e=>{e.preventDefault();const d=formData(e.target),err=b.querySelector('#ctErr');
     if(!d.clientId){err.textContent='Choisissez le client.';return}
