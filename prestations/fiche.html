@@ -46,7 +46,7 @@ m.innerHTML=h;
 const day=new Date().toISOString().slice(0,10),CC='coches_'+tok+'_'+day;let coches={};try{coches=JSON.parse(localStorage.getItem(CC)||'{}')}catch(e){}
 const z=document.getElementById('z');let F='';
 const draw=()=>{if(!z)return;z.innerHTML=d.zones.map((x,i)=>{const T=x.taches.map((t,j)=>[t,j]).filter(([t])=>!F||t.f===F);if(!T.length)return'';
-  return `<details open><summary>${esc(x.nom)}</summary>${T.map(([t,j])=>{const k=i+'_'+j;return `<label class="t${coches[k]?' ok':''}"><input type="checkbox" data-k="${k}" ${coches[k]?'checked':''}><span>${esc(t.t)}</span><span class="f">${esc(t.f)}</span></label>`}).join('')}</details>`}).join('')||'<p class="mut">Aucune tâche pour cette fréquence.</p>';
+  return `<details open><summary>${esc(x.nom)}</summary>${T.map(([t,j])=>{const k=i+'_'+j;return `<label class="t${coches[k]?' ok':''}"><input type="checkbox" data-k="${k}" ${coches[k]?'checked':''}><span>${t.h?'<b>'+esc(t.h)+'</b> · ':''}${esc(t.t)}</span><span class="f">${esc(t.f)}${t.j?'<br>'+esc(t.j):''}</span></label>`}).join('')}</details>`}).join('')||'<p class="mut">Aucune tâche pour cette fréquence.</p>';
   z.querySelectorAll('input').forEach(c=>c.onchange=()=>{coches[c.dataset.k]=c.checked;c.closest('.t').classList.toggle('ok',c.checked);try{localStorage.setItem(CC,JSON.stringify(coches))}catch(e){}})};
 const fq=document.getElementById('fq');if(fq)fq.onclick=e=>{const b=e.target.closest('button');if(!b)return;F=b.dataset.f;fq.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
 draw();
