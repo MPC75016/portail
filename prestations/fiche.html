@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b5d63"><title>Fiche mission</title><link rel="icon" href="../logo.jpg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef1f1;color:#14191c;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#0b5d63;color:#fff;padding:16px 16px 18px}header .s{opacity:.85;font-size:14px}h1{font-size:21px;margin:2px 0}
+main{max-width:720px;margin:0 auto;padding:12px 12px 40px}.card{background:#fff;border-radius:14px;padding:14px 16px;margin:10px 0;border:1px solid #dbe1e1}
+h2{font-size:16px;margin:0 0 8px;color:#0b5d63}.mut{color:#5d686c;font-size:14px}.box{white-space:pre-wrap}
+.h{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #eef1f1}.h:first-of-type{border-top:0}
+.t{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #eef1f1}.t:first-of-type{border-top:0}
+.t input{width:22px;height:22px;flex:0 0 auto;margin-top:1px}.t .f{margin-left:auto;font-size:12px;color:#5d686c;white-space:nowrap;padding-left:8px}
+.t.ok span:first-of-type{text-decoration:line-through;color:#5d686c}
+details summary{font-weight:700;cursor:pointer;padding:4px 0}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.tabs button{border:1px solid #c9d2d3;background:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:14px}.tabs button.on{background:#0b5d63;color:#fff;border-color:#0b5d63}
+.err{text-align:center;padding:40px 20px}
+</style></head><body>
+<header><div class="s">MADY PROCLEAN · Fiche mission</div><h1 id="t">Chargement…</h1><div class="s" id="a"></div></header>
+<main id="m"></main>
+<script>
+(async()=>{
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const m=document.getElementById('m'),tok=new URLSearchParams(location.search).get('t')||'';
+const SB='https://okdxjoiknlaysqcynrbv.supabase.co',K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9rZHhqb2lrbmxheXNxY3lucmJ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMTkzMDIsImV4cCI6MjExMTU5NTMwMn0.0La-TwUE1cgeXtDIKdP4vILwON56PFWL9iLXMch6vSI';
+const fail=t=>{document.getElementById('t').textContent='Fiche indisponible';m.innerHTML='<div class="card err">'+esc(t)+'</div>'};
+let d=null;const CK='fiche_'+tok;
+try{const r=await fetch(SB+'/rest/v1/rpc/fiche_mission',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_token:tok})});
+  if(r.ok)d=await r.json();if(d)try{localStorage.setItem(CK,JSON.stringify(d))}catch(e){}}catch(e){}
+if(!d){try{d=JSON.parse(localStorage.getItem(CK)||'null')}catch(e){}if(d)d._horsLigne=true}
+if(!d)return fail(tok?'Ce lien n\'est plus valable. Demandez la nouvelle fiche à votre superviseur.':'Lien incomplet : scannez le QR code de la fiche.');
+document.title='Fiche mission · '+d.site;document.getElementById('t').textContent=d.site;
+document.getElementById('a').textContent=[d.adresse,d.client].filter(Boolean).join(' · ');
+const nl=s=>esc(s).replace(/\n/g,'<br>');
+const FR=s=>s?new Date(s+'T12:00').toLocaleDateString('fr-FR'):'';
+let h='';
+if(d._horsLigne)h+='<div class="card mut">Hors connexion : dernière version enregistrée sur ce téléphone.</div>';
+if(d.horaires&&d.horaires.length)h+='<div class="card"><h2>Horaires</h2>'+d.horaires.map(x=>`<div class="h"><span><b>${esc(x.horaires||'—')}</b><br><span class="mut">${esc(x.jours)}</span></span><span class="mut" style="text-align:right">${esc(x.libelle)}${x.agents?'<br>'+esc(x.agents)+' agent(s)':''}</span></div>`).join('')+'</div>';
+if(d.agents||d.contact)h+='<div class="card">'+(d.agents?`<p style="margin:0 0 6px"><b>Agent(s) :</b> ${esc(d.agents)}</p>`:'')+(d.contact?`<p style="margin:0"><b>Contact sur place :</b> ${esc(d.contact)}</p>`:'')+'</div>';
+if(d.acces)h+=`<div class="card"><h2>Accès</h2><div class="box">${esc(d.acces)}</div></div>`;
+if(d.consignes)h+=`<div class="card"><h2>Consignes</h2><div class="box">${esc(d.consignes)}</div></div>`;
+if(d.zones&&d.zones.length){const freqs=[...new Set(d.zones.flatMap(z=>z.taches.map(t=>t.f)))];
+  h+=`<div class="card"><h2>Travaux à réaliser</h2><div class="tabs" id="fq"><button class="on" data-f="">Tout</button>${freqs.map(f=>`<button data-f="${esc(f)}">${esc(f)}</button>`).join('')}</div><div id="z"></div><p class="mut">Les cases cochées servent d'aide-mémoire sur ce téléphone pour aujourd'hui.</p></div>`}
+if(d.produits||d.materiel)h+=`<div class="card"><h2>Produits et matériel</h2>${d.produits?`<p style="margin:0 0 6px"><b>Produits :</b> ${nl(d.produits)}</p>`:''}${d.materiel?`<p style="margin:0"><b>Matériel :</b> ${nl(d.materiel)}</p>`:''}</div>`;
+if(d.securite)h+=`<div class="card"><h2>Sécurité</h2><div class="box">${esc(d.securite)}</div></div>`;
+h+=`<p class="mut" style="text-align:center">Un problème ? Prévenez votre superviseur ou le bureau${d.bureau?' ('+esc(d.bureau)+')':''}.<br>Fiche mise à jour le ${FR(d.maj)}.</p>`;
+m.innerHTML=h;
+const day=new Date().toISOString().slice(0,10),CC='coches_'+tok+'_'+day;let coches={};try{coches=JSON.parse(localStorage.getItem(CC)||'{}')}catch(e){}
+const z=document.getElementById('z');let F='';
+const draw=()=>{if(!z)return;z.innerHTML=d.zones.map((x,i)=>{const T=x.taches.map((t,j)=>[t,j]).filter(([t])=>!F||t.f===F);if(!T.length)return'';
+  return `<details open><summary>${esc(x.nom)}</summary>${T.map(([t,j])=>{const k=i+'_'+j;return `<label class="t${coches[k]?' ok':''}"><input type="checkbox" data-k="${k}" ${coches[k]?'checked':''}><span>${esc(t.t)}</span><span class="f">${esc(t.f)}</span></label>`}).join('')}</details>`}).join('')||'<p class="mut">Aucune tâche pour cette fréquence.</p>';
+  z.querySelectorAll('input').forEach(c=>c.onchange=()=>{coches[c.dataset.k]=c.checked;c.closest('.t').classList.toggle('ok',c.checked);try{localStorage.setItem(CC,JSON.stringify(coches))}catch(e){}})};
+const fq=document.getElementById('fq');if(fq)fq.onclick=e=>{const b=e.target.closest('button');if(!b)return;F=b.dataset.f;fq.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
+draw();
+})();
+</script></body></html>
