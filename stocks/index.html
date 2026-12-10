@@ -196,7 +196,7 @@ const descMvt=m=>m.type==='reception'?'→ '+lieu(m.vers||'DEPOT').nom:m.type===
 /* ---------- Vues ---------- */
 const V={};
 V.tableau=()=>{const ss=sousSeuil(),eq=all('equip'),panne=eq.filter(e=>e.etat==='En panne'||e.etat==='En réparation'),ent=eq.filter(e=>e.entretien&&e.etat!=='Hors service'&&days(TODAY,e.entretien)<=30),der=mvts().slice(-12).reverse();
-  return `<div class="tools noprint" style="gap:10px">${[['livrer','🚚 Livrer un site'],['reception','📦 Réception'],['inventaire','📋 Inventaire'],['sortie','➖ Sortie / perte'],['panne','🔧 Signaler une panne']].map(([k,l])=>`<button class="btn${k==='livrer'?' p':''}" data-q="${k}">${l}</button>`).join('')}</div>
+  return `<div class="tools noprint" style="gap:10px">${[['livrer','🚚 Livrer un site'],['facture','📄 Importer une facture'],['reception','📦 Réception'],['inventaire','📋 Inventaire'],['sortie','➖ Sortie / perte'],['panne','🔧 Signaler une panne']].map(([k,l])=>`<button class="btn${k==='livrer'?' p':''}" data-q="${k}">${l}</button>`).join('')}</div>
   <div class="kpis"><div class="kpi"><b>${eur(valeur('DEPOT'))}</b><span>valeur du stock au dépôt</span></div><div class="kpi${ss.length?' alert':''}"><b>${ss.length}</b><span>article${ss.length>1?'s':''} sous le seuil</span></div>
    <div class="kpi${panne.length?' alert':''}"><b>${panne.length}</b><span>matériel en panne ou en réparation</span></div><div class="kpi"><b>${ent.length}</b><span>entretien${ent.length>1?'s':''} dans les 30 jours</span></div></div>
   <div class="grid2"><div class="card"><div class="tools" style="margin:0 0 6px"><h3 class="sp" style="margin:0">À commander</h3><a class="btn s" href="#commandes">Préparer la commande</a></div>${ss.length?`<table><tbody>${ss.map(a=>`<tr class="clic" data-art="${a.id}"><td>${esc(a.nom)}<br><span class="mut">${esc(fourn(a.fournisseurId).nom)}</span></td><td class="n"><span class="tag t-bad">${qte(st('DEPOT',a.id))} / ${qte(a.seuil)}</span></td></tr>`).join('')}</tbody></table>`:'<p class="mut">Aucun article sous son seuil minimum.</p>'}</div>
@@ -221,7 +221,7 @@ V.stock=()=>{const q=norm(FS.q),L=lieux();let A=articles().filter(a=>(!FS.cat||a
 let FM={du:'',au:'',type:'',lieu:'',q:''};
 const mvtsFiltres=()=>{const q=norm(FM.q);return mvts().filter(m=>(!FM.du||m.date>=FM.du)&&(!FM.au||m.date<=FM.au)&&(!FM.type||m.type===FM.type)&&(!FM.lieu||m.de===FM.lieu||(m.vers||(m.type==='reception'?'DEPOT':''))===FM.lieu)&&(!q||norm(art(m.a).nom+' '+(m.note||'')+' '+(m.par||'')).includes(q))).reverse()};
 V.mouvements=()=>{const L=mvtsFiltres(),val=L.reduce((a,m)=>a+num(m.q)*num(art(m.a).prix),0);
-  return `<div class="tools"><h2 class="sp">Mouvements</h2><button class="btn" id="csvMvt">Exporter (Excel)</button><button class="btn p" data-q="mvt">+ Mouvement</button></div>
+  return `<div class="tools"><h2 class="sp">Mouvements</h2><button class="btn" id="csvMvt">Exporter (Excel)</button><button class="btn" data-q="facture">📄 Importer une facture</button><button class="btn p" data-q="mvt">+ Mouvement</button></div>
   <div class="tools"><label class="mut">du <input type="date" id="mDu" value="${FM.du}"></label><label class="mut">au <input type="date" id="mAu" value="${FM.au}"></label>
    <select id="mType">${opt('','Tous les types')}${Object.entries(TYPES).map(([k,l])=>opt(k,l,FM.type===k)).join('')}</select>
    <select id="mLieu">${opt('','Tous les lieux')}${lieux().map(l=>opt(l.id,l.nom,FM.lieu===l.id)).join('')}</select>
@@ -395,17 +395,117 @@ function imprimerCmd(c){const f=fourn(c.fournisseurId),w=window.open('','_blank'
 function csv(nom,rows){const c=v=>typeof v==='number'?String(r2(v)).replace('.',','):/[;"\n]/.test(v=String(v??''))?'"'+v.replace(/"/g,'""')+'"':v;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(c).join(';')).join('\r\n')],{type:'text/csv'}));a.download=nom+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 
+
+/* ---------- Import d'une facture fournisseur → entrée en stock ---------- */
+const NB=/\d{1,3}(?:[   ]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?/g;
+const toN=s=>parseFloat(String(s).replace(/[   ]/g,'').replace(',','.'));
+const EXCLU=/total|t\.?v\.?a|net [aà] payer|acompte|sous-?total|montant ht|montant ttc|base ht|escompte|r[eè]glement|iban|bic|siret|capital|page \d|d[eé]j[aà] r[eé]gl/i;
+function lignesFacture(lines){const out=[];
+  for(const raw of lines){const l=raw.replace(/\s+/g,' ').trim();if(l.length<6||EXCLU.test(l))continue;
+    const ms=[...l.matchAll(NB)];if(ms.length<2)continue;const nums=ms.map(m=>({v:toN(m[0]),i:m.index,s:m[0]}));
+    const tail=nums.slice(-5);let best=null;
+    // quantité × prix unitaire ≈ montant (le montant est l'un des deux derniers nombres)
+    for(let k=tail.length-1;k>=Math.max(1,tail.length-2);k--)for(let j=k-1;j>=0;j--)for(let i=j-1;i>=-1;i--){
+      const tot=tail[k].v;if(!(tot>0))continue;
+      if(i===-1){continue}
+      const q=tail[i].v,pu=tail[j].v;if(!(q>0&&pu>0))continue;
+      if(Math.abs(q*pu-tot)<=Math.max(0.02,tot*0.012)){if(!best||i>best.i)best={i,j,k,q,pu,tot};}
+      // remise en % entre PU et montant
+    }
+    if(!best){// ligne « désignation … quantité montant » sans prix unitaire
+      continue}
+    const first=tail[best.i];let des=l.slice(0,first.i).trim();
+    let ref='';const m=des.match(/^([A-Z0-9][A-Z0-9\-\.\/]{2,})\s+(.*)$/i);if(m&&(/\d/.test(m[1])||/^[A-Z]+[\-\/.][A-Z0-9]+$/.test(m[1]))){ref=m[1];des=m[2]}
+    des=des.replace(/\s+(u|un|unit[eé]s?|pce?s?|pi[eè]ces?|cart(on)?s?|lots?|ex)\.?$/i,'').replace(/[\-–:;|]+$/,'').trim();
+    if(!des||/^\d+$/.test(des))continue;
+    out.push({des,ref,q:best.q,pu:best.pu,tot:best.tot})}
+  return out}
+function enteteFacture(txt){const num=(txt.match(/(?:facture|invoice|fact\.)\s*(?:n[°o]\.?|num[ée]ro|no\.?)?\s*[:#]?\s*([A-Z]{0,4}[\-\/]?\d[\w\-\/]{2,})/i)||[])[1]||'';
+  const d=(txt.match(/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](20\d{2}|\d{2})\b/)||[]);const date=d[0]?((d[3].length===2?'20'+d[3]:d[3])+'-'+d[2].padStart(2,'0')+'-'+d[1].padStart(2,'0')):TODAY;
+  const t=norm(txt);const f=all('fournisseur').find(x=>x.nom&&t.includes(norm(x.nom)));
+  const ttc=(txt.match(/(?:total|net)\s*(?:ttc|[aà] payer)[^\d]{0,20}([\d\s .,]+)/i)||[])[1];
+  return{num,date,fournisseurId:f?f.id:'',ttc:ttc?toN(ttc.trim()):0}}
+async function chargerScript(src){if(document.querySelector(`script[src="${src}"]`))return;await new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('Chargement impossible : vérifiez internet.'));document.head.appendChild(s)})}
+async function lirePdf(file){const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs';
+  const doc=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;const lines=[];let txt='';
+  for(let p=1;p<=doc.numPages;p++){const c=await (await doc.getPage(p)).getTextContent();const rows=[];
+    for(const it of c.items){if(!it.str.trim())continue;const y=it.transform[5],x=it.transform[4];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r){r={y,items:[]};rows.push(r)}r.items.push({x,s:it.str})}
+    rows.sort((a,b)=>b.y-a.y).forEach(r=>{const l=r.items.sort((a,b)=>a.x-b.x).map(i=>i.s).join(' ');lines.push(l);txt+=l+'\n'})}
+  return{lines,txt,scan:txt.replace(/\s/g,'').length<40}}
+async function lireImage(file,etat){await chargerScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+  const r=await window.Tesseract.recognize(file,'fra',{logger:m=>{if(m.status==='recognizing text')etat('Lecture de la photo… '+Math.round(m.progress*100)+' %')}});
+  const txt=r.data.text;return{lines:txt.split('\n'),txt}}
+function importFacture(){const b=ouvrir(`<h3>Importer une facture fournisseur</h3><p class="mut">PDF (le mieux) ou photo de la facture. Les lignes d'articles sont lues automatiquement ; vous vérifiez, puis le stock est mis à jour par une réception.</p>
+   <input type="file" id="fFile" accept="application/pdf,image/*" style="width:100%"><p id="fEtat" class="mut"></p>
+   <div class="tools"><button class="btn" data-close>Annuler</button><button class="btn" id="fVide">Saisir la facture à la main</button></div>`);
+  const etat=t=>{const e=b.querySelector('#fEtat');if(e)e.textContent=t};
+  b.querySelector('#fVide').onclick=()=>revoirFacture({num:'',date:TODAY,fournisseurId:'',ttc:0},[],'');
+  b.querySelector('#fFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;etat('Lecture du fichier…');
+    try{let r;if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){r=await lirePdf(f);if(r.scan){etat('PDF scanné : lecture de l\'image…');r=await lirePdfScan(f,etat)}}else r=await lireImage(f,etat);
+      const L=lignesFacture(r.lines),h=enteteFacture(r.txt);
+      revoirFacture(h,L,f.name)}catch(err){etat('Lecture impossible : '+(err.message||err)+'. Vous pouvez saisir la facture à la main.')}}}
+async function lirePdfScan(file,etat){const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs');const doc=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;let lines=[],txt='';
+  for(let p=1;p<=Math.min(doc.numPages,3);p++){const pg=await doc.getPage(p),vp=pg.getViewport({scale:2.2}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+    const r=await lireImage(await new Promise(ok=>cv.toBlob(ok)),etat);lines=lines.concat(r.lines);txt+=r.txt+'\n'}return{lines,txt}}
+const simil=(a,b)=>{const A=new Set(norm(a).split(/[^a-z0-9]+/).filter(x=>x.length>2)),B=new Set(norm(b).split(/[^a-z0-9]+/).filter(x=>x.length>2));if(!A.size||!B.size)return 0;let n=0;A.forEach(x=>{if(B.has(x))n++});const m=Math.min(A.size,B.size);return n<Math.min(2,m)?0:n/m};
+function devinerArticle(l,fid){const A=articles();
+  return A.find(a=>(a.alias||[]).includes(norm(l.des)))||(l.ref&&A.find(a=>a.ref&&norm(a.ref)===norm(l.ref)))
+    ||A.map(a=>[a,simil(a.nom,l.des)+(fid&&a.fournisseurId===fid?0.1:0)]).filter(x=>x[1]>=0.66).sort((x,y)=>y[1]-x[1]).map(x=>x[0])[0]||null}
+function revoirFacture(h,L,fichier){const F=all('fournisseur').sort((a,b)=>a.nom.localeCompare(b.nom));
+  const lignes=L.map(l=>{const a=devinerArticle(l,h.fournisseurId);return{...l,ok:true,a:a?a.id:(/frais|port\b|transport|livraison|remise|[eé]co[- ]?(part|contrib)|emballage/i.test(l.des)?'-':''),coef:1}});
+  const b=ouvrir(`<h3>Facture à importer${fichier?' · <span class="mut">'+esc(fichier)+'</span>':''}</h3>
+   <div class="three"><label class="mut" style="display:flex;flex-direction:column;gap:3px">Fournisseur<select id="ifF">${opt('','—')}${F.map(f=>opt(f.id,f.nom,f.id===h.fournisseurId)).join('')}${opt('+','+ Nouveau fournisseur…')}</select></label><label class="mut" style="display:flex;flex-direction:column;gap:3px">N° de facture<input id="ifN" value="${esc(h.num)}"></label><label class="mut" style="display:flex;flex-direction:column;gap:3px">Date<input type="date" id="ifD" value="${h.date}"></label></div>
+   <div class="two"><label class="mut" style="display:flex;flex-direction:column;gap:3px">Réceptionné à<select id="ifL">${lieux().map(l=>opt(l.id,l.nom,l.id==='DEPOT')).join('')}</select></label><label class="chip" style="margin-top:22px;align-self:start"><input type="checkbox" id="ifP" checked style="min-height:auto"> Mettre à jour les prix d'achat</label></div>
+   <p class="mut" style="margin:10px 0 4px">${L.length?L.length+' ligne(s) lue(s). Vérifiez chaque ligne : choisissez l\'article du stock correspondant (l\'appli s\'en souviendra pour les prochaines factures) ou créez-le. « Qté en stock » = quantité facturée × unités par lot (ex. 2 cartons de 4 bidons = 8).':'Aucune ligne reconnue automatiquement : ajoutez les lignes à la main.'}</p>
+   <div id="ifT" style="overflow-x:auto"></div><button type="button" class="btn s" id="ifAdd" style="margin-top:6px">+ Ligne</button>
+   <p id="ifTot" class="mut"></p><p class="err" id="ifErr"></p>
+   <div class="tools" style="margin-top:10px"><button class="btn p" id="ifOk">Mettre le stock à jour</button><button class="btn" data-close>Annuler</button></div>`,true);
+  const optsArt=sel=>opt('','— choisir —')+opt('+','+ Créer cet article')+opt('-','Ne pas mettre en stock (frais, port…)',sel==='-')+articles().map(a=>opt(a.id,a.nom+(a.unite?' ('+a.unite+')':''),a.id===sel)).join('');
+  const maj=()=>{const w=b.querySelector('#ifT');
+    w.innerHTML=`<table><thead><tr><th></th><th>Ligne de la facture</th><th class="n">Qté</th><th class="n">PU HT</th><th>Article du stock</th><th class="n">Unités par lot</th><th class="n">Qté en stock</th></tr></thead><tbody>${lignes.map((l,i)=>`<tr style="${l.ok?'':'opacity:.45'}"><td><input type="checkbox" data-iok="${i}" ${l.ok?'checked':''} style="min-height:auto"></td>
+     <td><input data-ides="${i}" value="${esc(l.des)}" style="width:100%;min-width:180px">${l.ref?'<br><span class="mut">réf. '+esc(l.ref)+'</span>':''}</td><td class="n"><input data-iq="${i}" value="${qte(l.q)}" inputmode="decimal" style="width:70px;text-align:right"></td><td class="n"><input data-ipu="${i}" value="${qte(l.pu)}" inputmode="decimal" style="width:80px;text-align:right"></td>
+     <td><select data-ia="${i}" style="max-width:240px">${optsArt(l.a)}</select></td><td class="n"><input data-ic="${i}" value="${qte(l.coef)}" inputmode="decimal" style="width:60px;text-align:right"></td><td class="n"><b>${l.a&&l.a!=='-'?qte(num(l.q)*num(l.coef)):''}</b></td></tr>`).join('')}</tbody></table>`;
+    const tot=lignes.filter(l=>l.ok).reduce((x,l)=>x+num(l.q)*num(l.pu),0);b.querySelector('#ifTot').textContent='Total HT des lignes cochées : '+eur(tot)+(h.ttc?' · total TTC lu sur la facture : '+eur(h.ttc):'');
+    w.querySelectorAll('[data-iok]').forEach(x=>x.onchange=()=>{lignes[+x.dataset.iok].ok=x.checked;setTimeout(maj,0)});
+    w.querySelectorAll('[data-ides]').forEach(x=>x.oninput=()=>lignes[+x.dataset.ides].des=x.value);
+    w.querySelectorAll('[data-iq]').forEach(x=>x.onchange=()=>{lignes[+x.dataset.iq].q=num(x.value);setTimeout(maj,0)});
+    w.querySelectorAll('[data-ipu]').forEach(x=>x.onchange=()=>{lignes[+x.dataset.ipu].pu=num(x.value);setTimeout(maj,0)});
+    w.querySelectorAll('[data-ic]').forEach(x=>x.onchange=()=>{lignes[+x.dataset.ic].coef=num(x.value)||1;setTimeout(maj,0)});
+    w.querySelectorAll('[data-ia]').forEach(x=>x.onchange=()=>{const l=lignes[+x.dataset.ia];l.a=x.value;if(l.a&&l.a!=='+'&&l.a!=='-'){const a=art(l.a);l.coef=1;if(a.cond&&num(a.cond)>1&&/carton|lot|colis|pack|bo[iî]te/i.test(l.des))l.coef=num(a.cond)}setTimeout(maj,0)})};
+  b.querySelector('#ifAdd').onclick=()=>{lignes.push({des:'',ref:'',q:1,pu:0,ok:true,a:'',coef:1});maj()};
+  b.querySelector('#ifF').onchange=e=>{if(e.target.value!=='+')return;const nom=prompt('Nom du nouveau fournisseur');if(!nom){e.target.value='';return}const f={id:uid(),nom:nom.trim()};put('fournisseur',f);e.target.insertAdjacentHTML('beforeend',opt(f.id,f.nom));e.target.value=f.id};
+  maj();
+  b.querySelector('#ifOk').onclick=()=>{const err=b.querySelector('#ifErr'),fid=b.querySelector('#ifF').value.replace('+',''),num_=b.querySelector('#ifN').value.trim(),date=b.querySelector('#ifD').value||TODAY,vers=b.querySelector('#ifL').value,maj_prix=b.querySelector('#ifP').checked;
+    const L2=lignes.filter(l=>l.ok&&l.a!=='-');if(!L2.length){err.textContent='Aucune ligne à mettre en stock.';return}
+    const sans=L2.find(l=>!l.a);if(sans){err.textContent='Choisissez l\'article du stock pour « '+(sans.des||'ligne sans nom')+' » (ou « Créer cet article » / « Ne pas mettre en stock »).';return}
+    if(L2.some(l=>!(num(l.q)>0))){err.textContent='Une quantité est vide.';return}
+    if(num_&&all('facture').some(x=>x.numero===num_&&(x.fournisseurId||'')===fid)){if(!confirm('La facture '+num_+' de ce fournisseur a déjà été importée. Continuer quand même ?'))return}
+    const ts=Date.now(),fac={id:uid(),numero:num_,fournisseurId:fid,date,importeLe:TODAY,par:USER.email,fichier:fichier||'',lignes:[]};
+    L2.forEach((l,i)=>{let a;if(l.a==='+'){a={id:uid(),nom:l.des||'Article',ref:l.ref||'',cat:CATS[0],unite:'unité',fournisseurId:fid,prix:num(l.coef)>0?r2(num(l.pu)/num(l.coef)):num(l.pu),alias:[norm(l.des)]};put('article',a)}else a=get('article',l.a);
+      const al=new Set(a.alias||[]);if(l.des)al.add(norm(l.des));a.alias=[...al].slice(-10);if(maj_prix&&num(l.pu)>0)a.prix=r2(num(l.pu)/(num(l.coef)||1));if(fid&&!a.fournisseurId)a.fournisseurId=fid;if(l.ref&&!a.ref)a.ref=l.ref;put('article',a);
+      const q=r2(num(l.q)*(num(l.coef)||1));put('mvt',{id:uid(),ts:ts+i,date,type:'reception',a:a.id,q,vers,note:'Facture '+(num_||'')+(fid?' · '+fourn(fid).nom:''),facture:fac.id,par:USER.email});
+      fac.lignes.push({a:a.id,des:l.des,q:num(l.q),coef:num(l.coef)||1,pu:num(l.pu)})});
+    fac.totalHT=r2(fac.lignes.reduce((x,l)=>x+l.q*l.pu,0));put('facture',fac);
+    // commande ouverte du même fournisseur : passe en reçue si tout est arrivé
+    all('cmd').filter(c=>c.fournisseurId===fid&&c.statut!=='Reçue'&&c.statut!=='Brouillon').forEach(c=>{STK=null;const recu=a=>mvts().filter(m=>m.type==='reception'&&m.a===a&&m.date>=c.date).reduce((x,m)=>x+num(m.q),0);if(c.lignes.every(l=>recu(l.a)>=num(l.q)-0.001)){c.statut='Reçue';put('cmd',c)}});
+    fermer();render();toast(L2.length+' ligne(s) entrée(s) en stock')}}
+V.factures=()=>{const L=all('facture').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  return `<div class="tools"><h2 class="sp">Factures fournisseurs</h2><button class="btn p" data-q="facture">📄 Importer une facture</button></div>
+  ${L.length?`<div class="card" style="padding:6px 10px"><table class="stack"><thead><tr><th>Date</th><th>Fournisseur</th><th>N°</th><th class="n">Lignes</th><th class="n">Total HT</th><th>Importée par</th><th></th></tr></thead><tbody>${L.map(f=>`<tr><td data-l="Date">${fr(f.date)}</td><td data-l="Fournisseur">${esc(f.fournisseurId?fourn(f.fournisseurId).nom:'—')}</td><td data-l="N°"><b>${esc(f.numero||'—')}</b></td><td class="n" data-l="Lignes">${f.lignes.length}</td><td class="n" data-l="Total HT">${eur(f.totalHT)}</td><td data-l="Par" class="mut">${esc((f.par||'').split('@')[0])} · ${fr(f.importeLe)}</td><td><button class="btn s d" data-delfac="${f.id}">Annuler l'import</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Aucune facture importée. Importez un PDF ou une photo de facture : les articles entrent en stock automatiquement.</div>'}`};
+
 /* ---------- Rendu et évènements ---------- */
-const NAV=[['tableau','Tableau de bord'],['stock','Stock'],['mouvements','Mouvements'],['sites','Sites'],['materiel','Matériel'],['commandes','Commandes'],['articles','Articles']];
+const NAV=[['tableau','Tableau de bord'],['stock','Stock'],['mouvements','Mouvements'],['sites','Sites'],['materiel','Matériel'],['commandes','Commandes'],['factures','Factures'],['articles','Articles']];
 function render(){STK=null;const h=(location.hash||'#tableau').slice(1),[v,arg]=h.split('/');const vue=V[v]?v:'tableau';
   $('#nav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${vue===k||(vue==='site'&&k==='sites')?'on':''}">${l}</a>`).join('');$('#main').innerHTML=V[vue](arg)}
 addEventListener('hashchange',()=>{if(USER)render();scrollTo(0,0)});
 $('#main').addEventListener('click',e=>{const t=e.target,b=t.closest('button,a,[data-art],[data-eq],[data-lieu],[data-cmd],[data-four]');if(!b||b.tagName==='A')return;const d=b.dataset;
   if(b.tagName!=='BUTTON'){if(d.art)formArticle(get('article',d.art));else if(d.eq)formEquip(get('equip',d.eq));else if(d.lieu)location.hash='#site/'+d.lieu;else if(d.cmd)formCmd(get('cmd',d.cmd));else if(d.four)formFourn(get('fournisseur',d.four));return}
-  if(d.q){if(d.q==='inventaire')formInventaire(d.ql);else if(d.q==='panne')signalerPanne();else formMvt(d.q,d.ql);return}
+  if(d.q){if(d.q==='facture')importFacture();else if(d.q==='inventaire')formInventaire(d.ql);else if(d.q==='panne')signalerPanne();else formMvt(d.q,d.ql);return}
   if(b.id==='addA')formArticle();else if(b.id==='addF')formFourn();else if(b.id==='addLieu')formLieu();else if(d.editlieu)formLieu(get('lieu',d.editlieu));
   else if(b.id==='addEq')formEquip();else if(d.fe!=null){FE.etat=d.fe;render()}else if(b.id==='addCmd')formCmd();else if(d.cmdf!=null)formCmd(null,d.cmdf);
   else if(d.delm){const m=get('mvt',d.delm);ask('Annuler ce mouvement ('+(TYPES[m.type]||'')+' · '+art(m.a).nom+' · '+qte(m.q)+') ? Le stock sera recalculé.',()=>{del('mvt',m.id);render()})}
+  else if(d.delfac){const f=get('facture',d.delfac),M=all('mvt').filter(m=>m.facture===f.id);ask('Annuler l\'import de la facture '+(f.numero||'')+' ? Les '+M.length+' entrée(s) en stock correspondantes seront supprimées.',()=>{M.forEach(m=>del('mvt',m.id));del('facture',f.id);render()})}
   else if(b.id==='csvStock'){const L=lieux();csv('Stock '+TODAY,[['Article','Référence','Catégorie','Fournisseur','Unité','Prix HT','Seuil',...L.map(l=>l.nom),'Total'],...articles().map(a=>[a.nom,a.ref||'',a.cat||'',a.fournisseurId?fourn(a.fournisseurId).nom:'',a.unite||'',num(a.prix),num(a.seuil),...L.map(l=>st(l.id,a.id)),L.reduce((x,l)=>x+st(l.id,a.id),0)])])}
   else if(b.id==='csvMvt')csv('Mouvements '+TODAY,[['Date','Type','Article','Quantité','Unité','De','Vers','Motif','Note','Par','Valeur HT'],...mvtsFiltres().map(m=>[fr(m.date),TYPES[m.type]||m.type,art(m.a).nom,num(m.q),art(m.a).unite||'',m.de?lieu(m.de).nom:'',m.vers?lieu(m.vers).nom:'',m.motif||'',m.note||'',m.par||'',num(m.q)*num(art(m.a).prix)])])});
 const garderFocus=(id,f)=>e=>{if(e.target.id!==id)return;f(e.target.value);const p=e.target.selectionStart;render();const x=$('#'+id);x.focus();x.setSelectionRange(p,p)};
@@ -413,6 +513,7 @@ $('#main').addEventListener('input',e=>{const t=e.target;({sq:v=>FS.q=v,mq:v=>FM
 $('#main').addEventListener('change',e=>{const t=e.target,m={sLieu:v=>FS.lieu=v,sCat:v=>FS.cat=v,mDu:v=>FM.du=v,mAu:v=>FM.au=v,mType:v=>FM.type=v,mLieu:v=>FM.lieu=v,aCat:v=>FA.cat=v}[t.id];if(m){m(t.value);render()}else if(t.id==='sSeuil'){FS.seuil=t.checked;render()}});
 $('#out').onclick=sortir;$('#lbtn').onclick=e=>{e.preventDefault();toPortal()};
 demarrer();
+window.__stk={all,art,articles};
 
 }
 </script></body></html>
