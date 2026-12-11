@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b5d63"><title>Accès terrain — MADY PROCLEAN</title><link rel="icon" href="../logo.jpg"><link rel="apple-touch-icon" href="../icon-180.png">
+<style>:root{color-scheme:light;--bg:#eef1f1;--panel:#fff;--ink:#14191c;--mute:#5d686c;--line:#dbe1e1;--teal:#0b5d63;--teal2:#0b5d63;--tealbg:#e6f1f1;
+  --warn:#9a3b00;--warnbg:#fff3e6;--bad:#b42318;--badbg:#fdecea;--ok:#13703a;--okbg:#e6f5ec;--amber:#8a5a00;--amberbg:#fff6d6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+a{color:var(--teal2)}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.hin{max-width:1200px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px}
+.hin img{width:36px;height:36px;object-fit:contain;border-radius:8px;background:#fff}
+.hin .t{font-weight:700}
+.hin .sp{flex:1}
+.hin .who{font-size:12px;color:var(--mute);text-align:right}
+nav.tabs{max-width:1200px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:0 0 auto;text-decoration:none;border-bottom:3px solid transparent;padding:9px 10px;color:var(--mute);font-weight:600;white-space:nowrap}
+nav.tabs a.on{color:var(--teal2);border-color:var(--teal2)}
+main{max-width:1200px;margin:0 auto;padding:18px 16px 80px}
+h2{font-size:20px;margin:0 0 4px}
+h3{font-size:16px;margin:0 0 8px}
+.lead,.mut{color:var(--mute)}
+.mut{font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools .sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer;min-height:40px;text-decoration:none}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.d{color:var(--bad)}
+.btn.s{min-height:32px;padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.55;cursor:default}
+input,select,textarea{border:1px solid #c9d2d3;border-radius:8px;padding:8px 10px;background:#fff;min-height:40px;max-width:100%}
+textarea{width:100%;min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal2);outline-offset:1px}
+.form label{display:block;font-size:13px;color:var(--mute);margin:10px 0 0}
+.form label>input,.form label>select,.form label>textarea{display:block;width:100%;margin-top:4px;color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:7px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.clic{cursor:pointer}tr.clic:hover td{background:#f5f8f8}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:#eef1f1;color:var(--mute)}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-bad{background:var(--badbg);color:var(--bad)}.t-warn{background:var(--amberbg);color:var(--amber)}.t-info{background:var(--tealbg);color:var(--teal2)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:22px}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi.alert b{color:var(--bad)}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:4px 12px;font-size:13px;cursor:pointer;min-height:32px}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.empty{padding:28px;text-align:center;color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:12px}
+.ov{position:fixed;inset:0;background:rgba(10,20,22,.45);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:4vh 10px;overflow:auto}
+.dlg{background:var(--panel);border-radius:14px;padding:20px;width:100%;max-width:760px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.dlg.wide{max-width:980px}
+.dlg h3{font-size:18px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14191c;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:14px;max-width:90vw}
+#st{font-size:12px;color:var(--mute)}
+.login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:40;padding:20px}
+.login .card{max-width:400px;text-align:center}
+.login img{width:96px;height:96px;object-fit:contain;border-radius:12px;background:#fff}
+.err{color:var(--bad);font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.list>div{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.list>div:last-child{border-bottom:0}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.three,.grid2{grid-template-columns:minmax(0,1fr)}
+  .stack thead{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:8px;border:0;padding:3px 4px}
+  .stack td::before{content:attr(data-l);flex:0 0 7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack td.n{justify-content:flex-start;text-align:left}
+  .mv tr{display:flex;flex-wrap:wrap;gap:2px 10px;padding:8px 0}.mv td{padding:0}.mv td::before{display:none}.mv td[data-l=Date],.mv td[data-l=Type],.mv td[data-l=Par]{color:var(--mute);font-size:13px}.mv td[data-l=Article]{flex-basis:100%;order:-1}.mv td:last-child{margin-left:auto}
+  .hin .who{display:none}main{padding:14px 10px 80px}}
+@media print{header,nav,.tools,.noprint,#st,.toast{display:none!important}body{background:#fff}main{padding:0;max-width:none}.card{border:0;padding:0}}
+.form label>input[type=checkbox],.form label>input[type=radio]{display:inline-block;width:auto;margin:0;flex:0 0 auto}
+</style></head><body>
+<header><div class="hin"><a href="../" title="Portail"><img src="../logo.jpg" alt="MADY PROCLEAN"></a><span class="t">Accès terrain</span><span class="sp"></span><span class="who"><span id="who"></span><br><span id="st"></span></span><button class="btn s" id="out">Sortir</button></div><nav class="tabs" id="nav"></nav></header>
+<main id="main"></main>
+<div class="login" id="login" hidden><div class="card"><img src="../logo.jpg" alt=""><h2>Accès terrain</h2><p class="mut">Accès réservé. La connexion se fait sur le portail MADY PROCLEAN.</p><p class="err" id="lerr" role="alert"></p><button class="btn p" id="lbtn">Se connecter via le portail</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+/* ===== Socle commun : connexion portail, données Supabase, outils d'interface ===== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-5);
+const num=v=>{if(typeof v==='number')return isFinite(v)?v:0;const n=parseFloat(String(v??'').replace(/[\s €]/g,'').replace(',','.'));return isNaN(n)?0:n};
+const r2=n=>Math.round(n*100)/100;
+const eur=n=>(r2(num(n))).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}).replace(/[  ]/g,' ');
+const qte=n=>{n=r2(num(n));return String(n).replace('.',',')};
+const iso=d=>{const z=new Date(d);z.setMinutes(z.getMinutes()-z.getTimezoneOffset());return z.toISOString().slice(0,10)};
+const TODAY=iso(new Date());
+const D=s=>new Date(s+'T12:00:00');
+const fr=s=>s?D(String(s).slice(0,10)).toLocaleDateString('fr-FR'):'';
+const addDays=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const addMonths=(s,n)=>{const d=D(s),j=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(j,last));return iso(d)};
+const days=(a,b)=>Math.round((D(b)-D(a))/864e5);
+const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(l)}</option>`;
+const nl=s=>esc(s).replace(/\n/g,'<br>');
+
+function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3000)}
+let OV=null;
+function ouvrir(html,wide){fermer();OV=document.createElement('div');OV.className='ov';OV.innerHTML=`<div class="dlg${wide?' wide':''}" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(OV);
+  OV.addEventListener('click',e=>{if(e.target===OV||e.target.closest('[data-close]'))fermer()});
+  const f=OV.querySelector('input:not([type=checkbox]),select,textarea');if(f&&matchMedia('(min-width:761px)').matches)f.focus();return OV.firstElementChild}
+function fermer(){if(OV){OV.remove();OV=null}}
+addEventListener('keydown',e=>{if(e.key==='Escape')fermer()});
+function ask(msg,ok,lbl){const b=ouvrir(`<h3>${esc(msg)}</h3><div class="tools" style="margin-top:16px"><button class="btn p" id="askYes">${esc(lbl||'Confirmer')}</button><button class="btn" data-close>Annuler</button></div>`);b.querySelector('#askYes').onclick=()=>{fermer();ok()}}
+const formData=f=>Object.fromEntries(new FormData(f));
+
+/* ---------- Connexion (session partagée avec le portail) ---------- */
+const SB='https://okdxjoiknlaysqcynrbv.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9rZHhqb2lrbmxheXNxY3lucmJ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMTkzMDIsImV4cCI6MjExMTU5NTMwMn0.0La-TwUE1cgeXtDIKdP4vILwON56PFWL9iLXMch6vSI';
+const PORTAIL='https://mpc75016.github.io/portail/',INACT_MIN=30;
+const sb=window.supabase?window.supabase.createClient(SB,SBK,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'mpcAuth'}}):null;
+let USER=null,PROFIL=null;
+const toPortal=()=>{location.href=PORTAIL+'?retour='+encodeURIComponent(location.href.split('#')[0])};
+function showLogin(m){$('#login').hidden=false;$('#lerr').textContent=m||''}
+let lastMark=0;const marque=()=>{const n=Date.now();if(n-lastMark<10000)return;lastMark=n;try{localStorage.setItem('mpcActivite',String(n))}catch(e){}};
+const inactif=()=>{let t=0;try{t=+localStorage.getItem('mpcActivite')||0}catch(e){}return t&&Date.now()-t>INACT_MIN*60000};
+['click','keydown','touchstart','scroll'].forEach(ev=>addEventListener(ev,marque,{passive:true,capture:true}));
+setInterval(()=>{if(USER&&inactif()&&sb)sb.auth.signOut({scope:'local'})},60000);
+if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&USER){USER=null;showLogin('Vous avez été déconnecté(e).')}});
+async function sortir(){USER=null;try{localStorage.removeItem(APP.cache)}catch(e){}if(sb)await sb.auth.signOut({scope:'local'}).catch(()=>{});location.href=PORTAIL}
+
+/* ---------- Données : une ligne par élément (kind, id, data) ---------- */
+const DB={};                       // DB[kind] = Map(id -> objet)
+const PENDING=new Map();           // modifications pas encore envoyées
+const all=k=>[...(DB[k]||new Map()).values()];
+const get=(k,id)=>(DB[k]||new Map()).get(id);
+function setSt(t){const e=$('#st');if(e)e.textContent=t}
+function cacheSave(){try{const o={};for(const k in DB)o[k]=[...DB[k].values()];localStorage.setItem(APP.cache,JSON.stringify({email:USER&&USER.email,o,p:[...PENDING.entries()]}))}catch(e){}}
+function put(kind,obj){(DB[kind]=DB[kind]||new Map()).set(obj.id,obj);PENDING.set(kind+'|'+obj.id,{kind,id:obj.id,data:obj,deleted:false});cacheSave();flush();}
+function del(kind,id){if(DB[kind])DB[kind].delete(id);PENDING.set(kind+'|'+id,{kind,id,data:{},deleted:true});cacheSave();flush()}
+let chain=Promise.resolve();
+function flush(){if(!USER||!sb||APP.test)return chain;clearTimeout(flush.t);return new Promise(res=>{flush.t=setTimeout(()=>{chain=chain.then(async()=>{
+  const rows=[...PENDING.values()];if(!rows.length)return;setSt('Enregistrement…');
+  const{error}=await sb.from(APP.table).upsert(rows);
+  if(error){setSt(/fetch|network/i.test(error.message||'')||!navigator.onLine?'Hors connexion : '+rows.length+' modification(s) gardée(s) sur cet appareil':'Erreur d\'enregistrement : '+error.message);return}
+  rows.forEach(r=>{const k=r.kind+'|'+r.id;if(PENDING.get(k)===r)PENDING.delete(k)});cacheSave();
+  setSt('Enregistré · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}).catch(()=>{}).then(res)},300)})}
+let LAST=0;
+async function charger(){const rows=[];for(let f=0;;f+=1000){const{data,error}=await sb.from(APP.table).select('kind,id,data').eq('deleted',false).range(f,f+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}
+  for(const k in DB)delete DB[k];for(const r of rows)(DB[r.kind]=DB[r.kind]||new Map()).set(r.id,r.data);
+  for(const p of PENDING.values()){if(p.deleted){DB[p.kind]&&DB[p.kind].delete(p.id)}else (DB[p.kind]=DB[p.kind]||new Map()).set(p.id,p.data)}
+  LAST=Date.now();cacheSave();setSt('À jour · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}
+async function rafraichir(force){if(!USER||OV||APP.test)return;if(!force&&Date.now()-LAST<60000)return;await flush();try{await charger();render()}catch(e){}}
+addEventListener('focus',()=>rafraichir(false));addEventListener('online',()=>{flush();rafraichir(true)});
+setInterval(()=>{if(document.visibilityState==='visible')rafraichir(false)},120000);
+
+async function demarrer(){
+  if(!sb){showLogin('Connexion impossible (bibliothèque non chargée). Vérifiez internet.');return}
+  const{data}=await sb.auth.getSession();const s=data&&data.session;
+  if(!s||inactif()){if(s)await sb.auth.signOut({scope:'local'});toPortal();return}
+  USER={email:s.user.email,id:s.user.id};
+  const{data:p}=await sb.from('portail_profils').select('nom,role,applis,actif').eq('user_id',s.user.id).maybeSingle();
+  if(!p||!p.actif||(p.role!=='direction'&&!(p.applis||[]).includes(APP.code))){USER=null;showLogin("Votre compte n'a pas accès à cette application. Demandez l'accès à la direction (portail > Utilisateurs).");return}
+  PROFIL=p;$('#who').textContent=(p.nom||s.user.email);
+  // affichage immédiat depuis la mémoire de l'appareil, puis mise à jour
+  try{const c=JSON.parse(localStorage.getItem(APP.cache)||'null');if(c&&c.email===USER.email){for(const k in c.o)DB[k]=new Map(c.o[k].map(x=>[x.id,x]));(c.p||[]).forEach(([k,v])=>PENDING.set(k,v));render()}}catch(e){}
+  try{await charger()}catch(e){const m=(e&&e.message)||'';setSt(!navigator.onLine||/fetch|network/i.test(m)?'Hors connexion : données de cet appareil':'⚠ Erreur de lecture du serveur : '+m+' (données de cet appareil seulement)')}
+  render();flush()}
+window.__boot=d=>{APP.test=true;USER={email:'test@exemple.fr'};PROFIL={nom:'Test',role:'direction'};for(const k in d)DB[k]=new Map(d[k].map(x=>[x.id,x]));$('#login').hidden=true;render()};
+window.__DB=DB;
+
+/* ===== Accès terrain : codes personnels pour Visite qualité et Bon de réception ===== */
+const APP={code:'acces',table:'acces_items',cache:'mpc-acces-cache',test:false};
+const APPLIS={visite:{nom:'Visite qualité',url:'https://mpc75016.github.io/visite/'},livraison:{nom:'Bon de réception',url:'https://mpc75016.github.io/livraison/'}};
+const ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sans 0/O, 1/I/L : pas de confusion à la lecture
+function nouveauCode(){let c;do{const a=new Uint32Array(6);crypto.getRandomValues(a);c=[...a].map(x=>ALPHA[x%ALPHA.length]).join('')}while(all('personne').some(p=>p.code===c));return c}
+const personnes=()=>all('personne').sort((a,b)=>(a.actif===false)-(b.actif===false)||a.nom.localeCompare(b.nom));
+let FQ='';
+const V={};
+V.liste=()=>{const q=norm(FQ),L=personnes().filter(p=>!q||norm([p.nom,p.fonction,p.tel].join(' ')).includes(q));const act=all('personne').filter(p=>p.actif!==false).length;
+  return `<div class="tools"><h2 class="sp">Codes d'accès terrain</h2><button class="btn p" id="addP">+ Ajouter une personne</button></div>
+  <p class="lead">Chaque superviseur ou membre d'équipe reçoit un code personnel. Il le tape une seule fois à l'ouverture de l'application <b>Visite qualité</b> ou <b>Bon de réception</b> sur son téléphone ; son nom est ensuite repris automatiquement dans les rapports. Désactivez une personne pour lui retirer l'accès immédiatement (dès sa prochaine ouverture avec réseau).</p>
+  <div class="tools"><input id="pq" placeholder="Rechercher un nom…" value="${esc(FQ)}" style="flex:1"><span class="mut">${act} personne(s) active(s)</span></div>
+  ${L.length?`<div class="card" style="padding:6px 10px"><table class="stack"><thead><tr><th>Nom</th><th>Fonction</th><th>Code</th><th>Applications</th><th>État</th><th></th></tr></thead><tbody>${L.map(p=>`<tr style="${p.actif===false?'opacity:.5':''}"><td data-l="Nom"><b>${esc(p.nom)}</b>${p.tel?'<br><span class="mut">'+esc(p.tel)+'</span>':''}</td><td data-l="Fonction">${esc(p.fonction||'')}</td>
+   <td data-l="Code"><code style="font-size:16px;letter-spacing:2px;font-weight:700">${esc(p.code)}</code></td><td data-l="Applications">${(p.applis||[]).map(a=>`<span class="tag t-info">${esc(APPLIS[a]?APPLIS[a].nom:a)}</span>`).join(' ')||'<span class="mut">aucune</span>'}</td>
+   <td data-l="État">${p.actif===false?'<span class="tag">Désactivé</span>':'<span class="tag t-ok">Actif</span>'}</td>
+   <td><div class="row" style="justify-content:flex-end;gap:6px"><button class="btn s p" data-env="${p.id}">Envoyer le code</button><button class="btn s" data-mod="${p.id}">Modifier</button></div></td></tr>`).join('')}</tbody></table></div>`
+  :`<div class="empty">${all('personne').length?'Aucun résultat.':'Aucune personne pour l\'instant. Ajoutez vos superviseurs et équipes : un code est créé automatiquement pour chacun.'}</div>`}`};
+function formPersonne(p0){const n=!p0,p=p0?JSON.parse(JSON.stringify(p0)):{id:uid(),nom:'',fonction:'',tel:'',applis:['visite','livraison'],actif:true,code:nouveauCode(),cree:TODAY};
+  const b=ouvrir(`<h3>${n?'Nouvelle personne':esc(p.nom)}</h3><form class="form" id="fp">
+   <div class="two"><label>Nom et prénom *<input name="nom" required value="${esc(p.nom)}"></label><label>Fonction<input name="fonction" value="${esc(p.fonction)}" placeholder="Superviseur, chauffeur-livreur…"></label></div>
+   <div class="two"><label>Téléphone (pour envoyer le code par SMS)<input name="tel" inputmode="tel" value="${esc(p.tel)}"></label><label>Code d'accès<div class="row" style="gap:6px"><input name="code" value="${esc(p.code)}" readonly style="font-weight:700;letter-spacing:2px;flex:1"><button type="button" class="btn s" id="regen">Nouveau code</button></div></label></div>
+   <p style="margin:10px 0 4px"><b>Applications autorisées</b></p>
+   ${Object.entries(APPLIS).map(([k,a])=>`<label class="chip" style="margin:0 8px 6px 0"><input type="checkbox" name="ap_${k}" ${(p.applis||[]).includes(k)?'checked':''} style="min-height:auto"> ${esc(a.nom)}</label>`).join('')}
+   <label class="chip" style="margin:10px 0 0"><input type="checkbox" name="actif" ${p.actif!==false?'checked':''} style="min-height:auto"> Accès actif</label>
+   <p class="mut" style="margin-top:10px">« Nouveau code » remplace l'ancien : la personne devra taper le nouveau code sur son téléphone.</p>
+   <div class="tools" style="margin-top:12px"><button class="btn p">Enregistrer</button><button type="button" class="btn" data-close>Annuler</button></div></form>`);
+  b.querySelector('#regen').onclick=()=>{p.code=nouveauCode();b.querySelector('[name=code]').value=p.code};
+  b.querySelector('#fp').onsubmit=e=>{e.preventDefault();const d=formData(e.target);p.nom=d.nom.trim();p.fonction=d.fonction.trim();p.tel=d.tel.trim();p.applis=Object.keys(APPLIS).filter(k=>d['ap_'+k]);p.actif=!!d.actif;
+    put('personne',p);fermer();render();toast(n?'Personne ajoutée · code '+p.code:'Enregistré');if(n)envoyer(p)}}
+function messageCode(p){const L=(p.applis||[]).map(a=>`- ${APPLIS[a].nom} : ${APPLIS[a].url}`).join('\n');
+  return `Bonjour ${p.nom.split(' ')[0]},\n\nVoici votre code d'accès personnel MADY PROCLEAN : ${p.code}\n\nOuvrez l'application et tapez ce code (une seule fois sur ce téléphone) :\n${L}\n\nCe code est personnel : ne le communiquez pas.\nMADY PROCLEAN`}
+function envoyer(p){const m=messageCode(p),tel=(p.tel||'').replace(/[^\d+]/g,'').replace(/^0(\d{9})$/,'+33$1');
+  const b=ouvrir(`<h3>Envoyer le code à ${esc(p.nom)}</h3><textarea id="msgc" style="width:100%;min-height:200px">${esc(m)}</textarea>
+   <div class="tools" style="margin-top:12px">${tel?`<a class="btn p" href="sms:${esc(tel)}?&body=${encodeURIComponent(m)}">SMS</a><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(tel.replace('+',''))}?text=${encodeURIComponent(m)}">WhatsApp</a>`:''}<button type="button" class="btn${tel?'':' p'}" id="cp">Copier le message</button><button type="button" class="btn" data-close>Fermer</button></div>
+   ${tel?'':'<p class="mut">Ajoutez son téléphone (Modifier) pour l\'envoyer directement par SMS ou WhatsApp.</p>'}`);
+  b.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(b.querySelector('#msgc').value);toast('Message copié')}catch(e){b.querySelector('#msgc').select()}}}
+const NAV=[['liste','Codes d\'accès']];
+function render(){$('#nav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="on">${l}</a>`).join('');$('#main').innerHTML=V.liste()}
+addEventListener('hashchange',()=>{if(USER)render()});
+$('#main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id==='addP')formPersonne();else if(d.mod)formPersonne(get('personne',d.mod));else if(d.env)envoyer(get('personne',d.env))});
+$('#main').addEventListener('input',e=>{if(e.target.id==='pq'){FQ=e.target.value;const pos=e.target.selectionStart;render();const i=$('#pq');i.focus();i.setSelectionRange(pos,pos)}});
+$('#out').onclick=sortir;$('#lbtn').onclick=e=>{e.preventDefault();toPortal()};
+demarrer();
+
+}
+</script></body></html>
