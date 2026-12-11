@@ -195,7 +195,7 @@ tr.row.on td{background:var(--soft)}
   <div class="bar" style="margin:10px 0 0"><label for="pdfwho" id="pdflab" style="margin:0">Conducteur</label><select id="pdfwho" style="max-width:320px"></select>
   <label for="pdfper" style="margin:0">Période</label><select id="pdfper" style="max-width:200px"><option value="year">Cette année</option><option value="month">Ce mois-ci</option><option value="lastmonth">Le mois dernier</option><option value="3m">Les 3 derniers mois</option><option value="12m">Les 12 derniers mois</option><option value="lastyear">L'année dernière</option><option value="all">Toutes les dates</option><option value="custom">Période personnalisée</option></select>
   <span class="range"><span>du</span><input type="date" id="pdf1" aria-label="Période du"><span>au</span><input type="date" id="pdf2" aria-label="Période au"></span><button type="button" id="pdfgo">Générer l'état PDF</button></div>
-  <p class="hint" id="pdfmsg" aria-live="polite">Choisissez « Par conducteur » ou « Par véhicule », puis la personne ou le véhicule et la période. Le bouton « PDF » de chaque ligne du tableau fait l'état de cette ligne seulement, sur la même période.</p></div>
+  <p class="hint" id="synper" style="font-weight:600;color:var(--ink)"></p><p class="hint" id="pdfmsg" aria-live="polite">Choisissez « Par conducteur » ou « Par véhicule », puis la personne ou le véhicule et la période. Le bouton « PDF » de chaque ligne du tableau fait l'état de cette ligne seulement, sur la même période.</p></div>
  <p class="hint" style="margin:0 0 10px">Cliquez sur une ligne pour voir ses contraventions dans la liste des avis.</p>
  <div id="syn"></div>
  <details class="panel" style="margin-top:20px"><summary><strong>Reprise des données de l'ancienne appli</strong></summary><p class="hint">Importez le fichier <b>export-contraventions.json</b> téléchargé depuis l'ancienne appli (bouton « Exporter tout »). Les fiches, factures, véhicules, interventions et documents joints sont copiés ici. À faire une seule fois.</p><input type="file" id="impfile" accept="application/json,.json"><p class="hint" id="impst"></p></details>
@@ -773,7 +773,7 @@ function renderKpis(){
 let synMode='cond';
 function renderSyn(){fillPdfWho();
  const open=r=>!['Payée','Classée'].includes(r.statut);
- const agg=key=>{const m={};PV.forEach(r=>{const k=key(r);const g=(m[k]??={n:0,am:0,fr:0,open:0,openAm:0,last:'',conds:new Set(),plaques:new Set()});g.n++;g.am+=montant(r);g.fr+=Number(r.frais_gestion)||0;if(open(r)){g.open++;g.openAm+=montant(r)+(Number(r.frais_gestion)||0)}if((r.date_infraction||'')>g.last)g.last=r.date_infraction;if(r.conducteur)g.conds.add(r.conducteur);if(r.plaque)g.plaques.add(r.plaque)});return Object.entries(m).sort((a,b)=>(b[1].am+b[1].fr)-(a[1].am+a[1].fr))};
+ const agg=key=>{const m={};PV.filter(inPer).forEach(r=>{const k=key(r);const g=(m[k]??={n:0,am:0,fr:0,open:0,openAm:0,last:'',conds:new Set(),plaques:new Set()});g.n++;g.am+=montant(r);g.fr+=Number(r.frais_gestion)||0;if(open(r)){g.open++;g.openAm+=montant(r)+(Number(r.frais_gestion)||0)}if((r.date_infraction||'')>g.last)g.last=r.date_infraction;if(r.conducteur)g.conds.add(r.conducteur);if(r.plaque)g.plaques.add(r.plaque)});return Object.entries(m).sort((a,b)=>(b[1].am+b[1].fr)-(a[1].am+a[1].fr))};
  if(!PV.length){$('#syn').innerHTML='<div class="empty">La synthèse apparaîtra après le premier avis enregistré.</div>';return}
  const tot=rows=>rows.reduce((t,[,g])=>({n:t.n+g.n,open:t.open+g.open,am:t.am+g.am,fr:t.fr+g.fr,openAm:t.openAm+g.openAm}),{n:0,open:0,am:0,fr:0,openAm:0});
  const nums=g=>`<td class="num">${g.n}</td><td class="num">${g.open}</td><td class="num">${esc(eur(g.am))}</td><td class="num">${g.fr?esc(eur(g.fr)):''}</td><td class="num"><strong>${esc(eur(g.am+g.fr))}</strong></td><td class="num">${g.openAm?esc(eur(g.openAm)):''}</td>`;
@@ -803,14 +803,17 @@ function fillPdfWho(){
  const keys=[...new Set(PV.map(r=>keyOf(synMode,r)))].sort((a,b)=>a.localeCompare(b,'fr'));
  s.innerHTML=`<option value="*">${synMode==='veh'?'Tous les véhicules (un état par véhicule)':'Tous les conducteurs (un état par conducteur)'}</option>`+keys.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
  s.value=keys.includes(prev)?prev:'*';$('#pdfgo').disabled=!PV.length;$('#pdflab').textContent=synMode==='veh'?'Véhicule':'Conducteur';
+ const all=PV.length,inn=PV.filter(inPer).length,d1=$('#pdf1').value,d2=$('#pdf2').value;
+ $('#synper').textContent=(d1||d2?`Tableau et PDF sur la période ${d1?'du '+fr(d1):'depuis le début'} ${d2?'au '+fr(d2):"à aujourd'hui"} : ${inn} avis`:`Tableau et PDF sur toutes les dates : ${inn} avis`)+(all-inn?` (${all-inn} avis hors période ou sans date ne sont pas comptés).`:'.');
 }
+function inPer(r){const d1=$('#pdf1').value,d2=$('#pdf2').value,d=r.date_infraction||r.date_avis||'';if(!d)return !d1&&!d2;return (!d1||d>=d1)&&(!d2||d<=d2)}
 function setPer(){
  const v=$('#pdfper').value,t=today(),[y,m]=t.split('-').map(Number),ymd=(Y,M,D)=>{const d=new Date(Y,M-1,D);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
  const r={year:[y+'-01-01',t],month:[ymd(y,m,1),t],lastmonth:[ymd(y,m-1,1),ymd(y,m,0)],'3m':[ymd(y,m-2,1),t],'12m':[ymd(y,m-11,1),t],lastyear:[(y-1)+'-01-01',(y-1)+'-12-31'],all:['','']}[v];
  if(r){$('#pdf1').value=r[0];$('#pdf2').value=r[1]}
 }
-$('#pdfper').addEventListener('change',setPer);
-['#pdf1','#pdf2'].forEach(s=>$(s).addEventListener('change',()=>{$('#pdfper').value='custom'}));
+$('#pdfper').addEventListener('change',()=>{setPer();renderSyn()});
+['#pdf1','#pdf2'].forEach(s=>$(s).addEventListener('change',()=>{$('#pdfper').value='custom';renderSyn()}));
 setPer();
 const loadJs=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('outil PDF non chargé, vérifiez la connexion'));document.head.append(s)});
 async function getPdf(){
