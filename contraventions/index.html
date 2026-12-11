@@ -191,11 +191,11 @@ tr.row.on td{background:var(--soft)}
 
 <section id="v-synthese" hidden>
  <div class="seg" role="group" aria-label="Type de synthèse"><button type="button" data-s="cond" aria-pressed="true">Par conducteur</button><button type="button" data-s="veh" aria-pressed="false">Par véhicule</button></div>
- <div class="panel" style="margin-bottom:14px"><h3>État PDF sur une période, avec le détail mois par mois</h3>
+ <div class="panel" style="margin-bottom:14px"><h3>État PDF sur une période</h3>
   <div class="bar" style="margin:10px 0 0"><label for="pdfwho" id="pdflab" style="margin:0">Conducteur</label><select id="pdfwho" style="max-width:320px"></select>
   <label for="pdfper" style="margin:0">Période</label><select id="pdfper" style="max-width:200px"><option value="year">Cette année</option><option value="month">Ce mois-ci</option><option value="lastmonth">Le mois dernier</option><option value="3m">Les 3 derniers mois</option><option value="12m">Les 12 derniers mois</option><option value="lastyear">L'année dernière</option><option value="all">Toutes les dates</option><option value="custom">Période personnalisée</option></select>
-  <span class="range"><span>du</span><input type="date" id="pdf1" aria-label="Période du"><span>au</span><input type="date" id="pdf2" aria-label="Période au"></span><button type="button" id="pdfgo">Générer l'état PDF</button></div>
-  <p class="hint" id="synper" style="font-weight:600;color:var(--ink)"></p><p class="hint" id="pdfmsg" aria-live="polite">Choisissez « Par conducteur » ou « Par véhicule », puis la personne ou le véhicule et la période. Le bouton « PDF » de chaque ligne du tableau fait l'état de cette ligne seulement, sur la même période.</p></div>
+  <span class="range"><span>du</span><input type="date" id="pdf1" aria-label="Période du"><span>au</span><input type="date" id="pdf2" aria-label="Période au"></span><label for="pdfdet" style="margin:0">Contenu</label><select id="pdfdet" style="max-width:200px"><option value="detail">Avec détail</option><option value="resume">Sans détail</option></select><button type="button" id="pdfgo">Générer l'état PDF</button></div>
+  <p class="hint" id="synper" style="font-weight:600;color:var(--ink)"></p><p class="hint" id="pdfmsg" aria-live="polite">Choisissez « Par conducteur » ou « Par véhicule », puis la personne ou le véhicule et la période. « Sans détail » garde les totaux et le récapitulatif mois par mois, sans la liste des contraventions. Le bouton « PDF » de chaque ligne du tableau fait l'état de cette ligne seulement, sur la même période et avec le même contenu.</p></div>
  <p class="hint" style="margin:0 0 10px">Cliquez sur une ligne pour voir ses contraventions dans la liste des avis.</p>
  <div id="syn"></div>
  <details class="panel" style="margin-top:20px"><summary><strong>Reprise des données de l'ancienne appli</strong></summary><p class="hint">Importez le fichier <b>export-contraventions.json</b> téléchargé depuis l'ancienne appli (bouton « Exporter tout »). Les fiches, factures, véhicules, interventions et documents joints sont copiés ici. À faire une seule fois.</p><input type="file" id="impfile" accept="application/json,.json"><p class="hint" id="impst"></p></details>
@@ -824,7 +824,7 @@ async function getPdf(){
 let logoData;
 async function getLogo(){if(logoData!==undefined)return logoData;try{const b=await (await fetch('../logo.jpg')).blob();logoData=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(b)})}catch{logoData=null}return logoData}
 async function makePdf(mode,who){
- const d1=$('#pdf1').value,d2=$('#pdf2').value,msg=$('#pdfmsg');
+ const d1=$('#pdf1').value,d2=$('#pdf2').value,msg=$('#pdfmsg'),detail=$('#pdfdet').value!=='resume';
  if(d1&&d2&&d1>d2){msg.textContent='La date de début est après la date de fin.';return}
  const inP=r=>{const d=pdate(r);if(!d)return !d1&&!d2;return (!d1||d>=d1)&&(!d2||d<=d2)};
  const rows=PV.filter(inP);
@@ -857,6 +857,7 @@ async function makePdf(mode,who){
   doc.setFontSize(11);doc.setTextColor(...TEAL);doc.text('Récapitulatif mois par mois',14,y);y+=2;
   doc.autoTable({startY:y,head:[['Mois','Avis','Amendes','Frais','Total','Reste à régler']],body:mk.map(m=>{const t=sumG(months[m]);return [capz(mLab(m)),t.n,pe(t.am),pe(t.fr),pe(t.am+t.fr),pe(t.reste)]}),foot:[['Total',T.n,pe(T.am),pe(T.fr),pe(T.am+T.fr),pe(T.reste)]],theme:'grid',styles:{fontSize:9,cellPadding:1.8},headStyles:{fillColor:TEAL},footStyles:{fillColor:[232,242,242],textColor:20},columnStyles:{1:right,2:right,3:right,4:right,5:right},margin:{left:14,right:14}});
   y=doc.lastAutoTable.finalY+9;
+  if(!detail)return;
   if(y>H-40){doc.addPage();y=18}
   doc.setFontSize(11);doc.setTextColor(...TEAL);doc.text('Détail des contraventions',14,y);y+=7;
   mk.forEach(m=>{
@@ -870,10 +871,12 @@ async function makePdf(mode,who){
  const n=doc.getNumberOfPages();
  for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120);doc.text('MADY PROCLEAN — État des contraventions',14,H-8);doc.text(`Page ${i} / ${n}`,W-14,H-8,{align:'right'})}
  const slug=(who==='*'?(mode==='veh'?'tous-vehicules':'tous-conducteurs'):who).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
- const fn=`etat-contraventions-${slug}${d1?'-'+d1:''}${d2?'-au-'+d2:''}.pdf`;
+ const fn=`etat-contraventions-${slug}${detail?'':'-sans-detail'}${d1?'-'+d1:''}${d2?'-au-'+d2:''}.pdf`;
  doc.save(fn);
- msg.textContent=`PDF téléchargé : ${fn} (${groups.length} état${groups.length>1?'s':''}, ${n} page${n>1?'s':''}).`;
+ msg.textContent=`PDF ${detail?'détaillé':'sans détail'} téléchargé : ${fn} (${groups.length} état${groups.length>1?'s':''}, ${n} page${n>1?'s':''}).`;
 }
+try{const v=localStorage.getItem('ctvPdfDetail');if(v)$('#pdfdet').value=v}catch{}
+$('#pdfdet').addEventListener('change',e=>{try{localStorage.setItem('ctvPdfDetail',e.target.value)}catch{}});
 $('#pdfgo').onclick=async()=>{const b=$('#pdfgo');b.disabled=true;try{await makePdf(synMode,$('#pdfwho').value)}catch(e){$('#pdfmsg').textContent='Génération impossible : '+(e?.message||e)}b.disabled=false};
 $('#csv').onclick=()=>{
  const cols=['date_infraction','heure_infraction','plaque','conducteur','motif','lieu','date_avis','echeance','montant_minore','montant_forfaitaire','montant_majore','frais_gestion','numero_avis','numero_telepaiement','site_paiement','statut','source','facture_numero','notes'];
