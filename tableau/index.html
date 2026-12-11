@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b5d63"><title>Tableau de bord qualité — MADY PROCLEAN</title><link rel="icon" href="../logo.jpg"><link rel="apple-touch-icon" href="../icon-180.png">
+<style>:root{color-scheme:light;--bg:#eef1f1;--panel:#fff;--ink:#14191c;--mute:#5d686c;--line:#dbe1e1;--teal:#0b5d63;--teal2:#0b5d63;--tealbg:#e6f1f1;
+  --warn:#9a3b00;--warnbg:#fff3e6;--bad:#b42318;--badbg:#fdecea;--ok:#13703a;--okbg:#e6f5ec;--amber:#8a5a00;--amberbg:#fff6d6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+a{color:var(--teal2)}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.hin{max-width:1200px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px}
+.hin img{width:36px;height:36px;object-fit:contain;border-radius:8px;background:#fff}
+.hin .t{font-weight:700}
+.hin .sp{flex:1}
+.hin .who{font-size:12px;color:var(--mute);text-align:right}
+nav.tabs{max-width:1200px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:0 0 auto;text-decoration:none;border-bottom:3px solid transparent;padding:9px 10px;color:var(--mute);font-weight:600;white-space:nowrap}
+nav.tabs a.on{color:var(--teal2);border-color:var(--teal2)}
+main{max-width:1200px;margin:0 auto;padding:18px 16px 80px}
+h2{font-size:20px;margin:0 0 4px}
+h3{font-size:16px;margin:0 0 8px}
+.lead,.mut{color:var(--mute)}
+.mut{font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools .sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer;min-height:40px;text-decoration:none}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.d{color:var(--bad)}
+.btn.s{min-height:32px;padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.55;cursor:default}
+input,select,textarea{border:1px solid #c9d2d3;border-radius:8px;padding:8px 10px;background:#fff;min-height:40px;max-width:100%}
+textarea{width:100%;min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal2);outline-offset:1px}
+.form label{display:block;font-size:13px;color:var(--mute);margin:10px 0 0}
+.form label>input,.form label>select,.form label>textarea{display:block;width:100%;margin-top:4px;color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:7px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.clic{cursor:pointer}tr.clic:hover td{background:#f5f8f8}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:#eef1f1;color:var(--mute)}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-bad{background:var(--badbg);color:var(--bad)}.t-warn{background:var(--amberbg);color:var(--amber)}.t-info{background:var(--tealbg);color:var(--teal2)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:22px}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi.alert b{color:var(--bad)}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:4px 12px;font-size:13px;cursor:pointer;min-height:32px}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.empty{padding:28px;text-align:center;color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:12px}
+.ov{position:fixed;inset:0;background:rgba(10,20,22,.45);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:4vh 10px;overflow:auto}
+.dlg{background:var(--panel);border-radius:14px;padding:20px;width:100%;max-width:760px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.dlg.wide{max-width:980px}
+.dlg h3{font-size:18px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14191c;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:14px;max-width:90vw}
+#st{font-size:12px;color:var(--mute)}
+.login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:40;padding:20px}
+.login .card{max-width:400px;text-align:center}
+.login img{width:96px;height:96px;object-fit:contain;border-radius:12px;background:#fff}
+.err{color:var(--bad);font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.list>div{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.list>div:last-child{border-bottom:0}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.three,.grid2{grid-template-columns:minmax(0,1fr)}
+  .stack thead{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:8px;border:0;padding:3px 4px}
+  .stack td::before{content:attr(data-l);flex:0 0 7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack td.n{justify-content:flex-start;text-align:left}
+  .mv tr{display:flex;flex-wrap:wrap;gap:2px 10px;padding:8px 0}.mv td{padding:0}.mv td::before{display:none}.mv td[data-l=Date],.mv td[data-l=Type],.mv td[data-l=Par]{color:var(--mute);font-size:13px}.mv td[data-l=Article]{flex-basis:100%;order:-1}.mv td:last-child{margin-left:auto}
+  .hin .who{display:none}main{padding:14px 10px 80px}}
+@media print{header,nav,.tools,.noprint,#st,.toast{display:none!important}body{background:#fff}main{padding:0;max-width:none}.card{border:0;padding:0}}
+.form label>input[type=checkbox],.form label>input[type=radio]{display:inline-block;width:auto;margin:0;flex:0 0 auto}
+</style></head><body>
+<header><div class="hin"><a href="../" title="Portail"><img src="../logo.jpg" alt="MADY PROCLEAN"></a><span class="t">Tableau de bord qualité</span><span class="sp"></span><span class="who"><span id="who"></span><br><span id="st"></span></span><button class="btn s" id="out">Sortir</button></div><nav class="tabs" id="nav"></nav></header>
+<main id="main"></main>
+<div class="login" id="login" hidden><div class="card"><img src="../logo.jpg" alt=""><h2>Tableau de bord qualité</h2><p class="mut">Accès réservé. La connexion se fait sur le portail MADY PROCLEAN.</p><p class="err" id="lerr" role="alert"></p><button class="btn p" id="lbtn">Se connecter via le portail</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+/* ===== Socle commun : connexion portail, données Supabase, outils d'interface ===== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-5);
+const num=v=>{if(typeof v==='number')return isFinite(v)?v:0;const n=parseFloat(String(v??'').replace(/[\s €]/g,'').replace(',','.'));return isNaN(n)?0:n};
+const r2=n=>Math.round(n*100)/100;
+const eur=n=>(r2(num(n))).toLocaleString('fr-FR',{style:'currency',currency:'EUR'}).replace(/[  ]/g,' ');
+const qte=n=>{n=r2(num(n));return String(n).replace('.',',')};
+const iso=d=>{const z=new Date(d);z.setMinutes(z.getMinutes()-z.getTimezoneOffset());return z.toISOString().slice(0,10)};
+const TODAY=iso(new Date());
+const D=s=>new Date(s+'T12:00:00');
+const fr=s=>s?D(String(s).slice(0,10)).toLocaleDateString('fr-FR'):'';
+const addDays=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const addMonths=(s,n)=>{const d=D(s),j=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(j,last));return iso(d)};
+const days=(a,b)=>Math.round((D(b)-D(a))/864e5);
+const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(l)}</option>`;
+const nl=s=>esc(s).replace(/\n/g,'<br>');
+
+function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3000)}
+let OV=null;
+function ouvrir(html,wide){fermer();OV=document.createElement('div');OV.className='ov';OV.innerHTML=`<div class="dlg${wide?' wide':''}" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(OV);
+  OV.addEventListener('click',e=>{if(e.target===OV||e.target.closest('[data-close]'))fermer()});
+  const f=OV.querySelector('input:not([type=checkbox]),select,textarea');if(f&&matchMedia('(min-width:761px)').matches)f.focus();return OV.firstElementChild}
+function fermer(){if(OV){OV.remove();OV=null}}
+addEventListener('keydown',e=>{if(e.key==='Escape')fermer()});
+function ask(msg,ok,lbl){const b=ouvrir(`<h3>${esc(msg)}</h3><div class="tools" style="margin-top:16px"><button class="btn p" id="askYes">${esc(lbl||'Confirmer')}</button><button class="btn" data-close>Annuler</button></div>`);b.querySelector('#askYes').onclick=()=>{fermer();ok()}}
+const formData=f=>Object.fromEntries(new FormData(f));
+
+/* ---------- Connexion (session partagée avec le portail) ---------- */
+const SB='https://okdxjoiknlaysqcynrbv.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9rZHhqb2lrbmxheXNxY3lucmJ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMTkzMDIsImV4cCI6MjExMTU5NTMwMn0.0La-TwUE1cgeXtDIKdP4vILwON56PFWL9iLXMch6vSI';
+const PORTAIL='https://mpc75016.github.io/portail/',INACT_MIN=30;
+const sb=window.supabase?window.supabase.createClient(SB,SBK,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'mpcAuth'}}):null;
+let USER=null,PROFIL=null;
+const toPortal=()=>{location.href=PORTAIL+'?retour='+encodeURIComponent(location.href.split('#')[0])};
+function showLogin(m){$('#login').hidden=false;$('#lerr').textContent=m||''}
+let lastMark=0;const marque=()=>{const n=Date.now();if(n-lastMark<10000)return;lastMark=n;try{localStorage.setItem('mpcActivite',String(n))}catch(e){}};
+const inactif=()=>{let t=0;try{t=+localStorage.getItem('mpcActivite')||0}catch(e){}return t&&Date.now()-t>INACT_MIN*60000};
+['click','keydown','touchstart','scroll'].forEach(ev=>addEventListener(ev,marque,{passive:true,capture:true}));
+setInterval(()=>{if(USER&&inactif()&&sb)sb.auth.signOut({scope:'local'})},60000);
+if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&USER){USER=null;showLogin('Vous avez été déconnecté(e).')}});
+async function sortir(){USER=null;try{localStorage.removeItem(APP.cache)}catch(e){}if(sb)await sb.auth.signOut({scope:'local'}).catch(()=>{});location.href=PORTAIL}
+
+/* ---------- Données : une ligne par élément (kind, id, data) ---------- */
+const DB={};                       // DB[kind] = Map(id -> objet)
+const PENDING=new Map();           // modifications pas encore envoyées
+const all=k=>[...(DB[k]||new Map()).values()];
+const get=(k,id)=>(DB[k]||new Map()).get(id);
+function setSt(t){const e=$('#st');if(e)e.textContent=t}
+function cacheSave(){try{const o={};for(const k in DB)o[k]=[...DB[k].values()];localStorage.setItem(APP.cache,JSON.stringify({email:USER&&USER.email,o,p:[...PENDING.entries()]}))}catch(e){}}
+function put(kind,obj){(DB[kind]=DB[kind]||new Map()).set(obj.id,obj);PENDING.set(kind+'|'+obj.id,{kind,id:obj.id,data:obj,deleted:false});cacheSave();flush();}
+function del(kind,id){if(DB[kind])DB[kind].delete(id);PENDING.set(kind+'|'+id,{kind,id,data:{},deleted:true});cacheSave();flush()}
+let chain=Promise.resolve();
+function flush(){if(!USER||!sb||APP.test)return chain;clearTimeout(flush.t);return new Promise(res=>{flush.t=setTimeout(()=>{chain=chain.then(async()=>{
+  const rows=[...PENDING.values()];if(!rows.length)return;setSt('Enregistrement…');
+  const{error}=await sb.from(APP.table).upsert(rows);
+  if(error){setSt(/fetch|network/i.test(error.message||'')||!navigator.onLine?'Hors connexion : '+rows.length+' modification(s) gardée(s) sur cet appareil':'Erreur d\'enregistrement : '+error.message);return}
+  rows.forEach(r=>{const k=r.kind+'|'+r.id;if(PENDING.get(k)===r)PENDING.delete(k)});cacheSave();
+  setSt('Enregistré · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}).catch(()=>{}).then(res)},300)})}
+let LAST=0;
+async function charger(){if(APP.charger){await APP.charger();LAST=Date.now();cacheSave();setSt('À jour · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));return}const rows=[];for(let f=0;;f+=1000){const{data,error}=await sb.from(APP.table).select('kind,id,data').eq('deleted',false).range(f,f+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}
+  for(const k in DB)delete DB[k];for(const r of rows)(DB[r.kind]=DB[r.kind]||new Map()).set(r.id,r.data);
+  for(const p of PENDING.values()){if(p.deleted){DB[p.kind]&&DB[p.kind].delete(p.id)}else (DB[p.kind]=DB[p.kind]||new Map()).set(p.id,p.data)}
+  LAST=Date.now();cacheSave();setSt('À jour · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}
+async function rafraichir(force){if(!USER||OV||APP.test)return;if(!force&&Date.now()-LAST<60000)return;await flush();try{await charger();render()}catch(e){}}
+addEventListener('focus',()=>rafraichir(false));addEventListener('online',()=>{flush();rafraichir(true)});
+setInterval(()=>{if(document.visibilityState==='visible')rafraichir(false)},120000);
+
+async function demarrer(){
+  if(!sb){showLogin('Connexion impossible (bibliothèque non chargée). Vérifiez internet.');return}
+  const{data}=await sb.auth.getSession();const s=data&&data.session;
+  if(!s||inactif()){if(s)await sb.auth.signOut({scope:'local'});toPortal();return}
+  USER={email:s.user.email,id:s.user.id};
+  const{data:p}=await sb.from('portail_profils').select('nom,role,applis,actif').eq('user_id',s.user.id).maybeSingle();
+  if(!p||!p.actif||(p.role!=='direction'&&!(p.applis||[]).includes(APP.code))){USER=null;showLogin("Votre compte n'a pas accès à cette application. Demandez l'accès à la direction (portail > Utilisateurs).");return}
+  PROFIL=p;$('#who').textContent=(p.nom||s.user.email);
+  // affichage immédiat depuis la mémoire de l'appareil, puis mise à jour
+  try{const c=JSON.parse(localStorage.getItem(APP.cache)||'null');if(c&&c.email===USER.email){for(const k in c.o)DB[k]=new Map(c.o[k].map(x=>[x.id,x]));(c.p||[]).forEach(([k,v])=>PENDING.set(k,v));render()}}catch(e){}
+  try{await charger()}catch(e){const m=(e&&e.message)||'';setSt(!navigator.onLine||/fetch|network/i.test(m)?'Hors connexion : données de cet appareil':'⚠ Erreur de lecture du serveur : '+m+' (données de cet appareil seulement)')}
+  render();flush()}
+window.__boot=d=>{APP.test=true;USER={email:'test@exemple.fr'};PROFIL={nom:'Test',role:'direction'};for(const k in d)DB[k]=new Map(d[k].map(x=>[x.id,x]));$('#login').hidden=true;render()};
+window.__DB=DB;
+
+/* ===== Tableau de bord qualité : visites qualité et bons de réception ===== */
+const APP={code:'tableau',table:null,cache:'mpc-tableau-cache',test:false};
+const JRS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
+const MOISL=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const F={per:'mois',du:'',au:'',ctrl:'',site:'',real:'',presta:''};
+try{Object.assign(F,JSON.parse(localStorage.getItem('mpc-tableau-filtres')||'{}'))}catch(e){}
+const garde=()=>{try{localStorage.setItem('mpc-tableau-filtres',JSON.stringify(F))}catch(e){}};
+function periode(){const t=TODAY,d=D(t);let du,au=t;
+  if(F.per==='jour')du=t;
+  else if(F.per==='hier'){du=au=addDays(t,-1)}
+  else if(F.per==='7j')du=addDays(t,-6);
+  else if(F.per==='30j')du=addDays(t,-29);
+  else if(F.per==='mois')du=t.slice(0,8)+'01';
+  else if(F.per==='moisp'){const p=addMonths(t.slice(0,8)+'01',-1);du=p;au=addDays(t.slice(0,8)+'01',-1)}
+  else if(F.per==='3m')du=addMonths(t.slice(0,8)+'01',-2);
+  else {du=F.du||addDays(t,-6);au=F.au||t;if(au<du)[du,au]=[au,du]}
+  return{du,au}}
+let PER=periode(),DERN={};
+APP.charger=async()=>{PER=periode();const{data,error}=await sb.rpc('tableau_qualite',{p_debut:PER.du,p_fin:PER.au});if(error)throw error;
+  DB.visite=new Map((data.visites||[]).map(v=>[v.ref,Object.assign(v,{id:v.ref})]));DB.bon=new Map((data.bons||[]).map(b=>[b.numero,Object.assign(b,{id:b.numero})]));DB.meta=new Map([['dern',{id:'dern',v:data.derniere_visite||{}}],['per',{id:'per',...PER}]])};
+const dern=()=>{const m=get('meta','dern');return m?m.v:{}};
+
+/* ---------- calculs ---------- */
+const urgent=v=>!!((v.details&&v.details.urgent)||(v.score!=null&&+v.score<65));
+const cle=v=>v.date+'|'+v.controleur+'|'+String(v.site||'').toUpperCase().trim();
+function visites(){ // une visite = contrôleur × site × jour (les renvois ne comptent pas deux fois)
+  const m=new Map();for(const v of all('visite')){const k=cle(v),o=m.get(k);if(!o||(v.details&&!o.details)||(!!v.details===!!o.details&&v.maj>o.maj))m.set(k,v)}
+  return[...m.values()].filter(v=>(!F.ctrl||v.controleur===F.ctrl)&&(!F.site||norm(v.site).includes(norm(F.site)))).sort((a,b)=>(b.date+(b.heure||'')).localeCompare(a.date+(a.heure||'')))}
+function bons(){return all('bon').filter(b=>(!F.real||nomR(b.realise_par)===F.real)&&(!F.presta||b.prestation===F.presta)&&(!F.site||norm(b.client).includes(norm(F.site)))).sort((a,b)=>(b.date_bon+(b.horaires||'')).localeCompare(a.date_bon+(a.horaires||'')))}
+const nomR=s=>{const t=String(s||'').trim();return t?t.replace(/\s+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()):'(non renseigné)'};
+const moy=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const f1=n=>n==null?'–':String(Math.round(n*10)/10).replace('.',',');
+const sc=s=>s==null?'<span class="mut">–</span>':`<b style="color:${+s>=85?'var(--ok)':+s>=65?'var(--amber)':'var(--bad)'}">${f1(+s)}</b>`;
+const grp=(L,f)=>{const m=new Map();L.forEach(x=>{const k=f(x);m.set(k,[...(m.get(k)||[]),x])});return m};
+const joursPer=()=>{const o=[];for(let d=PER.du;d<=PER.au;d=addDays(d,1))o.push(d);return o};
+const plur=(n,s,p)=>n+' '+(n>1?(p||s+'s'):s);
+const libPer=()=>PER.du===PER.au?`le ${JRS[D(PER.du).getDay()].replace('.','')} ${fr(PER.du)}`:`du ${fr(PER.du)} au ${fr(PER.au)}`;
+
+/* graphique en barres par jour (SVG), empilé par série */
+function barres(series,couleurs){const J=joursPer();if(J.length>120)return'';const W=Math.max(J.length*26,300),H=170,pad=24;
+  const tot=J.map(j=>series.reduce((a,s)=>a+(s.v[j]||0),0)),mx=Math.max(1,...tot),bw=Math.max(6,Math.min(20,(W-pad)/J.length-6));
+  let g='';J.forEach((j,i)=>{const x=pad+i*((W-pad)/J.length)+((W-pad)/J.length-bw)/2;let y=H-22;
+    series.forEach((s,k)=>{const n=s.v[j]||0;if(!n)return;const h=n/mx*(H-48);y-=h;g+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="2" fill="${couleurs[k%couleurs.length]}"><title>${esc(s.n)} : ${n} – ${fr(j)}</title></rect>`});
+    if(tot[i])g+=`<text x="${x+bw/2}" y="${y-4}" font-size="10" text-anchor="middle" fill="#14191c">${tot[i]}</text>`;
+    const d=D(j);if(J.length<=31||d.getDate()===1||d.getDay()===1)g+=`<text x="${x+bw/2}" y="${H-8}" font-size="9" text-anchor="middle" fill="${d.getDay()===0?'#b42318':'#5d686c'}">${J.length<=7?JRS[d.getDay()]+' ':''}${d.getDate()}</text>`});
+  const leg=series.length>1?`<div class="row" style="margin-top:6px">${series.map((s,k)=>`<span class="mut"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${couleurs[k%couleurs.length]};margin-right:4px"></span>${esc(s.n)}</span>`).join('')}</div>`:'';
+  return`<div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:100%;min-width:${Math.min(W,600)}px">${g}<line x1="${pad}" x2="${W}" y1="${H-22}" y2="${H-22}" stroke="#dbe1e1"/></svg></div>${leg}`}
+const COUL=['#0b5d63','#d98c1f','#3b6fb6','#8a4fb3','#2f9e5b','#c0504d','#5d686c','#1aa3a3'];
+function barresH(paires,max){const mx=Math.max(1,...paires.map(p=>p[1]));return paires.slice(0,max||12).map(([l,n,extra])=>`<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:8px;align-items:center;margin:5px 0">
+  <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(l)}">${esc(l)}</span><span style="background:#eef1f1;border-radius:4px;height:14px"><span style="display:block;height:14px;border-radius:4px;background:var(--teal);width:${n/mx*100}%"></span></span><b class="n">${n}${extra||''}</b></div>`).join('')}
+
+/* ---------- filtres ---------- */
+function filtres(onglet){const V=all('visite'),B=all('bon');
+  const ctrls=[...new Set(V.map(v=>v.controleur))].sort(),reals=[...new Set(B.map(b=>nomR(b.realise_par)))].sort(),prest=[...new Set(B.map(b=>b.prestation).filter(Boolean))].sort();
+  const P=[['jour',"Aujourd'hui"],['hier','Hier'],['7j','7 derniers jours'],['30j','30 derniers jours'],['mois','Ce mois-ci'],['moisp','Mois dernier'],['3m','3 derniers mois'],['perso','Dates au choix']];
+  return`<div class="card noprint" style="padding:12px"><div class="row">${P.map(([k,l])=>`<button class="chip${F.per===k?' on':''}" data-per="${k}">${l}</button>`).join('')}</div>
+  <div class="row" style="margin-top:10px">${F.per==='perso'?`<label class="mut">du <input type="date" id="fdu" value="${esc(PER.du)}"></label><label class="mut">au <input type="date" id="fau" value="${esc(PER.au)}"></label>`:''}
+   ${onglet!=='bons'?`<select id="fctrl"><option value="">Tous les contrôleurs</option>${ctrls.map(c=>opt(c,c,F.ctrl===c)).join('')}</select>`:''}
+   ${onglet!=='visites'?`<select id="freal"><option value="">Tous les intervenants</option>${reals.map(c=>opt(c,c,F.real===c)).join('')}</select><select id="fpresta"><option value="">Toutes les prestations</option>${prest.map(c=>opt(c,c,F.presta===c)).join('')}</select>`:''}
+   <input id="fsite" placeholder="Site / client…" value="${esc(F.site)}" style="flex:1;min-width:160px">
+   ${F.ctrl||F.site||F.real||F.presta?'<button class="btn s" id="fraz">Effacer les filtres</button>':''}<button class="btn s" onclick="print()">Imprimer</button></div>
+  <p class="mut" style="margin:8px 0 0">Période : <b>${libPer()}</b></p></div>`}
+
+/* ---------- vues ---------- */
+const V={};
+V.ensemble=()=>{const L=visites(),B=bons(),sv=L.map(v=>v.score).filter(s=>s!=null).map(Number),urg=L.filter(urgent),res=B.filter(b=>/r[ée]serve/i.test(b.etat||''));
+  const parC=[...grp(L,v=>v.controleur)].sort((a,b)=>b[1].length-a[1].length);
+  return`${filtres('tout')}
+  <div class="kpis"><div class="kpi"><b>${L.length}</b><span>${L.length>1?'visites qualité':'visite qualité'}</span></div><div class="kpi"><b>${sv.length?f1(moy(sv)):'–'}</b><span>score moyen /100</span></div>
+   <div class="kpi${urg.length?' alert':''}"><b>${urg.length}</b><span>visites à surveiller</span></div><div class="kpi"><b>${new Set(L.map(v=>String(v.site).toUpperCase())).size}</b><span>sites contrôlés</span></div>
+   <div class="kpi"><b>${B.length}</b><span>${B.length>1?'bons de réception':'bon de réception'}</span></div><div class="kpi${res.length?' alert':''}"><b>${res.length}</b><span>bons avec réserves</span></div>
+   <div class="kpi"><b>${new Set(B.map(b=>norm(b.client))).size}</b><span>clients servis (bons)</span></div><div class="kpi"><b>${parC.length}</b><span>contrôleurs actifs</span></div></div>
+  <div class="grid2"><div class="card"><h3>Visites qualité par jour</h3>${L.length?barres(parC.slice(0,8).map(([c,vs])=>({n:c,v:Object.fromEntries([...grp(vs,v=>v.date)].map(([d,x])=>[d,x.length]))})),COUL):'<p class="mut">Aucune visite sur la période.</p>'}</div>
+   <div class="card"><h3>Bons de réception par jour</h3>${B.length?barres([{n:'Bons',v:Object.fromEntries([...grp(B,b=>b.date_bon)].map(([d,x])=>[d,x.length]))}],['#3b6fb6']):'<p class="mut">Aucun bon sur la période.</p>'}</div></div>
+  <div class="grid2"><div class="card"><h3>Visites par contrôleur</h3>${parC.length?barresH(parC.map(([c,vs])=>[c,vs.length])):'<p class="mut">–</p>'}</div>
+   <div class="card"><h3>Bons par prestation</h3>${B.length?barresH([...grp(B,b=>b.prestation||'?')].sort((a,b)=>b[1].length-a[1].length).map(([p,x])=>[p,x.length])):'<p class="mut">–</p>'}</div></div>
+  ${urg.length||res.length?`<div class="card"><h3>À regarder</h3><table class="stack"><tbody>
+   ${urg.map(v=>`<tr class="clic" data-v="${esc(v.ref)}"><td data-l="Date">${fr(v.date)}</td><td data-l="Type"><span class="tag t-bad">Visite à surveiller</span></td><td data-l="Site"><b>${esc(v.site)}</b></td><td data-l="Détail">${esc(v.controleur)} · score ${sc(v.score)}${v.details&&v.details.anomalies?' · '+plur(v.details.anomalies,'anomalie'):''}</td></tr>`).join('')}
+   ${res.map(b=>`<tr class="clic" data-b="${esc(b.numero)}"><td data-l="Date">${fr(b.date_bon)}</td><td data-l="Type"><span class="tag t-warn">Bon avec réserves</span></td><td data-l="Site"><b>${esc(b.client)}</b></td><td data-l="Détail">${esc(b.prestation||'')} · ${esc(nomR(b.realise_par))}${b.infos?' · '+esc(String(b.infos).slice(0,90)):''}</td></tr>`).join('')}</tbody></table></div>`:''}`};
+
+V.visites=()=>{const L=visites(),J=joursPer();
+  const parC=[...grp(L,v=>v.controleur)].sort((a,b)=>b[1].length-a[1].length);
+  const parS=[...grp(L,v=>String(v.site||'?').toUpperCase().trim())].map(([k,vs])=>{const der=vs[0];return{nom:der.site||'?',vs,der}}).sort((a,b)=>a.nom.localeCompare(b.nom));
+  const sv=L.map(v=>v.score).filter(s=>s!=null).map(Number);
+  // sites dont la dernière visite (toutes périodes) date de plus de 30 jours
+  const anciens=Object.values(dern()).filter(x=>days(String(x.date).slice(0,10),TODAY)>30).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  return`${filtres('visites')}
+  <div class="kpis"><div class="kpi"><b>${L.length}</b><span>${L.length>1?'visites':'visite'}</span></div><div class="kpi"><b>${new Set(L.map(v=>v.date)).size}</b><span>jours avec visite</span></div>
+   <div class="kpi"><b>${sv.length?f1(moy(sv)):'–'}</b><span>score moyen /100</span></div><div class="kpi${L.filter(urgent).length?' alert':''}"><b>${L.filter(urgent).length}</b><span>à surveiller</span></div></div>
+  <div class="card"><h3>Par contrôleur</h3>${parC.length?`<table class="stack"><thead><tr><th>Contrôleur</th><th class="n">Visites</th><th class="n">Sites différents</th><th class="n">Jours</th><th class="n">Moyenne / jour</th><th class="n">Score moyen</th><th class="n">Anomalies</th><th class="n">À surveiller</th></tr></thead><tbody>
+   ${parC.map(([c,vs])=>{const j=new Set(vs.map(v=>v.date)).size,s=vs.map(v=>v.score).filter(x=>x!=null).map(Number),an=vs.reduce((a,v)=>a+(+((v.details||{}).anomalies)||0),0),u=vs.filter(urgent).length;
+    return`<tr class="clic" data-ctrl="${esc(c)}"><td data-l="Contrôleur"><b>${esc(c)}</b></td><td class="n" data-l="Visites"><b>${vs.length}</b></td><td class="n" data-l="Sites">${new Set(vs.map(v=>String(v.site).toUpperCase())).size}</td><td class="n" data-l="Jours">${j}</td><td class="n" data-l="Moy./jour">${f1(vs.length/Math.max(j,1))}</td><td class="n" data-l="Score">${sc(moy(s))}</td><td class="n" data-l="Anomalies">${an||'–'}</td><td class="n" data-l="À surveiller">${u?`<span class="tag t-bad">${u}</span>`:'0'}</td></tr>`}).join('')}</tbody></table>`:'<p class="mut">Aucune visite sur la période.</p>'}</div>
+  ${parC.length&&J.length<=62?`<div class="card"><h3>Visites par jour et par contrôleur</h3><div style="overflow-x:auto"><table style="font-size:13px"><thead><tr><th>Contrôleur</th>${J.map(j=>{const d=D(j);return`<th class="n" style="padding:4px;${d.getDay()===0?'color:var(--bad)':''}">${JRS[d.getDay()].slice(0,1).toUpperCase()}<br>${d.getDate()}</th>`}).join('')}<th class="n">Total</th></tr></thead><tbody>
+   ${parC.map(([c,vs])=>`<tr><td><b>${esc(c)}</b></td>${J.map(j=>{const n=vs.filter(v=>v.date===j).length;return`<td class="n" style="padding:4px;${n?'background:var(--tealbg);font-weight:700':'color:#bbb'}">${n||'·'}</td>`}).join('')}<td class="n"><b>${vs.length}</b></td></tr>`).join('')}
+   <tr><td><b>Total</b></td>${J.map(j=>`<td class="n" style="padding:4px"><b>${L.filter(v=>v.date===j).length||''}</b></td>`).join('')}<td class="n"><b>${L.length}</b></td></tr></tbody></table></div></div>`:''}
+  <div class="card"><h3>Par site</h3>${parS.length?`<table class="stack"><thead><tr><th>Site</th><th class="n">Visites</th><th>Dernière visite</th><th>Contrôleur(s)</th><th class="n">Dernier score</th><th class="n">Score moyen</th></tr></thead><tbody>
+   ${parS.map(({nom,vs,der})=>`<tr class="clic" data-site="${esc(nom)}"><td data-l="Site"><b>${esc(nom)}</b></td><td class="n" data-l="Visites">${vs.length}</td><td data-l="Dernière">${fr(der.date)}${der.heure?' '+esc(der.heure):''}</td><td data-l="Contrôleur(s)">${esc([...new Set(vs.map(v=>v.controleur))].join(', '))}</td><td class="n" data-l="Dernier score">${sc(der.score)}</td><td class="n" data-l="Score moyen">${sc(moy(vs.map(v=>v.score).filter(x=>x!=null).map(Number)))}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">–</p>'}</div>
+  ${anciens.length?`<div class="card"><h3>Sites sans visite depuis plus de 30 jours</h3><p class="mut">Parmi les sites déjà contrôlés au moins une fois.</p><div class="row">${anciens.map(x=>`<span class="tag t-warn">${esc(x.nom)} · ${fr(String(x.date).slice(0,10))}</span>`).join('')}</div></div>`:''}
+  <div class="card"><h3>Liste des visites</h3>${L.length?`<table class="stack mv"><thead><tr><th>Date</th><th>Heure</th><th>Contrôleur</th><th>Site</th><th>Type</th><th class="n">Score</th><th>Classement</th><th class="n">Anomalies</th><th>Agents</th></tr></thead><tbody>
+   ${L.map(v=>{const x=v.details||{};const ag=[x.absents?plur(x.absents,'absent'):'',x.retards?plur(x.retards,'retard'):''].filter(Boolean).join(', ');
+    return`<tr class="clic" data-v="${esc(v.ref)}"><td data-l="Date">${fr(v.date)}</td><td data-l="Heure">${esc(v.heure||'')}</td><td data-l="Contrôleur">${esc(v.controleur)}</td><td data-l="Site"><b>${esc(v.site)}</b>${urgent(v)?' <span class="tag t-bad">à surveiller</span>':''}</td><td data-l="Type">${esc(v.type||'')}</td><td class="n" data-l="Score">${sc(v.score)}</td><td data-l="Classement">${esc(x.classement||'')}</td><td class="n" data-l="Anomalies">${v.details?(x.anomalies||0):'–'}</td><td data-l="Agents">${ag?`<span class="tag t-warn">${esc(ag)}</span>`:v.details?'OK':''}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Aucune visite sur la période.</div>'}</div>`};
+
+V.bons=()=>{const B=bons();const res=B.filter(b=>/r[ée]serve/i.test(b.etat||''));
+  const parP=[...grp(B,b=>b.prestation||'?')].sort((a,b)=>b[1].length-a[1].length),parR=[...grp(B,b=>nomR(b.realise_par))].sort((a,b)=>b[1].length-a[1].length),parC=[...grp(B,b=>String(b.client||'?').trim())].sort((a,b)=>b[1].length-a[1].length);
+  return`${filtres('bons')}
+  <div class="kpis"><div class="kpi"><b>${B.length}</b><span>${B.length>1?'bons de réception':'bon de réception'}</span></div><div class="kpi"><b>${B.length-res.length}</b><span>conformes</span></div>
+   <div class="kpi${res.length?' alert':''}"><b>${res.length}</b><span>avec réserves</span></div><div class="kpi"><b>${parC.length}</b><span>clients</span></div></div>
+  <div class="card"><h3>Bons par jour</h3>${B.length?barres(parP.slice(0,8).map(([p,x])=>({n:p,v:Object.fromEntries([...grp(x,b=>b.date_bon)].map(([d,y])=>[d,y.length]))})),COUL):'<p class="mut">Aucun bon sur la période.</p>'}</div>
+  <div class="grid2"><div class="card"><h3>Par intervenant</h3>${parR.length?`<table class="stack"><thead><tr><th>Réalisé par</th><th class="n">Bons</th><th class="n">Avec réserves</th><th class="n">Jours</th></tr></thead><tbody>${parR.map(([r,x])=>{const n=x.filter(b=>/r[ée]serve/i.test(b.etat||'')).length;return`<tr class="clic" data-real="${esc(r)}"><td data-l="Réalisé par"><b>${esc(r)}</b></td><td class="n" data-l="Bons">${x.length}</td><td class="n" data-l="Réserves">${n?`<span class="tag t-warn">${n}</span>`:'0'}</td><td class="n" data-l="Jours">${new Set(x.map(b=>b.date_bon)).size}</td></tr>`}).join('')}</tbody></table>`:'<p class="mut">–</p>'}</div>
+   <div class="card"><h3>Par prestation</h3>${parP.length?barresH(parP.map(([p,x])=>[p,x.length])):'<p class="mut">–</p>'}</div></div>
+  <div class="card"><h3>Par client</h3>${parC.length?barresH(parC.map(([c,x])=>[c,x.length]),20):'<p class="mut">–</p>'}</div>
+  <div class="card"><h3>Liste des bons</h3>${B.length?`<table class="stack mv"><thead><tr><th>Date</th><th>N°</th><th>Prestation</th><th>Client</th><th>Réalisé par</th><th>Réceptionné par</th><th>État</th><th class="n">Photos</th></tr></thead><tbody>
+   ${B.map(b=>`<tr class="clic" data-b="${esc(b.numero)}"><td data-l="Date">${fr(b.date_bon)}${b.horaires?'<br><span class="mut">'+esc(b.horaires)+'</span>':''}</td><td data-l="N°">${esc(b.numero)}</td><td data-l="Prestation">${esc(b.prestation||'')}</td><td data-l="Client"><b>${esc(b.client||'')}</b></td><td data-l="Réalisé par">${esc(nomR(b.realise_par))}</td><td data-l="Réceptionné par">${esc(b.receptionnaire||'')}</td><td data-l="État">${/r[ée]serve/i.test(b.etat||'')?'<span class="tag t-warn">Avec réserves</span>':b.etat?'<span class="tag t-ok">'+esc(b.etat)+'</span>':''}</td><td class="n" data-l="Photos">${b.nb_photos??''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Aucun bon sur la période.</div>'}</div>`};
+
+function ficheVisite(v){const x=v.details||{};const L=[['Date',fr(v.date)+(v.heure?' à '+v.heure:'')],['Contrôleur',v.controleur_brut||v.controleur],['Site',v.site],['Type',v.type],['Score',v.score==null?'–':f1(+v.score)+' /100'],['Classement',x.classement],['Anomalies',v.details?String(x.anomalies||0):''],['État général',x.etat],['Client présent',x.presence],['Agents absents',x.absents||''],['Agents en retard',x.retards||''],['Points positifs',x.positifs],['Écarts à corriger',x.ecarts],['Prochaine visite',x.prochaine?fr(x.prochaine):''],['Référence',v.ref]].filter(([,b])=>b!==''&&b!=null&&b!==undefined);
+  ouvrir(`<h3>Visite qualité – ${esc(v.site)}</h3><table>${L.map(([a,b])=>`<tr><th style="width:38%">${esc(a)}</th><td>${nl(b)}</td></tr>`).join('')}</table><p class="mut">Le rapport complet (PDF, photos) est dans le Drive : VISITES QUALITE › ${esc(v.site)} – ${esc(String(v.date).split('-').reverse().join('-'))}.</p><div class="tools" style="margin-top:12px"><button class="btn" data-close>Fermer</button></div>`)}
+function ficheBon(b){const L=[['Numéro',b.numero],['Date',fr(b.date_bon)+(b.horaires?' · '+b.horaires:'')],['Prestation',b.prestation],['Client',b.client],['Adresse',b.adresse],['Réalisé par',b.realise_par],['Réceptionné par',b.receptionnaire],['État',b.etat],['Détail',b.detail],['Observations',b.infos],['Photos',b.nb_photos],['Envoyé au client',b.mail_client?'Oui':'Non']].filter(([,x])=>x!==''&&x!=null);
+  ouvrir(`<h3>Bon de réception ${esc(b.numero)}</h3><table>${L.map(([a,x])=>`<tr><th style="width:38%">${esc(a)}</th><td>${nl(x)}</td></tr>`).join('')}</table><p class="mut">Le bon signé (PDF) et les photos sont dans le Drive : BONS DE RECEPTION › ${esc(b.client||'')} – ${esc(String(b.date_bon).split('-').reverse().join('-'))}.</p><div class="tools" style="margin-top:12px"><button class="btn" data-close>Fermer</button></div>`)}
+
+const NAV=[['ensemble',"Vue d'ensemble"],['visites','Visites qualité'],['bons','Bons de réception']];
+const onglet=()=>{const h=location.hash.slice(1);return NAV.some(n=>n[0]===h)?h:'ensemble'};
+function render(){const o=onglet();$('#nav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${k===o?'on':''}">${l}</a>`).join('');$('#main').innerHTML=V[o]()}
+async function recharger(){garde();PER=periode();setSt('Chargement…');try{await charger()}catch(e){setSt('Erreur : '+((e&&e.message)||e))}render()}
+addEventListener('hashchange',()=>{if(USER)render()});
+$('#main').addEventListener('click',e=>{const t=e.target;const b=t.closest('button');
+  if(b){const d=b.dataset;if(d.per){F.per=d.per;recharger();return}if(b.id==='fraz'){F.ctrl=F.site=F.real=F.presta='';garde();render();return}}
+  const tr=t.closest('tr.clic');if(!tr)return;const d=tr.dataset;
+  if(d.v)ficheVisite(get('visite',d.v));else if(d.b)ficheBon(get('bon',d.b));
+  else if(d.ctrl){F.ctrl=d.ctrl;garde();location.hash='visites';render()}else if(d.site){F.site=d.site;garde();render()}else if(d.real){F.real=d.real;garde();render()}});
+$('#main').addEventListener('change',e=>{const t=e.target;
+  if(t.id==='fdu'){F.du=t.value;recharger()}else if(t.id==='fau'){F.au=t.value;recharger()}
+  else if(t.id==='fctrl'){F.ctrl=t.value;garde();render()}else if(t.id==='freal'){F.real=t.value;garde();render()}else if(t.id==='fpresta'){F.presta=t.value;garde();render()}});
+$('#main').addEventListener('input',e=>{if(e.target.id==='fsite'){F.site=e.target.value;garde();clearTimeout(render.t);render.t=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$('#fsite');if(i){i.focus();i.setSelectionRange(pos,pos)}},250)}});
+$('#out').onclick=sortir;$('#lbtn').onclick=e=>{e.preventDefault();toPortal()};
+demarrer();
+
+}
+</script></body></html>
