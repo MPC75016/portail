@@ -191,6 +191,11 @@ tr.row.on td{background:var(--soft)}
 
 <section id="v-synthese" hidden>
  <div class="seg" role="group" aria-label="Type de synthèse"><button type="button" data-s="cond" aria-pressed="true">Par conducteur</button><button type="button" data-s="veh" aria-pressed="false">Par véhicule</button></div>
+ <div class="panel" style="margin-bottom:14px"><h3>État PDF sur une période, avec le détail mois par mois</h3>
+  <div class="bar" style="margin:10px 0 0"><label for="pdfwho" id="pdflab" style="margin:0">Conducteur</label><select id="pdfwho" style="max-width:320px"></select>
+  <label for="pdfper" style="margin:0">Période</label><select id="pdfper" style="max-width:200px"><option value="year">Cette année</option><option value="month">Ce mois-ci</option><option value="lastmonth">Le mois dernier</option><option value="3m">Les 3 derniers mois</option><option value="12m">Les 12 derniers mois</option><option value="lastyear">L'année dernière</option><option value="all">Toutes les dates</option><option value="custom">Période personnalisée</option></select>
+  <span class="range"><span>du</span><input type="date" id="pdf1" aria-label="Période du"><span>au</span><input type="date" id="pdf2" aria-label="Période au"></span><button type="button" id="pdfgo">Générer l'état PDF</button></div>
+  <p class="hint" id="pdfmsg" aria-live="polite">Choisissez « Par conducteur » ou « Par véhicule », puis la personne ou le véhicule et la période. Le bouton « PDF » de chaque ligne du tableau fait l'état de cette ligne seulement, sur la même période.</p></div>
  <p class="hint" style="margin:0 0 10px">Cliquez sur une ligne pour voir ses contraventions dans la liste des avis.</p>
  <div id="syn"></div>
  <details class="panel" style="margin-top:20px"><summary><strong>Reprise des données de l'ancienne appli</strong></summary><p class="hint">Importez le fichier <b>export-contraventions.json</b> téléchargé depuis l'ancienne appli (bouton « Exporter tout »). Les fiches, factures, véhicules, interventions et documents joints sont copiés ici. À faire une seule fois.</p><input type="file" id="impfile" accept="application/json,.json"><p class="hint" id="impst"></p></details>
@@ -766,7 +771,7 @@ function renderKpis(){
  $('#k3').textContent=eur(PV.filter(r=>r.statut==='Payée').reduce((s,r)=>s+montant(r),0));
 }
 let synMode='cond';
-function renderSyn(){
+function renderSyn(){fillPdfWho();
  const open=r=>!['Payée','Classée'].includes(r.statut);
  const agg=key=>{const m={};PV.forEach(r=>{const k=key(r);const g=(m[k]??={n:0,am:0,fr:0,open:0,openAm:0,last:'',conds:new Set(),plaques:new Set()});g.n++;g.am+=montant(r);g.fr+=Number(r.frais_gestion)||0;if(open(r)){g.open++;g.openAm+=montant(r)+(Number(r.frais_gestion)||0)}if((r.date_infraction||'')>g.last)g.last=r.date_infraction;if(r.conducteur)g.conds.add(r.conducteur);if(r.plaque)g.plaques.add(r.plaque)});return Object.entries(m).sort((a,b)=>(b[1].am+b[1].fr)-(a[1].am+a[1].fr))};
  if(!PV.length){$('#syn').innerHTML='<div class="empty">La synthèse apparaîtra après le premier avis enregistré.</div>';return}
@@ -775,16 +780,98 @@ function renderSyn(){
  const head='<th class="num">Avis</th><th class="num">Non soldés</th><th class="num">Amendes</th><th class="num">Frais de refacturation</th><th class="num">Total</th><th class="num">Reste à régler</th>';
  if(synMode==='veh'){
   const rows=agg(r=>fmtP(r.plaque)||'Sans plaque'),t=tot(rows);
-  $('#syn').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Véhicule</th><th>Conducteurs</th>${head}<th>Dernière infraction</th></tr></thead><tbody>${rows.map(([p,g])=>{const v=VEH.find(x=>normP(x.plaque)===normP(p));return `<tr class="row" data-q="${esc(p)}" tabindex="0"><td><span class="plate">${esc(p)}</span>${v?.modele?`<br><small>${esc(v.modele)}</small>`:''}${!v&&p!=='Sans plaque'?'<br><small class="none">absent du registre</small>':''}</td><td>${g.conds.size?esc([...g.conds].join(', ')):'<span class="none">non identifié</span>'}</td>${nums(g)}<td class="nw">${esc(fr(g.last))}</td></tr>`}).join('')}</tbody><tfoot><tr><td><strong>Total</strong></td><td>${rows.length} véhicule${rows.length>1?'s':''}</td>${nums(t)}<td></td></tr></tfoot></table></div>`;
+  $('#syn').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Véhicule</th><th>Conducteurs</th>${head}<th>Dernière infraction</th><th></th></tr></thead><tbody>${rows.map(([p,g])=>{const v=VEH.find(x=>normP(x.plaque)===normP(p));return `<tr class="row" data-q="${esc(p)}" tabindex="0"><td><span class="plate">${esc(p)}</span>${v?.modele?`<br><small>${esc(v.modele)}</small>`:''}${!v&&p!=='Sans plaque'?'<br><small class="none">absent du registre</small>':''}</td><td>${g.conds.size?esc([...g.conds].join(', ')):'<span class="none">non identifié</span>'}</td>${nums(g)}<td class="nw">${esc(fr(g.last))}</td><td><button type="button" class="ghost" data-pdf="${esc(p)}" style="min-height:34px">PDF</button></td></tr>`}).join('')}</tbody><tfoot><tr><td><strong>Total</strong></td><td>${rows.length} véhicule${rows.length>1?'s':''}</td>${nums(t)}<td></td><td></td></tr></tfoot></table></div>`;
  }else{
   const rows=agg(r=>r.conducteur||'Non identifié'),t=tot(rows);
-  $('#syn').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Conducteur</th><th>Véhicules</th>${head}</tr></thead><tbody>${rows.map(([c,g])=>`<tr class="row" data-q="${c==='Non identifié'?'':esc(c)}" tabindex="0"><td>${c==='Non identifié'?'<span class="none">Non identifié</span>':esc(c)}</td><td>${[...g.plaques].map(p=>`<span class="plate">${esc(p)}</span>`).join(' ')}</td>${nums(g)}</tr>`).join('')}</tbody><tfoot><tr><td><strong>Total</strong></td><td></td>${nums(t)}</tr></tfoot></table></div>`;
+  $('#syn').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Conducteur</th><th>Véhicules</th>${head}<th></th></tr></thead><tbody>${rows.map(([c,g])=>`<tr class="row" data-q="${c==='Non identifié'?'':esc(c)}" tabindex="0"><td>${c==='Non identifié'?'<span class="none">Non identifié</span>':esc(c)}</td><td>${[...g.plaques].map(p=>`<span class="plate">${esc(p)}</span>`).join(' ')}</td>${nums(g)}<td><button type="button" class="ghost" data-pdf="${esc(c)}" style="min-height:34px">PDF</button></td></tr>`).join('')}</tbody><tfoot><tr><td><strong>Total</strong></td><td></td>${nums(t)}<td></td></tr></tfoot></table></div>`;
  }
 }
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{synMode=b.dataset.s;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderSyn()}));
 const synGo=tr=>{if(!tr||!tr.dataset.q)return;$('#q').value=tr.dataset.q;$('#fs').value='';$('#fe').value='';$('#ferange').hidden=true;document.querySelector('nav button[data-v=avis]').click();renderList();window.scrollTo({top:$('.bar').offsetTop-10})};
-$('#syn').addEventListener('click',e=>synGo(e.target.closest('tr.row')));
-$('#syn').addEventListener('keydown',e=>{if(e.key==='Enter')synGo(e.target.closest('tr.row'))});
+$('#syn').addEventListener('click',e=>{const p=e.target.closest('[data-pdf]');if(p){e.stopPropagation();p.disabled=true;makePdf(synMode,p.dataset.pdf).catch(err=>$('#pdfmsg').textContent='Génération impossible : '+(err?.message||err)).finally(()=>{p.disabled=false});return}synGo(e.target.closest('tr.row'))});
+$('#syn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.target.closest('[data-pdf]'))synGo(e.target.closest('tr.row'))});
+/* ---------- état PDF par conducteur / véhicule ---------- */
+const PMOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const pe=n=>eur(n).replace(/[  ]/g,' ');
+const keyOf=(mode,r)=>mode==='veh'?(fmtP(r.plaque)||'Sans plaque'):(r.conducteur||'Non identifié');
+const pdate=r=>r.date_infraction||r.date_avis||'';
+const mLab=m=>m==='0000-00'?'Date non renseignée':PMOIS[+m.slice(5)-1]+' '+m.slice(0,4);
+const capz=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const sumG=g=>g.reduce((t,r)=>{const a=montant(r),f=Number(r.frais_gestion)||0;t.n++;t.am+=a;t.fr+=f;if(!['Payée','Classée'].includes(r.statut))t.reste+=a+f;return t},{n:0,am:0,fr:0,reste:0});
+function fillPdfWho(){
+ const s=$('#pdfwho');if(!s)return;const prev=s.value;
+ const keys=[...new Set(PV.map(r=>keyOf(synMode,r)))].sort((a,b)=>a.localeCompare(b,'fr'));
+ s.innerHTML=`<option value="*">${synMode==='veh'?'Tous les véhicules (un état par véhicule)':'Tous les conducteurs (un état par conducteur)'}</option>`+keys.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
+ s.value=keys.includes(prev)?prev:'*';$('#pdfgo').disabled=!PV.length;$('#pdflab').textContent=synMode==='veh'?'Véhicule':'Conducteur';
+}
+function setPer(){
+ const v=$('#pdfper').value,t=today(),[y,m]=t.split('-').map(Number),ymd=(Y,M,D)=>{const d=new Date(Y,M-1,D);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+ const r={year:[y+'-01-01',t],month:[ymd(y,m,1),t],lastmonth:[ymd(y,m-1,1),ymd(y,m,0)],'3m':[ymd(y,m-2,1),t],'12m':[ymd(y,m-11,1),t],lastyear:[(y-1)+'-01-01',(y-1)+'-12-31'],all:['','']}[v];
+ if(r){$('#pdf1').value=r[0];$('#pdf2').value=r[1]}
+}
+$('#pdfper').addEventListener('change',setPer);
+['#pdf1','#pdf2'].forEach(s=>$(s).addEventListener('change',()=>{$('#pdfper').value='custom'}));
+setPer();
+const loadJs=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('outil PDF non chargé, vérifiez la connexion'));document.head.append(s)});
+async function getPdf(){
+ if(!window.jspdf)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+ if(!window.jspdf.jsPDF.API.autoTable)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+ return window.jspdf.jsPDF;
+}
+let logoData;
+async function getLogo(){if(logoData!==undefined)return logoData;try{const b=await (await fetch('../logo.jpg')).blob();logoData=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(b)})}catch{logoData=null}return logoData}
+async function makePdf(mode,who){
+ const d1=$('#pdf1').value,d2=$('#pdf2').value,msg=$('#pdfmsg');
+ if(d1&&d2&&d1>d2){msg.textContent='La date de début est après la date de fin.';return}
+ const inP=r=>{const d=pdate(r);if(!d)return !d1&&!d2;return (!d1||d>=d1)&&(!d2||d<=d2)};
+ const rows=PV.filter(inP);
+ const keys=who==='*'?[...new Set(rows.map(r=>keyOf(mode,r)))].sort((a,b)=>a.localeCompare(b,'fr')):[who];
+ const groups=keys.map(k=>[k,rows.filter(r=>keyOf(mode,r)===k)]).filter(([,g])=>g.length);
+ if(!groups.length){msg.textContent='Aucune contravention sur cette période pour cette sélection.';return}
+ msg.textContent='Préparation du PDF…';
+ const JsPDF=await getPdf(),logo=await getLogo();
+ const doc=new JsPDF({unit:'mm',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),TEAL=[11,93,99];
+ const per=(d1||d2)?`Période : ${d1?'du '+fr(d1):'depuis le début'} ${d2?'au '+fr(d2):"à aujourd'hui"}`:'Période : toutes les dates';
+ const right={halign:'right'};
+ groups.forEach(([k,g],gi)=>{
+  if(gi)doc.addPage();
+  let y=12;
+  if(logo){try{const p=doc.getImageProperties(logo),h=16;doc.addImage(logo,'JPEG',14,y,Math.min(45,p.width/p.height*h),h)}catch{}}
+  doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(...TEAL);doc.text('État des contraventions',W-14,y+6,{align:'right'});
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text('MADY PROCLEAN · édité le '+fr(today()),W-14,y+12,{align:'right'});
+  y=38;doc.setTextColor(20);doc.setFont('helvetica','bold');doc.setFontSize(13);
+  let title=(mode==='veh'?'Véhicule : ':'Conducteur : ')+k;
+  if(mode==='veh'){const v=VEH.find(x=>normP(x.plaque)===normP(k));if(v?.modele)title+=' — '+v.modele}
+  doc.text(title,14,y);y+=6;doc.setFont('helvetica','normal');doc.setFontSize(10);
+  const other=[...new Set(g.map(r=>mode==='veh'?(r.conducteur||'non identifié'):(fmtP(r.plaque)||'—')))];
+  const ol=doc.splitTextToSize((mode==='veh'?'Conducteurs : ':'Véhicules : ')+other.join(', '),W-28);doc.text(ol,14,y);y+=ol.length*4.6;
+  doc.text(per,14,y);y+=5;
+  const T=sumG(g);
+  doc.setFillColor(232,242,242);doc.rect(14,y,W-28,11,'F');doc.setFont('helvetica','bold');doc.setFontSize(10);
+  doc.text(`${T.n} avis  ·  Amendes ${pe(T.am)}  ·  Frais ${pe(T.fr)}  ·  Total ${pe(T.am+T.fr)}  ·  Reste à régler ${pe(T.reste)}`,17,y+7);y+=19;
+  const months={};g.forEach(r=>{const m=pdate(r).slice(0,7)||'0000-00';(months[m]??=[]).push(r)});
+  const mk=Object.keys(months).sort((a,b)=>a==='0000-00'?1:b==='0000-00'?-1:a.localeCompare(b));
+  doc.setFontSize(11);doc.setTextColor(...TEAL);doc.text('Récapitulatif mois par mois',14,y);y+=2;
+  doc.autoTable({startY:y,head:[['Mois','Avis','Amendes','Frais','Total','Reste à régler']],body:mk.map(m=>{const t=sumG(months[m]);return [capz(mLab(m)),t.n,pe(t.am),pe(t.fr),pe(t.am+t.fr),pe(t.reste)]}),foot:[['Total',T.n,pe(T.am),pe(T.fr),pe(T.am+T.fr),pe(T.reste)]],theme:'grid',styles:{fontSize:9,cellPadding:1.8},headStyles:{fillColor:TEAL},footStyles:{fillColor:[232,242,242],textColor:20},columnStyles:{1:right,2:right,3:right,4:right,5:right},margin:{left:14,right:14}});
+  y=doc.lastAutoTable.finalY+9;
+  if(y>H-40){doc.addPage();y=18}
+  doc.setFontSize(11);doc.setTextColor(...TEAL);doc.text('Détail des contraventions',14,y);y+=7;
+  mk.forEach(m=>{
+   const list=months[m].slice().sort((a,b)=>(pdate(a)+(a.heure_infraction||'')).localeCompare(pdate(b)+(b.heure_infraction||''))),t=sumG(list);
+   if(y>H-35){doc.addPage();y=18}
+   doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...TEAL);doc.text(`${capz(mLab(m))} — ${t.n} avis — ${pe(t.am+t.fr)}${t.reste?' (reste à régler '+pe(t.reste)+')':''}`,14,y);y+=2;
+   doc.autoTable({startY:y,head:[['Date','Heure',mode==='veh'?'Conducteur':'Véhicule','Motif','Lieu','Amende','Frais','Statut']],body:list.map(r=>[fr(pdate(r)),r.heure_infraction||'',mode==='veh'?(r.conducteur||'non identifié'):(fmtP(r.plaque)||'—'),r.motif||'',r.lieu||'',pe(montant(r)),r.frais_gestion?pe(r.frais_gestion):'',r.statut||'À traiter']),theme:'striped',styles:{fontSize:8,cellPadding:1.5,overflow:'linebreak'},headStyles:{fillColor:TEAL},columnStyles:{0:{cellWidth:18},1:{cellWidth:11},2:{cellWidth:24},5:{halign:'right',cellWidth:18},6:{halign:'right',cellWidth:15},7:{cellWidth:21}},margin:{left:14,right:14}});
+   y=doc.lastAutoTable.finalY+8;
+  });
+ });
+ const n=doc.getNumberOfPages();
+ for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120);doc.text('MADY PROCLEAN — État des contraventions',14,H-8);doc.text(`Page ${i} / ${n}`,W-14,H-8,{align:'right'})}
+ const slug=(who==='*'?(mode==='veh'?'tous-vehicules':'tous-conducteurs'):who).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
+ const fn=`etat-contraventions-${slug}${d1?'-'+d1:''}${d2?'-au-'+d2:''}.pdf`;
+ doc.save(fn);
+ msg.textContent=`PDF téléchargé : ${fn} (${groups.length} état${groups.length>1?'s':''}, ${n} page${n>1?'s':''}).`;
+}
+$('#pdfgo').onclick=async()=>{const b=$('#pdfgo');b.disabled=true;try{await makePdf(synMode,$('#pdfwho').value)}catch(e){$('#pdfmsg').textContent='Génération impossible : '+(e?.message||e)}b.disabled=false};
 $('#csv').onclick=()=>{
  const cols=['date_infraction','heure_infraction','plaque','conducteur','motif','lieu','date_avis','echeance','montant_minore','montant_forfaitaire','montant_majore','frais_gestion','numero_avis','numero_telepaiement','site_paiement','statut','source','facture_numero','notes'];
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
