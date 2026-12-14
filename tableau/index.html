@@ -157,11 +157,12 @@ async function demarrer(){
   const{data:p}=await sb.from('portail_profils').select('nom,role,applis,actif').eq('user_id',s.user.id).maybeSingle();
   if(!p||!p.actif||(p.role!=='direction'&&!(p.applis||[]).includes(APP.code))){USER=null;showLogin("Votre compte n'a pas accès à cette application. Demandez l'accès à la direction (portail > Utilisateurs).");return}
   PROFIL=p;$('#who').textContent=(p.nom||s.user.email);
+  if(p.role==='direction'){NAV.push(['envois','Envois clients<span id="envN" style="color:var(--bad)"></span>']);chargerEnvois()}
   // affichage immédiat depuis la mémoire de l'appareil, puis mise à jour
   try{const c=JSON.parse(localStorage.getItem(APP.cache)||'null');if(c&&c.email===USER.email){for(const k in c.o)DB[k]=new Map(c.o[k].map(x=>[x.id,x]));(c.p||[]).forEach(([k,v])=>PENDING.set(k,v));render()}}catch(e){}
   try{await charger()}catch(e){const m=(e&&e.message)||'';setSt(!navigator.onLine||/fetch|network/i.test(m)?'Hors connexion : données de cet appareil':'⚠ Erreur de lecture du serveur : '+m+' (données de cet appareil seulement)')}
   render();flush()}
-window.__boot=d=>{APP.test=true;USER={email:'test@exemple.fr'};PROFIL={nom:'Test',role:'direction'};for(const k in d)DB[k]=new Map(d[k].map(x=>[x.id,x]));$('#login').hidden=true;render()};
+window.__boot=d=>{APP.test=true;USER={email:'test@exemple.fr'};PROFIL={nom:'Test',role:'direction'};if(!NAV.some(n=>n[0]==='envois'))NAV.push(['envois','Envois clients<span id="envN" style="color:var(--bad)"></span>']);for(const k in d)DB[k]=new Map(d[k].map(x=>[x.id,x]));$('#login').hidden=true;render()};
 window.__DB=DB;
 
 /* ===== Tableau de bord qualité : visites qualité et bons de réception ===== */
@@ -285,7 +286,7 @@ function ficheBon(b){const L=[['Numéro',b.numero],['Date',fr(b.date_bon)+(b.hor
 
 const NAV=[['ensemble',"Vue d'ensemble"],['visites','Visites qualité'],['bons','Bons de réception']];
 const onglet=()=>{const h=location.hash.slice(1);return NAV.some(n=>n[0]===h)?h:'ensemble'};
-function render(){const o=onglet();$('#nav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${k===o?'on':''}">${l}</a>`).join('');$('#main').innerHTML=V[o]()}
+function render(){const o=onglet();$('#nav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${k===o?'on':''}">${l}</a>`).join('');$('#main').innerHTML=V[o]();majBadge()}
 async function recharger(){garde();PER=periode();setSt('Chargement…');try{await charger()}catch(e){setSt('Erreur : '+((e&&e.message)||e))}render()}
 addEventListener('hashchange',()=>{if(USER)render()});
 $('#main').addEventListener('click',e=>{const t=e.target;const b=t.closest('button');
@@ -297,6 +298,90 @@ $('#main').addEventListener('change',e=>{const t=e.target;
   if(t.id==='fdu'){F.du=t.value;recharger()}else if(t.id==='fau'){F.au=t.value;recharger()}
   else if(t.id==='fctrl'){F.ctrl=t.value;garde();render()}else if(t.id==='freal'){F.real=t.value;garde();render()}else if(t.id==='fpresta'){F.presta=t.value;garde();render()}});
 $('#main').addEventListener('input',e=>{if(e.target.id==='fsite'){F.site=e.target.value;garde();clearTimeout(render.t);render.t=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$('#fsite');if(i){i.focus();i.setSelectionRange(pos,pos)}},250)}});
+
+/* ===== Envois clients : rapports de visite qualité à valider par la direction avant envoi au client =====
+   Le contrôleur enregistre sa visite ; l'appli Visite qualité dépose la version client du rapport (même PDF, sans « Agents sur site »).
+   La direction vérifie le PDF, l'adresse du client et le message, puis envoie (depuis suivi.controle.qualite@, PDF joint) ou refuse. */
+const ENV={rows:[],mails:{},plan:{},loaded:false,busy:false,sub:'a_valider',open:null,q:''};
+const envKey=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\bAU BUREAU\b/g,'AB').replace(/\bBURGER KING\b/g,'BK').replace(/\bHIPPOPOTAMUS\b/g,'HIPPO').replace(/[^A-Z0-9]+/g,' ').trim();
+const envMailOk=s=>/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(s);
+const envSplit=s=>String(s||'').split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean);
+const MOIS_ENV=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const dLong=s=>{if(!s)return'';const[y,m,d]=String(s).slice(0,10).split('-').map(Number);return`${d} ${MOIS_ENV[m-1]} ${y}`};
+const envNote=n=>n==null?'–':String(Math.round(n*10)/10).replace('.',',');
+const envCol=s=>s==null?'#5d686c':s>=85?'#13703a':s>=65?'#8a5a00':'#b42318';
+async function chargerEnvois(){if(ENV.busy)return;ENV.busy=true;
+  try{const[a,b,c]=await Promise.all([
+      sb.from('visites_envois').select('*').order('date_visite',{ascending:false}).order('heure',{ascending:false}).limit(400),
+      sb.from('clients_mails').select('*'),
+      sb.from('planning_config').select('data').eq('id','main').maybeSingle()]);
+    if(a.error)throw a.error;
+    ENV.rows=a.data||[];ENV.mails={};(b.data||[]).forEach(m=>ENV.mails[m.restaurant_key]=m.emails);
+    ENV.plan={};((c.data&&c.data.data&&c.data.data.sites)||[]).forEach(s=>{if(s.email)ENV.plan[envKey(s.name)]=s.email});
+    ENV.loaded=true;ENV.err=''}
+  catch(e){ENV.err=(e&&e.message)||String(e)}
+  finally{ENV.busy=false;if(onglet()==='envois')render();majBadge()}}
+function majBadge(){const n=ENV.rows.filter(r=>r.statut==='a_valider').length;const e=$('#envN');if(e)e.textContent=n?` ${n}`:''}
+function envMails(r){const k=envKey(r.restaurant);if(ENV.mails[k])return ENV.mails[k];if(ENV.plan[k])return ENV.plan[k];
+  const hit=Object.keys(ENV.plan).find(p=>p&&(k.includes(p)||p.includes(k)));return hit?ENV.plan[hit]:''}
+const envSujet=r=>`Rapport de visite qualité – ${r.restaurant} – ${fr(r.date_visite)}`;
+const envMsg=r=>`Notre responsable qualité s'est rendu sur votre site ${r.restaurant} le ${dLong(r.date_visite)}${r.heure?' à '+r.heure.replace(':','h'):''} pour contrôler la qualité de nos prestations de nettoyage.\n\nVous trouverez ci-joint le rapport de cette visite.`;
+function envHtml(r,msg,avecNote){
+  const p=esc(msg).split(/\n{2,}/).map(x=>`<p style="margin:0 0 12px">${x.replace(/\n/g,'<br>')}</p>`).join('');
+  const td='padding:8px 10px;border-bottom:1px solid #e3eaef;';
+  const L=[['Site',r.restaurant],['Date de la visite',dLong(r.date_visite)+(r.heure?' à '+r.heure.replace(':','h'):'')],...(avecNote&&r.score!=null?[['Note qualité',`${envNote(r.score)} / 100${r.classement?' – '+r.classement:''}`]]:[])];
+  return `<div style="font-family:Arial,Helvetica,sans-serif;color:#0d2633;max-width:620px;font-size:15px;line-height:1.5"><div style="background:#0b4f6c;color:#ffffff;padding:16px 20px;border-radius:10px 10px 0 0"><div style="font-size:13px;opacity:.85">MADY PROCLEAN</div><div style="font-size:20px;font-weight:bold">Rapport de visite qualité</div></div><div style="padding:18px 20px;border:1px solid #d9e4eb;border-top:0;border-radius:0 0 10px 10px"><p style="margin:0 0 12px">Bonjour,</p>${p}<table style="border-collapse:collapse;width:100%;font-size:14px;margin:4px 0 14px">${L.map(([l,v])=>`<tr><td style="${td}color:#587180;width:40%">${esc(l)}</td><td style="${td}"><b>${esc(v)}</b></td></tr>`).join('')}</table><p style="margin:0 0 12px">Pour toute question sur ce rapport, il vous suffit de répondre à cet e-mail.</p><p style="margin:0">Cordialement,<br>L’équipe MADY PROCLEAN</p></div></div>`}
+V.envois=()=>{
+  if(!PROFIL||PROFIL.role!=='direction')return`<div class="card"><p>Cet onglet est réservé à la direction.</p></div>`;
+  if(!ENV.loaded){if(!ENV.busy&&!ENV.err)setTimeout(chargerEnvois,0);return ENV.err?`<div class="card"><p>Lecture impossible : ${esc(ENV.err)}</p><button class="btn" data-ea="recharger">Réessayer</button></div>`:`<div class="card"><p class="mut">Chargement des rapports…</p></div>`}
+  const cnt=k=>ENV.rows.filter(r=>r.statut===k).length;
+  const subs=[['a_valider','À valider'],['envoye','Envoyés'],['refuse','Non envoyés']];
+  const q=envKey(ENV.q);const L=ENV.rows.filter(r=>r.statut===ENV.sub&&(!q||envKey(r.restaurant+' '+(r.controleur||'')).includes(q)));
+  const intro={a_valider:"À chaque visite qualité enregistrée, la version client du rapport arrive ici : le même PDF que le vôtre, sans la partie « Agents sur site ». Vérifiez-le, puis envoyez-le au client ou choisissez de ne pas l'envoyer. Le mail part de suivi.controle.qualite@madyproclean.com avec le PDF joint.",envoye:'Rapports déjà envoyés aux clients.',refuse:'Rapports que la direction a choisi de ne pas envoyer. Ils peuvent être remis à valider.'}[ENV.sub];
+  return`<div class="tools"><h2 style="margin:0">Envois des rapports aux clients</h2><span class="sp"></span><button class="btn s" data-ea="recharger">Actualiser</button></div>
+   <div class="tools">${subs.map(([k,l])=>`<button class="chip${ENV.sub===k?' on':''}" data-ea="sub" data-k="${k}">${l} (${cnt(k)})</button>`).join('')}<span class="sp"></span><input id="eq" type="search" placeholder="Rechercher un site, un contrôleur…" value="${esc(ENV.q)}" style="min-width:240px"></div>
+   <p class="mut" style="margin:0 0 12px">${intro}</p>
+   ${L.length?L.map(envCarte).join(''):`<div class="card"><p class="mut">${ENV.sub==='a_valider'?'Aucun rapport en attente. Les nouvelles visites qualité apparaîtront ici automatiquement.':'Aucun rapport ici pour le moment.'}</p></div>`}`};
+function envCarte(r){const c=envCol(r.score==null?null:Number(r.score)),open=ENV.open===r.ref;
+  const st=r.statut==='envoye'?`<span class="tag t-ok">Envoyé le ${fr(r.decide_le)}${r.decide_par?' par '+esc(r.decide_par.split('@')[0]):''}</span>${r.modifie_apres_envoi?' <span class="tag t-warn">Visite modifiée après l’envoi</span>':''}${r.destinataires?` <span class="mut">À : ${esc(r.destinataires)}</span>`:''}`:r.statut==='refuse'?`<span class="tag t-bad">Non envoyé${r.decide_par?' · '+esc(r.decide_par.split('@')[0]):''}</span>`:'';
+  return`<div class="card" data-ref="${esc(r.ref)}"><div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+   <div style="width:56px;height:56px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:19px;flex:none;background:${c}1f;color:${c}">${r.score==null?'–':Math.round(r.score)}</div>
+   <div style="flex:1;min-width:200px"><h3 style="margin:0">${esc(r.restaurant)}</h3><div class="mut">${esc(dLong(r.date_visite))}${r.heure?' à '+esc(r.heure):''} · contrôleur : ${esc(r.controleur||'—')}${r.classement?' · '+esc(r.classement):''}</div>${st?`<div style="margin-top:6px">${st}</div>`:''}</div>
+   <div class="tools" style="margin:0"><button class="btn" data-ea="pdf">Voir le rapport client (PDF)</button>
+    ${r.statut==='a_valider'?`<button class="btn p" data-ea="ouvrir">${open?'Fermer':'Préparer l’envoi'}</button>`:r.statut==='envoye'?`<button class="btn" data-ea="ouvrir">${open?'Fermer':'Renvoyer'}</button>`:`<button class="btn" data-ea="remettre">Remettre à valider</button>`}</div></div>
+   ${open?envForm(r):''}</div>`}
+function envForm(r){const m=envMails(r);return`<form class="form" data-ef style="border-top:1px solid var(--line);margin-top:12px;padding-top:4px">
+   <label>Destinataires (client)<input name="to" value="${esc(m)}" placeholder="adresse@client.fr, autre@client.fr"></label>
+   <p class="mut" style="margin:4px 0 0">${m?'Adresse reprise du dernier envoi ou de l’appli Plannings : vérifiez-la.':'Aucune adresse connue pour ce site : saisissez celle du client. Elle sera retenue pour la prochaine fois.'}</p>
+   <div class="two"><label>Copie (facultatif)<input name="cc" placeholder="adresse en copie"></label><label>Objet<input name="subject" value="${esc(envSujet(r))}"></label></div>
+   <label>Message<textarea name="msg" style="min-height:110px">${esc(envMsg(r))}</textarea></label>
+   <label style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" name="score" style="min-height:0"${r.score!=null?' checked':''}> Indiquer la note qualité dans le mail</label>
+   <div class="tools" style="margin-top:12px"><button type="button" class="btn p" data-ea="envoyer">Valider et envoyer au client</button><button type="button" class="btn" data-ea="apercu">Aperçu du mail</button><span class="sp"></span>${r.statut==='a_valider'?'<button type="button" class="btn d" data-ea="refuser">Ne pas envoyer</button>':''}</div></form>`}
+function envVals(card){const f=card.querySelector('[data-ef]');return{to:envSplit(f.to.value),cc:envSplit(f.cc.value),subject:f.subject.value.trim(),msg:f.msg.value.trim(),score:f.score.checked}}
+async function envMaj(ref,patch,msg){const{error}=await sb.from('visites_envois').update({...patch,updated_at:new Date().toISOString()}).eq('ref',ref);if(error){toast('Erreur : '+error.message);return}ENV.open=null;toast(msg);await chargerEnvois()}
+$('#main').addEventListener('input',e=>{if(e.target.id==='eq'){ENV.q=e.target.value;clearTimeout(V.envois.t);V.envois.t=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$('#eq');if(i){i.focus();i.setSelectionRange(pos,pos)}},250)}});
+$('#main').addEventListener('click',async e=>{const b=e.target.closest('[data-ea]');if(!b)return;const a=b.dataset.ea;
+  if(a==='recharger'){ENV.loaded=false;ENV.err='';render();return}
+  if(a==='sub'){ENV.sub=b.dataset.k;ENV.open=null;render();return}
+  const card=b.closest('[data-ref]');const r=card&&ENV.rows.find(x=>x.ref===card.dataset.ref);if(!r)return;
+  if(a==='ouvrir'){ENV.open=ENV.open===r.ref?null:r.ref;render();return}
+  if(a==='pdf'){const w=window.open('','_blank');const{data,error}=await sb.storage.from('rapports-clients').createSignedUrl(r.pdf_path,600);if(error||!data){if(w)w.close();toast('Rapport introuvable');return}if(w)w.location=data.signedUrl;else location.href=data.signedUrl;return}
+  if(a==='apercu'){const v=envVals(card);ouvrir(`<h3>Aperçu du mail</h3><p class="mut">De : suivi.controle.qualite@madyproclean.com · À : ${esc(v.to.join(', ')||'—')}${v.cc.length?' · Cc : '+esc(v.cc.join(', ')):''}<br>Objet : ${esc(v.subject)} · Pièce jointe : rapport PDF</p><div style="border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;margin:10px 0">${envHtml(r,v.msg,v.score)}</div><div class="tools"><span class="sp"></span><button class="btn p" data-close>Fermer</button></div>`,true);return}
+  if(a==='refuser'){ask(`Ne pas envoyer le rapport de ${r.restaurant} (${fr(r.date_visite)}) ?`,()=>envMaj(r.ref,{statut:'refuse',decide_par:USER.email,decide_le:new Date().toISOString()},'Rapport non envoyé'),'Ne pas envoyer');return}
+  if(a==='remettre'){envMaj(r.ref,{statut:'a_valider',decide_par:null,decide_le:null},'Rapport remis à valider');return}
+  if(a==='envoyer'){const v=envVals(card);
+    if(!v.to.length||!v.to.every(envMailOk)||!v.cc.every(envMailOk)){toast('Vérifiez les adresses e-mail');return}
+    if(!v.subject||!v.msg){toast("L'objet et le message ne peuvent pas être vides");return}
+    ask(`Envoyer le rapport de ${r.restaurant} à ${v.to.join(', ')}${v.cc.length?' (copie : '+v.cc.join(', ')+')':''} ? Un mail envoyé ne peut pas être annulé.`,async()=>{
+      b.disabled=true;b.textContent='Envoi en cours…';
+      try{const{data:s}=await sb.auth.getSession();if(!s.session){toPortal();return}
+        const res=await fetch(`${SB}/functions/v1/visite-mail-client`,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+s.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({ref:r.ref,to:v.to,cc:v.cc,subject:v.subject,html:envHtml(r,v.msg,v.score)})});
+        const j=await res.json().catch(()=>({}));
+        if(!res.ok){toast({acces:'Envoi refusé : réservé à la direction.',contenu:'Adresses ou contenu invalides.',introuvable:'Rapport introuvable.',pdf_absent:'Le rapport PDF est absent.',pdf_illisible:'Le rapport PDF est illisible.',make:'Make a refusé l’envoi : réessayez dans un instant.',make_injoignable:'Make ne répond pas : vérifiez les « Envoyés » de suivi.controle.qualite@ avant de renvoyer.'}[j.error]||'Envoi impossible ('+(j.error||res.status)+')');b.disabled=false;b.textContent='Valider et envoyer au client';return}
+        ENV.open=null;toast('Rapport envoyé à '+v.to.join(', '));await chargerEnvois()}
+      catch(er){toast('Résultat incertain (connexion) : vérifiez les « Envoyés » de suivi.controle.qualite@ avant de renvoyer.');b.disabled=false;b.textContent='Valider et envoyer au client'}},'Envoyer');return}
+});
+
 $('#out').onclick=sortir;$('#lbtn').onclick=e=>{e.preventDefault();toPortal()};
 demarrer();
 
