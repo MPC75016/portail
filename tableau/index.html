@@ -284,7 +284,7 @@ function ficheVisite(v){const x=v.details||{};const L=[['Date',fr(v.date)+(v.heu
 function ficheBon(b){const L=[['Numéro',b.numero],['Date',fr(b.date_bon)+(b.horaires?' · '+b.horaires:'')],['Prestation',b.prestation],['Client',b.client],['Adresse',b.adresse],['Réalisé par',b.realise_par],['Réceptionné par',b.receptionnaire],['État',b.etat],['Détail',b.detail],['Observations',b.infos],['Photos',b.nb_photos],['Envoyé au client',b.mail_client?'Oui':'Non']].filter(([,x])=>x!==''&&x!=null);
   ouvrir(`<h3>Bon de réception ${esc(b.numero)}</h3><table>${L.map(([a,x])=>`<tr><th style="width:38%">${esc(a)}</th><td>${nl(x)}</td></tr>`).join('')}</table><p class="mut">Le bon signé (PDF) et les photos sont dans le Drive : BONS DE RECEPTION › ${esc(b.client||'')} – ${esc(String(b.date_bon).split('-').reverse().join('-'))}.</p><div class="tools" style="margin-top:12px"><button class="btn" data-close>Fermer</button></div>`)}
 
-const NAV=[['ensemble',"Vue d'ensemble"],['visites','Visites qualité'],['bons','Bons de réception']];
+const NAV=[['ensemble',"Vue d'ensemble"],['visites','Visites qualité'],['bons','Bons de réception'],['interventions','Interventions']];
 const onglet=()=>{const h=location.hash.slice(1);return NAV.some(n=>n[0]===h)?h:'ensemble'};
 function render(){const o=onglet();$('#nav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${k===o?'on':''}">${l}</a>`).join('');$('#main').innerHTML=V[o]();majBadge()}
 async function recharger(){garde();PER=periode();setSt('Chargement…');try{await charger()}catch(e){setSt('Erreur : '+((e&&e.message)||e))}render()}
@@ -382,6 +382,55 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('[data-ea
       catch(er){toast('Résultat incertain (connexion) : vérifiez les « Envoyés » de suivi.controle.qualite@ avant de renvoyer.');b.disabled=false;b.textContent='Valider et envoyer au client'}},'Envoyer');return}
 });
 
+
+/* ---------- Interventions (Notion, lues en direct) ---------- */
+const INT={jour:null,data:null,busy:false,err:null,pdf:false};
+const isoParis=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date());
+const isoPlus=(j,n)=>{const d=new Date(j+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const jLong=j=>{const d=new Date(j+'T12:00:00Z');return['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][d.getUTCDay()]+' '+dLong(j)};
+async function appelInt(corps){
+  if(APP.test&&window.__intStub)return window.__intStub(corps);
+  const{data:s}=await sb.auth.getSession();if(!s.session){toPortal();throw new Error('session expirée')}
+  const r=await fetch(`${SB}/functions/v1/rapport-interventions`,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+s.session.access_token,'Content-Type':'application/json'},body:JSON.stringify(corps)});
+  const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.erreur||('erreur '+r.status));return j}
+async function chargerInt(jour){INT.jour=jour||INT.jour||isoParis();INT.busy=true;INT.err=null;if(onglet()==='interventions')render();
+  try{INT.data=await appelInt({jour:INT.jour})}catch(e){INT.err=e.message||String(e);INT.data=null}
+  INT.busy=false;if(onglet()==='interventions')render()}
+async function pdfInt(){if(INT.pdf)return;INT.pdf=true;toast('Préparation du PDF…');
+  try{const j=await appelInt({jour:INT.jour,pdf:true});const b=Uint8Array.from(atob(j.fichier),c=>c.charCodeAt(0));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'application/pdf'}));a.download=j.nom||'Recap interventions.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+  catch(e){toast('PDF impossible : '+(e.message||e))}INT.pdf=false}
+const debInt=i=>{if(i.heure)return+i.heure.slice(0,2)*60+ +i.heure.slice(3,5);const m=(i.horaires||'').match(/(\d{1,2})\s*[hH:]\s*(\d{2})?/);return m?+m[1]*60+ +(m[2]||0):9999};
+const agInt=i=>i.agents.length?i.agents.join(', '):i.nbAgents?`${i.nbAgents} agent${i.nbAgents>1?'s':''} (noms non saisis)`:'Non renseigné';
+function tabInt(L,passe){if(!L.length)return'';
+  return`<table class="stack"><thead><tr><th>Horaires</th><th>Prestation</th><th>Client</th><th>Type</th><th>Agents</th><th>Superviseur</th><th>Statut</th></tr></thead><tbody>${L.map(i=>{
+    const st=i.traite?'<span class="tag t-ok">Traité</span>':passe?'<span class="tag t-warn">Non coché</span>':'<span class="tag">À venir</span>';
+    return`<tr><td data-l="Horaires">${esc(i.horaires||i.heure||'–')}</td><td data-l="Prestation"><b>${esc(i.presta)}</b>${i.lieu?`<br><span class="mut">${esc(i.lieu)}</span>`:''}</td><td data-l="Client">${esc(i.client||'–')}</td><td data-l="Type">${esc(i.types.join(', ')||'–')}</td><td data-l="Agents"${i.agents.length?'':' class="err"'}>${esc(agInt(i))}</td><td data-l="Superviseur">${esc(i.superviseur||'–')}</td><td data-l="Statut">${st}</td></tr>`}).join('')}</tbody></table>`}
+V.interventions=()=>{
+  if(!INT.jour)INT.jour=isoParis();
+  if(!INT.data&&!INT.busy&&!INT.err)setTimeout(()=>chargerInt(),0);
+  const auj=isoParis(),passe=INT.jour<=auj;
+  const outils=`<div class="card"><div class="tools" style="align-items:center;flex-wrap:wrap;gap:8px">
+    <button class="btn s" data-ia="prec">‹ Jour précédent</button><input type="date" id="intJour" value="${INT.jour}" style="padding:6px 8px;border:1px solid var(--line);border-radius:8px"><button class="btn s" data-ia="suiv">Jour suivant ›</button>
+    ${INT.jour!==auj?'<button class="btn s" data-ia="auj">Aujourd\'hui</button>':''}<button class="btn s" data-ia="maj">Actualiser</button><button class="btn s p" data-ia="pdf">Télécharger le PDF</button></div>
+    <p class="mut" style="margin:8px 0 0;font-size:13px">Lu en direct dans Notion (base « Planning d'interventions »). Le même récap part par mail chaque jour à 18 h.</p></div>`;
+  if(INT.err)return outils+`<div class="card"><p class="err">Lecture impossible : ${esc(INT.err)}</p><button class="btn" data-ia="maj">Réessayer</button></div>`;
+  if(!INT.data||INT.busy)return outils+`<div class="card"><p class="mut">Lecture de Notion…</p></div>`;
+  const tout=INT.data.liste.slice().sort((a,b)=>a.date.localeCompare(b.date)||debInt(a)-debInt(b));
+  const A=tout.filter(i=>i.date===INT.data.jour),Dm=tout.filter(i=>i.date===INT.data.demain);
+  const nbAg=L=>L.reduce((t,i)=>t+(i.agents.length||i.nbAgents||0),0),sans=tout.filter(i=>!i.agents.length).length,tr=A.filter(i=>i.traite).length;
+  const vide=!A.length?`<div class="card" style="border-left:4px solid var(--amber);background:var(--amberbg)"><b>Aucune intervention renseignée dans Notion pour ce jour.</b><br>${passe?"Est-ce normal, ou un oubli de saisie ? Si c'est un oubli, il faut la renseigner dans Notion.":'Rien de prévu pour le moment.'}</div>`:'';
+  return outils+vide+`<div class="kpis">
+    <div class="kpi"><b>${A.length}</b><span>${A.length>1?'interventions':'intervention'} le ${dLong(INT.data.jour)}</span></div>
+    <div class="kpi${passe&&tr<A.length?' alert':''}"><b>${tr} / ${A.length}</b><span>cochées « Traité »</span></div>
+    <div class="kpi"><b>${nbAg(A)}</b><span>agents mobilisés</span></div>
+    <div class="kpi"><b>${Dm.length}</b><span>${Dm.length>1?'interventions':'intervention'} le lendemain</span></div>
+    <div class="kpi${sans?' alert':''}"><b>${sans}</b><span>sans agent nommé</span></div></div>
+  <div class="card"><h3>${esc(jLong(INT.data.jour))}</h3>${A.length?tabInt(A,passe):'<p class="mut">Aucune intervention.</p>'}</div>
+  <div class="card"><h3>Lendemain – ${esc(jLong(INT.data.demain))}</h3>${Dm.length?tabInt(Dm,INT.data.demain<=auj):'<p class="mut">Aucune intervention prévue.</p>'}</div>`};
+$('#main').addEventListener('click',e=>{const b=e.target.closest('[data-ia]');if(!b)return;const a=b.dataset.ia;
+  if(a==='prec')chargerInt(isoPlus(INT.jour,-1));else if(a==='suiv')chargerInt(isoPlus(INT.jour,1));else if(a==='auj')chargerInt(isoParis());else if(a==='maj')chargerInt(INT.jour);else if(a==='pdf')pdfInt()});
+$('#main').addEventListener('change',e=>{if(e.target.id==='intJour'&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value))chargerInt(e.target.value)});
 $('#out').onclick=sortir;$('#lbtn').onclick=e=>{e.preventDefault();toPortal()};
 demarrer();
 
