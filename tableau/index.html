@@ -384,53 +384,70 @@ $('#main').addEventListener('click',async e=>{const b=e.target.closest('[data-ea
 
 
 /* ---------- Interventions (Notion, lues en direct) ---------- */
-const INT={jour:null,data:null,busy:false,err:null,pdf:false};
+const INT={du:null,au:null,data:null,busy:false,err:null,pdf:false};
 const isoParis=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date());
 const isoPlus=(j,n)=>{const d=new Date(j+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const jLong=j=>{const d=new Date(j+'T12:00:00Z');return['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][d.getUTCDay()]+' '+dLong(j)};
+const nbJours=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5)+1;
+function raccourci(k){const t=isoParis(),d=new Date(t+'T12:00:00Z'),dw=(d.getUTCDay()+6)%7;
+  if(k==='auj')return[t,isoPlus(t,1)];
+  if(k==='sem')return[isoPlus(t,-dw),isoPlus(t,6-dw)];
+  if(k==='semp')return[isoPlus(t,-dw-7),isoPlus(t,-dw-1)];
+  const y=d.getUTCFullYear(),m=d.getUTCMonth(),p=(Y,M)=>new Date(Date.UTC(Y,M,1)).toISOString().slice(0,10);
+  if(k==='mois')return[p(y,m),isoPlus(p(y,m+1),-1)];
+  if(k==='moisp')return[p(y,m-1),isoPlus(p(y,m),-1)]}
 async function appelInt(corps){
   if(APP.test&&window.__intStub)return window.__intStub(corps);
   const{data:s}=await sb.auth.getSession();if(!s.session){toPortal();throw new Error('session expirée')}
   const r=await fetch(`${SB}/functions/v1/rapport-interventions`,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+s.session.access_token,'Content-Type':'application/json'},body:JSON.stringify(corps)});
   const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.erreur||('erreur '+r.status));return j}
-async function chargerInt(jour){INT.jour=jour||INT.jour||isoParis();INT.busy=true;INT.err=null;if(onglet()==='interventions')render();
-  try{INT.data=await appelInt({jour:INT.jour})}catch(e){INT.err=e.message||String(e);INT.data=null}
+async function chargerInt(du,au){
+  if(du){if(au&&au<du)[du,au]=[au,du];INT.du=du;INT.au=au||du}
+  if(!INT.du){[INT.du,INT.au]=raccourci('auj')}
+  if(nbJours(INT.du,INT.au)>366){toast('Période trop longue : 1 an maximum');return}
+  INT.busy=true;INT.err=null;if(onglet()==='interventions')render();
+  try{INT.data=await appelInt({du:INT.du,au:INT.au})}catch(e){INT.err=e.message||String(e);INT.data=null}
   INT.busy=false;if(onglet()==='interventions')render()}
 async function pdfInt(){if(INT.pdf)return;INT.pdf=true;toast('Préparation du PDF…');
-  try{const j=await appelInt({jour:INT.jour,pdf:true});const b=Uint8Array.from(atob(j.fichier),c=>c.charCodeAt(0));
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'application/pdf'}));a.download=j.nom||'Recap interventions.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+  try{const j=await appelInt({du:INT.du,au:INT.au,pdf:true});const b=Uint8Array.from(atob(j.fichier),c=>c.charCodeAt(0));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'application/pdf'}));a.download=j.nom||'Interventions.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
   catch(e){toast('PDF impossible : '+(e.message||e))}INT.pdf=false}
 const debInt=i=>{if(i.heure)return+i.heure.slice(0,2)*60+ +i.heure.slice(3,5);const m=(i.horaires||'').match(/(\d{1,2})\s*[hH:]\s*(\d{2})?/);return m?+m[1]*60+ +(m[2]||0):9999};
 const agInt=i=>i.agents.length?i.agents.join(', '):i.nbAgents?`${i.nbAgents} agent${i.nbAgents>1?'s':''} (noms non saisis)`:'Non renseigné';
-function tabInt(L,passe){if(!L.length)return'';
+function tabInt(L,passe){
   return`<table class="stack"><thead><tr><th>Horaires</th><th>Prestation</th><th>Client</th><th>Type</th><th>Agents</th><th>Superviseur</th><th>Statut</th></tr></thead><tbody>${L.map(i=>{
     const st=i.traite?'<span class="tag t-ok">Traité</span>':passe?'<span class="tag t-warn">Non coché</span>':'<span class="tag">À venir</span>';
     return`<tr><td data-l="Horaires">${esc(i.horaires||i.heure||'–')}</td><td data-l="Prestation"><b>${esc(i.presta)}</b>${i.lieu?`<br><span class="mut">${esc(i.lieu)}</span>`:''}</td><td data-l="Client">${esc(i.client||'–')}</td><td data-l="Type">${esc(i.types.join(', ')||'–')}</td><td data-l="Agents"${i.agents.length?'':' class="err"'}>${esc(agInt(i))}</td><td data-l="Superviseur">${esc(i.superviseur||'–')}</td><td data-l="Statut">${st}</td></tr>`}).join('')}</tbody></table>`}
 V.interventions=()=>{
-  if(!INT.jour)INT.jour=isoParis();
+  if(!INT.du)[INT.du,INT.au]=raccourci('auj');
   if(!INT.data&&!INT.busy&&!INT.err)setTimeout(()=>chargerInt(),0);
-  const auj=isoParis(),passe=INT.jour<=auj;
+  const auj=isoParis(),RC=[['auj',"Aujourd'hui + demain"],['sem','Cette semaine'],['semp','Semaine dernière'],['mois','Ce mois'],['moisp','Mois dernier']];
+  const actif=k=>{const[a,b]=raccourci(k);return a===INT.du&&b===INT.au};
+  const inp='padding:6px 8px;border:1px solid var(--line);border-radius:8px';
   const outils=`<div class="card"><div class="tools" style="align-items:center;flex-wrap:wrap;gap:8px">
-    <button class="btn s" data-ia="prec">‹ Jour précédent</button><input type="date" id="intJour" value="${INT.jour}" style="padding:6px 8px;border:1px solid var(--line);border-radius:8px"><button class="btn s" data-ia="suiv">Jour suivant ›</button>
-    ${INT.jour!==auj?'<button class="btn s" data-ia="auj">Aujourd\'hui</button>':''}<button class="btn s" data-ia="maj">Actualiser</button><button class="btn s p" data-ia="pdf">Télécharger le PDF</button></div>
-    <p class="mut" style="margin:8px 0 0;font-size:13px">Lu en direct dans Notion (base « Planning d'interventions »). Le même récap part par mail chaque jour à 18 h.</p></div>`;
+    <label>Du <input type="date" id="intDu" value="${INT.du}" style="${inp}"></label><label>au <input type="date" id="intAu" value="${INT.au}" style="${inp}"></label>
+    <button class="btn s" data-ia="maj">Actualiser</button><button class="btn s p" data-ia="pdf">Télécharger le PDF</button></div>
+    <div class="tools" style="flex-wrap:wrap;gap:6px;margin-top:8px">${RC.map(([k,l])=>`<button class="btn s${actif(k)?' p':''}" data-ir="${k}">${l}</button>`).join('')}</div>
+    <p class="mut" style="margin:8px 0 0;font-size:13px">Lu en direct dans Notion (base « Planning d'interventions »). Le récap du jour part aussi par mail chaque jour à 18 h.</p></div>`;
   if(INT.err)return outils+`<div class="card"><p class="err">Lecture impossible : ${esc(INT.err)}</p><button class="btn" data-ia="maj">Réessayer</button></div>`;
   if(!INT.data||INT.busy)return outils+`<div class="card"><p class="mut">Lecture de Notion…</p></div>`;
   const tout=INT.data.liste.slice().sort((a,b)=>a.date.localeCompare(b.date)||debInt(a)-debInt(b));
-  const A=tout.filter(i=>i.date===INT.data.jour),Dm=tout.filter(i=>i.date===INT.data.demain);
-  const nbAg=L=>L.reduce((t,i)=>t+(i.agents.length||i.nbAgents||0),0),sans=tout.filter(i=>!i.agents.length).length,tr=A.filter(i=>i.traite).length;
-  const vide=!A.length?`<div class="card" style="border-left:4px solid var(--amber);background:var(--amberbg)"><b>Aucune intervention renseignée dans Notion pour ce jour.</b><br>${passe?"Est-ce normal, ou un oubli de saisie ? Si c'est un oubli, il faut la renseigner dans Notion.":'Rien de prévu pour le moment.'}</div>`:'';
-  return outils+vide+`<div class="kpis">
-    <div class="kpi"><b>${A.length}</b><span>${A.length>1?'interventions':'intervention'} le ${dLong(INT.data.jour)}</span></div>
-    <div class="kpi${passe&&tr<A.length?' alert':''}"><b>${tr} / ${A.length}</b><span>cochées « Traité »</span></div>
-    <div class="kpi"><b>${nbAg(A)}</b><span>agents mobilisés</span></div>
-    <div class="kpi"><b>${Dm.length}</b><span>${Dm.length>1?'interventions':'intervention'} le lendemain</span></div>
+  const jours=[];for(let j=INT.data.du;j<=INT.data.au;j=isoPlus(j,1))jours.push(j);
+  const passes=tout.filter(i=>i.date<=auj),tr=passes.filter(i=>i.traite).length,sans=tout.filter(i=>!i.agents.length).length;
+  const vides=jours.filter(j=>j<=auj&&!tout.some(i=>i.date===j));
+  const un=jours.length===1;
+  const alerte=vides.length?`<div class="card" style="border-left:4px solid var(--amber);background:var(--amberbg)"><b>${vides.length>1?vides.length+' jours passés':'1 jour passé'} sans intervention renseignée dans Notion</b>${vides.length<=10?' : '+vides.map(j=>esc(jLong(j))).join(', '):''}.<br>Est-ce normal, ou un oubli de saisie ? Si c'est un oubli, il faut les renseigner dans Notion.</div>`:'';
+  return outils+alerte+`<div class="kpis">
+    <div class="kpi"><b>${tout.length}</b><span>${tout.length>1?'interventions':'intervention'} ${un?'ce jour':'sur la période'}</span></div>
+    <div class="kpi${tr<passes.length?' alert':''}"><b>${tr} / ${passes.length}</b><span>passées cochées « Traité »</span></div>
+    <div class="kpi"><b>${tout.reduce((t,i)=>t+(i.agents.length||i.nbAgents||0),0)}</b><span>agents mobilisés${un?'':' (cumul)'}</span></div>
+    <div class="kpi"><b>${new Set(tout.map(i=>i.date)).size} / ${jours.length}</b><span>jours avec intervention</span></div>
     <div class="kpi${sans?' alert':''}"><b>${sans}</b><span>sans agent nommé</span></div></div>
-  <div class="card"><h3>${esc(jLong(INT.data.jour))}</h3>${A.length?tabInt(A,passe):'<p class="mut">Aucune intervention.</p>'}</div>
-  <div class="card"><h3>Lendemain – ${esc(jLong(INT.data.demain))}</h3>${Dm.length?tabInt(Dm,INT.data.demain<=auj):'<p class="mut">Aucune intervention prévue.</p>'}</div>`};
-$('#main').addEventListener('click',e=>{const b=e.target.closest('[data-ia]');if(!b)return;const a=b.dataset.ia;
-  if(a==='prec')chargerInt(isoPlus(INT.jour,-1));else if(a==='suiv')chargerInt(isoPlus(INT.jour,1));else if(a==='auj')chargerInt(isoParis());else if(a==='maj')chargerInt(INT.jour);else if(a==='pdf')pdfInt()});
-$('#main').addEventListener('change',e=>{if(e.target.id==='intJour'&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value))chargerInt(e.target.value)});
+  ${tout.length?jours.filter(j=>tout.some(i=>i.date===j)).map(j=>{const L=tout.filter(i=>i.date===j);return`<div class="card"><h3>${esc(jLong(j))}${j===auj?' <span class="tag t-info">aujourd\'hui</span>':''} <span class="mut" style="font-weight:400;font-size:14px">– ${L.length} intervention${L.length>1?'s':''}</span></h3>${tabInt(L,j<=auj)}</div>`}).join(''):'<div class="card"><p class="mut">Aucune intervention sur cette période.</p></div>'}`};
+$('#main').addEventListener('click',e=>{const r=e.target.closest('[data-ir]');if(r){const[a,b]=raccourci(r.dataset.ir);chargerInt(a,b);return}
+  const b=e.target.closest('[data-ia]');if(!b)return;const a=b.dataset.ia;if(a==='maj')chargerInt();else if(a==='pdf')pdfInt()});
+$('#main').addEventListener('change',e=>{if(e.target.id!=='intDu'&&e.target.id!=='intAu')return;const du=$('#intDu').value,au=$('#intAu').value;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(du)&&/^\d{4}-\d{2}-\d{2}$/.test(au))chargerInt(du,au)});
 $('#out').onclick=sortir;$('#lbtn').onclick=e=>{e.preventDefault();toPortal()};
 demarrer();
 
