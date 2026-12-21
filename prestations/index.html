@@ -72,7 +72,7 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:#f5f8f8}
   .stack td::before{content:attr(data-l);flex:0 0 7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack td.n{justify-content:flex-start;text-align:left}
   .mv tr{display:flex;flex-wrap:wrap;gap:2px 10px;padding:8px 0}.mv td{padding:0}.mv td::before{display:none}.mv td[data-l=Date],.mv td[data-l=Type],.mv td[data-l=Par]{color:var(--mute);font-size:13px}.mv td[data-l=Article]{flex-basis:100%;order:-1}.mv td:last-child{margin-left:auto}
   .hin .who{display:none}main{padding:14px 10px 80px}}
-@media print{header,nav,.tools,.noprint,#st,.toast{display:none!important}body{background:#fff}main{padding:0;max-width:none}.card{border:0;padding:0}}
+@media print{@page{margin:0}body{margin:0!important;padding:12mm!important;box-decoration-break:clone;-webkit-box-decoration-break:clone}header,nav,.tools,.noprint,#st,.toast{display:none!important}body{background:#fff}main{padding:0;max-width:none}.card{border:0;padding:0}}
 .form label>input[type=checkbox],.form label>input[type=radio]{display:inline-block;width:auto;margin:0;flex:0 0 auto}
 </style></head><body>
 <header><div class="hin"><a href="../" title="Portail"><img src="../logo.jpg" alt="MADY PROCLEAN"></a><span class="t">Contrats de prestation</span><span class="sp"></span><span class="who"><span id="who"></span><br><span id="st"></span></span><button class="btn s" id="out">Sortir</button></div><nav class="tabs" id="nav"></nav></header>
@@ -592,7 +592,7 @@ function ouvrirFiche(cid,sid){const c=get('contrat',cid);if(!c)return;const id=f
   const dp=b.querySelector('#fiDepub');if(dp)dp.onclick=()=>ask('Retirer le lien ? L\'ancien lien et le QR code ne fonctionneront plus.',async()=>{if(!APP.test)await sb.from('presta_fiches_pub').delete().eq('token',f.token);delete f.token;delete f.publieLe;put('fiche',f);render();toast('Lien retiré')})}
 
 /* ---------- Impressions (PDF via « Enregistrer en PDF ») ---------- */
-const PRINT_CSS=`@page{size:A4;margin:16mm 16mm 18mm}*{box-sizing:border-box}body{font:10.5pt/1.5 "Segoe UI",Roboto,Arial,sans-serif;color:#111;margin:0}
+const PRINT_CSS=`@page{size:A4;margin:0}*{box-sizing:border-box}body{font:10.5pt/1.5 "Segoe UI",Roboto,Arial,sans-serif;color:#111;margin:0;padding:16mm 16mm 18mm;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 h1{font-size:17pt;margin:0 0 4px;color:#0b5d63}h2{font-size:12pt;margin:16px 0 6px;color:#0b5d63;break-after:avoid}h3{font-size:11pt;margin:12px 0 4px;break-after:avoid}
 p{margin:0 0 6px}table{width:100%;border-collapse:collapse;margin:4px 0 8px}th,td{border:1px solid #c9d2d3;padding:5px 7px;text-align:left;vertical-align:top;font-size:9.5pt}th{background:#e6f1f1}
 .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid #0b5d63;padding-bottom:10px;margin-bottom:14px}.hd img{width:70px;height:70px;object-fit:contain}
