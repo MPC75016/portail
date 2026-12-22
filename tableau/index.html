@@ -423,20 +423,48 @@ function manquesI(i){const auj=isoParis(),m=[];
   if(!i.client)m.push('client');if(!i.agents.length)m.push(i.nbAgents>1?`noms des ${i.nbAgents} agents`:i.nbAgents===1?"nom de l'agent":'agents');if(!i.superviseur)m.push('superviseur');if(!i.horaires&&!i.heure)m.push('horaires');
   if(i.date<auj&&!i.traite)m.push('case « Traité » à cocher');else if(i.date<auj&&i.traite&&!i.direction)m.push('validation « ✅ Direction »');return m}
 const manquesInt=L=>L.map(i=>({i,m:manquesI(i)})).filter(x=>x.m.length).sort((a,b)=>a.i.date.localeCompare(b.i.date)||debInt(a.i)-debInt(b.i));
-function relanceInt(){if(!INT.data)return;const L=manquesInt(INT.data.liste);
-  if(!L.length){toast('Aucune information manquante sur cette période');return}
-  const per=INT.data.du===INT.data.au?`du ${dLong(INT.data.du)}`:`du ${dLong(INT.data.du)} au ${dLong(INT.data.au)}`;
+// relance : 1) choisir les interventions (dates, client, superviseur, info manquante)  2) relire le message  3) envoyer (PDF + Excel joints)
+const RL={du:'',au:'',liste:[],cl:'',sup:'',typ:'',off:new Set(),busy:false,err:''};
+const TYPES_M=[['agents','Agents (noms)',m=>/agent/.test(m)],['superviseur','Superviseur',m=>m==='superviseur'],['horaires','Horaires',m=>m==='horaires'],['client','Client',m=>m==='client'],['traite','Case « Traité »',m=>/Traité/.test(m)],['direction','Validation direction',m=>/Direction/.test(m)]];
+function relanceInt(){if(!INT.data)return;Object.assign(RL,{du:INT.data.du,au:INT.data.au,liste:INT.data.liste,cl:'',sup:'',typ:'',off:new Set(),busy:false,err:''});rlChoix()}
+const rlFiltres=()=>manquesInt(RL.liste).filter(x=>(!RL.cl||x.i.client===RL.cl)&&(!RL.sup||(RL.sup==='(aucun)'?!x.i.superviseur:x.i.superviseur===RL.sup))&&(!RL.typ||x.m.some(TYPES_M.find(t=>t[0]===RL.typ)[2])));
+const rlCle=i=>i.url||(i.date+'|'+i.presta+'|'+i.horaires);
+function rlChoix(){const tous=manquesInt(RL.liste),L=rlFiltres(),pris=L.filter(x=>!RL.off.has(rlCle(x.i)));
+  const opt=(arr,v)=>arr.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('');
+  const clients=[...new Set(tous.map(x=>x.i.client).filter(Boolean))].sort(),sups=[...new Set(tous.map(x=>x.i.superviseur).filter(Boolean))].sort();
+  const inp='padding:6px 8px;border:1px solid var(--line);border-radius:8px';
+  const b=ouvrir(`<h3>Relance des informations manquantes – choisir les interventions</h3>
+   <div class="tools" style="flex-wrap:wrap;gap:8px;align-items:end">
+    <label>Du <input type="date" id="rlDu" value="${RL.du}" style="${inp}"></label><label>au <input type="date" id="rlAu" value="${RL.au}" style="${inp}"></label>
+    <label>Client <select id="rlCl" style="${inp}"><option value="">Tous</option>${opt(clients,RL.cl)}</select></label>
+    <label>Superviseur <select id="rlSup" style="${inp}"><option value="">Tous</option>${opt(sups,RL.sup)}<option ${RL.sup==='(aucun)'?'selected':''} value="(aucun)">Sans superviseur</option></select></label>
+    <label>Il manque <select id="rlTyp" style="${inp}"><option value="">Tout</option>${TYPES_M.map(t=>`<option value="${t[0]}" ${RL.typ===t[0]?'selected':''}>${esc(t[1])}</option>`).join('')}</select></label></div>
+   ${RL.busy?'<p class="mut">Lecture de Notion…</p>':RL.err?`<p class="err">${esc(RL.err)}</p>`:`
+   <div class="tools" style="margin:10px 0 6px;gap:8px;align-items:center"><button class="btn s" id="rlAll">Tout cocher</button><button class="btn s" id="rlNone">Tout décocher</button><span class="mut">${pris.length} cochée(s) sur ${L.length} affichée(s)${L.length<tous.length?` · ${tous.length} au total sur la période`:''}</span></div>
+   <div style="max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:8px">${L.length?`<table class="stack" style="margin:0"><thead><tr><th></th><th>Date</th><th>Prestation / client</th><th>Superviseur</th><th>Il manque</th></tr></thead><tbody>${L.map(x=>`<tr><td><input type="checkbox" data-rl="${esc(rlCle(x.i))}" ${RL.off.has(rlCle(x.i))?'':'checked'} style="min-height:auto" aria-label="Inclure"></td><td data-l="Date">${esc(jLong(x.i.date))}${x.i.horaires?`<br><span class="mut">${esc(x.i.horaires)}</span>`:''}</td><td data-l="Prestation"><b>${esc(x.i.presta)}</b>${x.i.client?`<br><span class="mut">${esc(x.i.client)}</span>`:''}</td><td data-l="Superviseur">${esc(x.i.superviseur||'–')}</td><td data-l="Il manque" class="err">${esc(x.m.join(', '))}</td></tr>`).join('')}</tbody></table>`:'<p class="mut" style="padding:10px">Aucune intervention avec des informations manquantes pour ces critères.</p>'}</div>`}
+   <div class="tools" style="margin-top:12px"><button class="btn p" id="rlNext" ${pris.length&&!RL.busy?'':'disabled'}>Rédiger la relance (${pris.length})</button><button class="btn" data-close>Annuler</button></div>`,true);
+  const recharger=async()=>{const du=b.querySelector('#rlDu').value,au=b.querySelector('#rlAu').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(du)||!/^\d{4}-\d{2}-\d{2}$/.test(au))return;
+    RL.du=du<=au?du:au;RL.au=du<=au?au:du;RL.busy=true;RL.err='';rlChoix();try{RL.liste=(await appelInt({du:RL.du,au:RL.au})).liste}catch(e){RL.err='Lecture impossible : '+(e.message||e);RL.liste=[]}RL.busy=false;rlChoix()};
+  b.querySelector('#rlDu').onchange=recharger;b.querySelector('#rlAu').onchange=recharger;
+  b.querySelector('#rlCl').onchange=e=>{RL.cl=e.target.value;rlChoix()};b.querySelector('#rlSup').onchange=e=>{RL.sup=e.target.value;rlChoix()};b.querySelector('#rlTyp').onchange=e=>{RL.typ=e.target.value;rlChoix()};
+  b.querySelectorAll('[data-rl]').forEach(c=>c.onchange=()=>{c.checked?RL.off.delete(c.dataset.rl):RL.off.add(c.dataset.rl);rlChoix()});
+  b.querySelector('#rlAll')?.addEventListener('click',()=>{L.forEach(x=>RL.off.delete(rlCle(x.i)));rlChoix()});
+  b.querySelector('#rlNone')?.addEventListener('click',()=>{L.forEach(x=>RL.off.add(rlCle(x.i)));rlChoix()});
+  b.querySelector('#rlNext').onclick=()=>rlRediger(pris)}
+function rlRediger(L){
+  const ds=L.map(x=>x.i.date).sort(),per=ds[0]===ds[ds.length-1]?`du ${dLong(ds[0])}`:`du ${dLong(ds[0])} au ${dLong(ds[ds.length-1])}`;
   const ligne=x=>`- ${jLong(x.i.date)}${x.i.horaires?' ('+x.i.horaires+')':''} · ${x.i.presta}${x.i.client?' · '+x.i.client:''}${x.i.superviseur?' · sup. '+x.i.superviseur:''}\n   Manque : ${x.m.join(', ')}`;
-  const texte=`Bonjour,\n\nIl manque des informations dans Notion (base « Planning d'interventions ») sur ${L.length>1?L.length+' interventions':'une intervention'} ${per} :\n\n${L.map(ligne).join('\n\n')}\n\nMerci de les compléter dans Notion dès que possible : elles servent au suivi qualité, à la paie et à la facturation.\n\nBonne journée,\n${PROFIL?.nom||(USER?.email||'').split('@')[0]}`;
-  const b=ouvrir(`<h3>Relance des informations manquantes</h3><p class="mut" style="margin-top:0">Envoyée depuis suivi.controle.qualite@madyproclean.com à <b>Mohamed Coulibaly</b>, avec <b>Mohamed Tounkara</b> en copie. Vous pouvez modifier le texte avant l'envoi.<br>Pièces jointes, préparées au moment de l'envoi à partir de Notion : un <b>PDF</b> des interventions et de ce qui leur manque, et un <b>fichier Excel à compléter</b> (colonnes jaunes).</p>
+  const texte=`Bonjour,\n\nIl manque des informations dans Notion (base « Planning d'interventions ») sur ${L.length>1?L.length+' interventions':'une intervention'} ${per} :\n\n${L.map(ligne).join('\n\n')}\n\nVous trouverez en pièces jointes le récapitulatif en PDF et un fichier Excel à compléter (colonnes jaunes) si vous préférez le renvoyer rempli.\n\nMerci de les compléter dans Notion dès que possible : elles servent au suivi qualité, à la paie et à la facturation.\n\nBonne journée,\n${PROFIL?.nom||(USER?.email||'').split('@')[0]}`;
+  const b=ouvrir(`<h3>Relance des informations manquantes</h3><p class="mut" style="margin-top:0">Envoyée depuis suivi.controle.qualite@madyproclean.com à <b>Mohamed Coulibaly</b>, avec <b>Mohamed Tounkara</b> en copie. Vous pouvez modifier le texte avant l'envoi.<br>Pièces jointes, préparées au moment de l'envoi à partir de Notion pour les ${L.length} intervention(s) choisie(s) : un <b>PDF</b> et un <b>fichier Excel à compléter</b> (colonnes jaunes).</p>
     <label style="display:block;font-weight:600;margin:8px 0 4px">Objet</label><input id="rlSuj" style="width:100%" value="${esc(`Interventions : informations manquantes dans Notion (${L.length})`)}">
     <label style="display:block;font-weight:600;margin:10px 0 4px">Message</label><textarea id="rlTxt" style="width:100%;min-height:300px;font:14px/1.45 inherit">${esc(texte)}</textarea>
-    <p id="rlErr" class="err"></p><div class="tools"><button class="btn p" id="rlGo">Envoyer la relance</button><button class="btn" id="rlTest">M'envoyer un test</button><button class="btn" data-close>Annuler</button></div>`,true);
+    <p id="rlErr" class="err"></p><div class="tools"><button class="btn p" id="rlGo">Envoyer la relance</button><button class="btn" id="rlTest">M'envoyer un test</button><button class="btn" id="rlBack">‹ Modifier la sélection</button><button class="btn" data-close>Annuler</button></div>`,true);
+  const urls=L.map(x=>x.i.url).filter(Boolean),du=ds[0],au=ds[ds.length-1];
   const envoyer=async(ev,test)=>{const bt=ev.currentTarget,lib=bt.textContent;bt.disabled=true;bt.textContent='Préparation du PDF et de l\'Excel…';
-    try{const r=await appelInt({relance:{sujet:b.querySelector('#rlSuj').value,texte:b.querySelector('#rlTxt').value,du:INT.data.du,au:INT.data.au,test}});
+    try{await appelInt({relance:{sujet:b.querySelector('#rlSuj').value,texte:b.querySelector('#rlTxt').value,du,au,urls:urls.length===L.length?urls:undefined,test}});
       if(test){bt.disabled=false;bt.textContent=lib;toast('Test envoyé à votre adresse ('+(USER?.email||'')+')')}else{fermer();toast('Relance envoyée à Mohamed Coulibaly (copie Mohamed Tounkara), avec le PDF et l\'Excel')}}
     catch(e){b.querySelector('#rlErr').textContent='Envoi impossible : '+(e.message||e);bt.disabled=false;bt.textContent=lib}};
-  b.querySelector('#rlGo').onclick=ev=>envoyer(ev,false);b.querySelector('#rlTest').onclick=ev=>envoyer(ev,true)}
+  b.querySelector('#rlGo').onclick=ev=>envoyer(ev,false);b.querySelector('#rlTest').onclick=ev=>envoyer(ev,true);b.querySelector('#rlBack').onclick=()=>rlChoix()}
 V.interventions=()=>{
   if(!INT.du)[INT.du,INT.au]=raccourci('auj');
   if(!INT.data&&!INT.busy&&!INT.err)setTimeout(()=>chargerInt(),0);
