@@ -418,6 +418,23 @@ function tabInt(L,passe){
   return`<table class="stack"><thead><tr><th>Horaires</th><th>Prestation</th><th>Client</th><th>Type</th><th>Agents</th><th>Superviseur</th><th>Statut</th></tr></thead><tbody>${L.map(i=>{
     const st=i.traite?'<span class="tag t-ok">Traité</span>':passe?'<span class="tag t-warn">Non coché</span>':'<span class="tag">À venir</span>';
     return`<tr><td data-l="Horaires">${esc(i.horaires||i.heure||'–')}</td><td data-l="Prestation"><b>${esc(i.presta)}</b>${i.lieu?`<br><span class="mut">${esc(i.lieu)}</span>`:''}</td><td data-l="Client">${esc(i.client||'–')}</td><td data-l="Type">${esc(i.types.join(', ')||'–')}</td><td data-l="Agents"${i.agents.length?'':' class="err"'}>${esc(agInt(i))}</td><td data-l="Superviseur">${esc(i.superviseur||'–')}</td><td data-l="Statut">${st}</td></tr>`}).join('')}</tbody></table>`}
+// informations manquantes d'une intervention (Notion)
+function manquesI(i){const auj=isoParis(),m=[];
+  if(!i.client)m.push('client');if(!i.agents.length)m.push(i.nbAgents>1?`noms des ${i.nbAgents} agents`:i.nbAgents===1?"nom de l'agent":'agents');if(!i.superviseur)m.push('superviseur');if(!i.horaires&&!i.heure)m.push('horaires');
+  if(i.date<auj&&!i.traite)m.push('case « Traité » à cocher');else if(i.date<auj&&i.traite&&!i.direction)m.push('validation « ✅ Direction »');return m}
+const manquesInt=L=>L.map(i=>({i,m:manquesI(i)})).filter(x=>x.m.length).sort((a,b)=>a.i.date.localeCompare(b.i.date)||debInt(a.i)-debInt(b.i));
+function relanceInt(){if(!INT.data)return;const L=manquesInt(INT.data.liste);
+  if(!L.length){toast('Aucune information manquante sur cette période');return}
+  const per=INT.data.du===INT.data.au?`du ${dLong(INT.data.du)}`:`du ${dLong(INT.data.du)} au ${dLong(INT.data.au)}`;
+  const ligne=x=>`- ${jLong(x.i.date)}${x.i.horaires?' ('+x.i.horaires+')':''} · ${x.i.presta}${x.i.client?' · '+x.i.client:''}${x.i.superviseur?' · sup. '+x.i.superviseur:''}\n   Manque : ${x.m.join(', ')}`;
+  const texte=`Bonjour,\n\nIl manque des informations dans Notion (base « Planning d'interventions ») sur ${L.length>1?L.length+' interventions':'une intervention'} ${per} :\n\n${L.map(ligne).join('\n\n')}\n\nMerci de les compléter dans Notion dès que possible : elles servent au suivi qualité, à la paie et à la facturation.\n\nBonne journée,\n${PROFIL?.nom||(USER?.email||'').split('@')[0]}`;
+  const b=ouvrir(`<h3>Relance des informations manquantes</h3><p class="mut" style="margin-top:0">Envoyée depuis suivi.controle.qualite@madyproclean.com à <b>Mohamed Coulibaly</b>, avec <b>Mohamed Tounkara</b> en copie. Vous pouvez modifier le texte avant l'envoi.</p>
+    <label style="display:block;font-weight:600;margin:8px 0 4px">Objet</label><input id="rlSuj" style="width:100%" value="${esc(`Interventions : informations manquantes dans Notion (${L.length})`)}">
+    <label style="display:block;font-weight:600;margin:10px 0 4px">Message</label><textarea id="rlTxt" style="width:100%;min-height:300px;font:14px/1.45 inherit">${esc(texte)}</textarea>
+    <p id="rlErr" class="err"></p><div class="tools"><button class="btn p" id="rlGo">Envoyer la relance</button><button class="btn" data-close>Annuler</button></div>`,true);
+  b.querySelector('#rlGo').onclick=async ev=>{const bt=ev.currentTarget;bt.disabled=true;bt.textContent='Envoi…';
+    try{await appelInt({relance:{sujet:b.querySelector('#rlSuj').value,texte:b.querySelector('#rlTxt').value}});fermer();toast('Relance envoyée à Mohamed Coulibaly (copie Mohamed Tounkara)')}
+    catch(e){b.querySelector('#rlErr').textContent='Envoi impossible : '+(e.message||e);bt.disabled=false;bt.textContent='Envoyer la relance'}}}
 V.interventions=()=>{
   if(!INT.du)[INT.du,INT.au]=raccourci('auj');
   if(!INT.data&&!INT.busy&&!INT.err)setTimeout(()=>chargerInt(),0);
@@ -426,7 +443,7 @@ V.interventions=()=>{
   const inp='padding:6px 8px;border:1px solid var(--line);border-radius:8px';
   const outils=`<div class="card"><div class="tools" style="align-items:center;flex-wrap:wrap;gap:8px">
     <label>Du <input type="date" id="intDu" value="${INT.du}" style="${inp}"></label><label>au <input type="date" id="intAu" value="${INT.au}" style="${inp}"></label>
-    <button class="btn s" data-ia="maj">Actualiser</button><button class="btn s p" data-ia="pdf">Télécharger le PDF</button></div>
+    <button class="btn s" data-ia="maj">Actualiser</button><button class="btn s p" data-ia="pdf">Télécharger le PDF</button><button class="btn s" data-ia="relance">Relancer les infos manquantes${INT.data?` (${manquesInt(INT.data.liste).length})`:''}</button></div>
     <div class="tools" style="flex-wrap:wrap;gap:6px;margin-top:8px">${RC.map(([k,l])=>`<button class="btn s${actif(k)?' p':''}" data-ir="${k}">${l}</button>`).join('')}</div>
     <p class="mut" style="margin:8px 0 0;font-size:13px">Lu en direct dans Notion (base « Planning d'interventions »). Le récap du jour part aussi par mail chaque jour à 18 h.</p></div>`;
   if(INT.err)return outils+`<div class="card"><p class="err">Lecture impossible : ${esc(INT.err)}</p><button class="btn" data-ia="maj">Réessayer</button></div>`;
@@ -445,7 +462,7 @@ V.interventions=()=>{
     <div class="kpi${sans?' alert':''}"><b>${sans}</b><span>sans agent nommé</span></div></div>
   ${tout.length?jours.filter(j=>tout.some(i=>i.date===j)).map(j=>{const L=tout.filter(i=>i.date===j);return`<div class="card"><h3>${esc(jLong(j))}${j===auj?' <span class="tag t-info">aujourd\'hui</span>':''} <span class="mut" style="font-weight:400;font-size:14px">– ${L.length} intervention${L.length>1?'s':''}</span></h3>${tabInt(L,j<=auj)}</div>`}).join(''):'<div class="card"><p class="mut">Aucune intervention sur cette période.</p></div>'}`};
 $('#main').addEventListener('click',e=>{const r=e.target.closest('[data-ir]');if(r){const[a,b]=raccourci(r.dataset.ir);chargerInt(a,b);return}
-  const b=e.target.closest('[data-ia]');if(!b)return;const a=b.dataset.ia;if(a==='maj')chargerInt();else if(a==='pdf')pdfInt()});
+  const b=e.target.closest('[data-ia]');if(!b)return;const a=b.dataset.ia;if(a==='maj')chargerInt();else if(a==='pdf')pdfInt();else if(a==='relance')relanceInt()});
 $('#main').addEventListener('change',e=>{if(e.target.id!=='intDu'&&e.target.id!=='intAu')return;const du=$('#intDu').value,au=$('#intAu').value;
   if(/^\d{4}-\d{2}-\d{2}$/.test(du)&&/^\d{4}-\d{2}-\d{2}$/.test(au))chargerInt(du,au)});
 $('#out').onclick=sortir;$('#lbtn').onclick=e=>{e.preventDefault();toPortal()};
