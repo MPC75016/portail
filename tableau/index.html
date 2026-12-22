@@ -428,13 +428,15 @@ function relanceInt(){if(!INT.data)return;const L=manquesInt(INT.data.liste);
   const per=INT.data.du===INT.data.au?`du ${dLong(INT.data.du)}`:`du ${dLong(INT.data.du)} au ${dLong(INT.data.au)}`;
   const ligne=x=>`- ${jLong(x.i.date)}${x.i.horaires?' ('+x.i.horaires+')':''} · ${x.i.presta}${x.i.client?' · '+x.i.client:''}${x.i.superviseur?' · sup. '+x.i.superviseur:''}\n   Manque : ${x.m.join(', ')}`;
   const texte=`Bonjour,\n\nIl manque des informations dans Notion (base « Planning d'interventions ») sur ${L.length>1?L.length+' interventions':'une intervention'} ${per} :\n\n${L.map(ligne).join('\n\n')}\n\nMerci de les compléter dans Notion dès que possible : elles servent au suivi qualité, à la paie et à la facturation.\n\nBonne journée,\n${PROFIL?.nom||(USER?.email||'').split('@')[0]}`;
-  const b=ouvrir(`<h3>Relance des informations manquantes</h3><p class="mut" style="margin-top:0">Envoyée depuis suivi.controle.qualite@madyproclean.com à <b>Mohamed Coulibaly</b>, avec <b>Mohamed Tounkara</b> en copie. Vous pouvez modifier le texte avant l'envoi.</p>
+  const b=ouvrir(`<h3>Relance des informations manquantes</h3><p class="mut" style="margin-top:0">Envoyée depuis suivi.controle.qualite@madyproclean.com à <b>Mohamed Coulibaly</b>, avec <b>Mohamed Tounkara</b> en copie. Vous pouvez modifier le texte avant l'envoi.<br>Pièces jointes, préparées au moment de l'envoi à partir de Notion : un <b>PDF</b> des interventions et de ce qui leur manque, et un <b>fichier Excel à compléter</b> (colonnes jaunes).</p>
     <label style="display:block;font-weight:600;margin:8px 0 4px">Objet</label><input id="rlSuj" style="width:100%" value="${esc(`Interventions : informations manquantes dans Notion (${L.length})`)}">
     <label style="display:block;font-weight:600;margin:10px 0 4px">Message</label><textarea id="rlTxt" style="width:100%;min-height:300px;font:14px/1.45 inherit">${esc(texte)}</textarea>
-    <p id="rlErr" class="err"></p><div class="tools"><button class="btn p" id="rlGo">Envoyer la relance</button><button class="btn" data-close>Annuler</button></div>`,true);
-  b.querySelector('#rlGo').onclick=async ev=>{const bt=ev.currentTarget;bt.disabled=true;bt.textContent='Envoi…';
-    try{await appelInt({relance:{sujet:b.querySelector('#rlSuj').value,texte:b.querySelector('#rlTxt').value}});fermer();toast('Relance envoyée à Mohamed Coulibaly (copie Mohamed Tounkara)')}
-    catch(e){b.querySelector('#rlErr').textContent='Envoi impossible : '+(e.message||e);bt.disabled=false;bt.textContent='Envoyer la relance'}}}
+    <p id="rlErr" class="err"></p><div class="tools"><button class="btn p" id="rlGo">Envoyer la relance</button><button class="btn" id="rlTest">M'envoyer un test</button><button class="btn" data-close>Annuler</button></div>`,true);
+  const envoyer=async(ev,test)=>{const bt=ev.currentTarget,lib=bt.textContent;bt.disabled=true;bt.textContent='Préparation du PDF et de l\'Excel…';
+    try{const r=await appelInt({relance:{sujet:b.querySelector('#rlSuj').value,texte:b.querySelector('#rlTxt').value,du:INT.data.du,au:INT.data.au,test}});
+      if(test){bt.disabled=false;bt.textContent=lib;toast('Test envoyé à votre adresse ('+(USER?.email||'')+')')}else{fermer();toast('Relance envoyée à Mohamed Coulibaly (copie Mohamed Tounkara), avec le PDF et l\'Excel')}}
+    catch(e){b.querySelector('#rlErr').textContent='Envoi impossible : '+(e.message||e);bt.disabled=false;bt.textContent=lib}};
+  b.querySelector('#rlGo').onclick=ev=>envoyer(ev,false);b.querySelector('#rlTest').onclick=ev=>envoyer(ev,true)}
 V.interventions=()=>{
   if(!INT.du)[INT.du,INT.au]=raccourci('auj');
   if(!INT.data&&!INT.busy&&!INT.err)setTimeout(()=>chargerInt(),0);
