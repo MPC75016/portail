@@ -409,15 +409,17 @@ async function chargerInt(du,au){
   try{INT.data=await appelInt({du:INT.du,au:INT.au})}catch(e){INT.err=e.message||String(e);INT.data=null}
   INT.busy=false;if(onglet()==='interventions')render()}
 async function pdfInt(){if(INT.pdf)return;INT.pdf=true;toast('Préparation du PDF…');
-  try{const j=await appelInt({du:INT.du,au:INT.au,pdf:true});const b=Uint8Array.from(atob(j.fichier),c=>c.charCodeAt(0));
+  const tout=INT.data?.liste||[],sel=selVisibles(tout),urls=sel.length?sel.map(i=>i.url).filter(Boolean):intFiltreActif()?intFiltre(tout).map(i=>i.url).filter(Boolean):null;
+  if(urls&&!urls.length){INT.pdf=false;toast('Aucune intervention à mettre dans le PDF');return}
+  try{const j=await appelInt({du:INT.du,au:INT.au,pdf:true,...(urls?{urls}:{})});const b=Uint8Array.from(atob(j.fichier),c=>c.charCodeAt(0));
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'application/pdf'}));a.download=j.nom||'Interventions.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
   catch(e){toast('PDF impossible : '+(e.message||e))}INT.pdf=false}
 const debInt=i=>{if(i.heure)return+i.heure.slice(0,2)*60+ +i.heure.slice(3,5);const m=(i.horaires||'').match(/(\d{1,2})\s*[hH:]\s*(\d{2})?/);return m?+m[1]*60+ +(m[2]||0):9999};
 const agInt=i=>i.agents.length?i.agents.join(', '):i.nbAgents?`${i.nbAgents} agent${i.nbAgents>1?'s':''} (noms non saisis)`:'Non renseigné';
-function tabInt(L,passe){
-  return`<table class="stack"><thead><tr><th>Horaires</th><th>Prestation</th><th>Client</th><th>Type</th><th>Agents</th><th>Superviseur</th><th>Statut</th></tr></thead><tbody>${L.map(i=>{
+function tabInt(L,passe){const tous=L.every(i=>INT.sel.has(rlCle(i)));
+  return`<table class="stack"><thead><tr><th style="width:30px"><input type="checkbox" data-isj="${esc(L.map(rlCle).join('\n'))}" ${tous?'checked':''} style="min-height:auto" aria-label="Cocher tout le jour"></th><th>Horaires</th><th>Prestation</th><th>Client</th><th>Type</th><th>Agents</th><th>Superviseur</th><th>Statut</th></tr></thead><tbody>${L.map(i=>{
     const st=i.traite?'<span class="tag t-ok">Traité</span>':passe?'<span class="tag t-warn">Non coché</span>':'<span class="tag">À venir</span>';
-    return`<tr><td data-l="Horaires">${esc(i.horaires||i.heure||'–')}</td><td data-l="Prestation"><b>${esc(i.presta)}</b>${i.lieu?`<br><span class="mut">${esc(i.lieu)}</span>`:''}</td><td data-l="Client">${esc(i.client||'–')}</td><td data-l="Type">${esc(i.types.join(', ')||'–')}</td><td data-l="Agents"${i.agents.length?'':' class="err"'}>${esc(agInt(i))}</td><td data-l="Superviseur">${esc(i.superviseur||'–')}</td><td data-l="Statut">${st}</td></tr>`}).join('')}</tbody></table>`}
+    const mq=manquesI(i);return`<tr${INT.sel.has(rlCle(i))?' style="background:var(--sel,#eef6ff)"':''}><td><input type="checkbox" data-is="${esc(rlCle(i))}" ${INT.sel.has(rlCle(i))?'checked':''} style="min-height:auto" aria-label="Cocher"></td><td data-l="Horaires">${esc(i.horaires||i.heure||'–')}</td><td data-l="Prestation"><b>${esc(i.presta)}</b>${i.lieu?`<br><span class="mut">${esc(i.lieu)}</span>`:''}</td><td data-l="Client">${esc(i.client||'–')}</td><td data-l="Type">${esc(i.types.join(', ')||'–')}</td><td data-l="Agents"${i.agents.length?'':' class="err"'}>${esc(agInt(i))}</td><td data-l="Superviseur">${esc(i.superviseur||'–')}</td><td data-l="Statut">${st}${mq.length?`<br><span class="err" style="font-size:12px">Manque : ${esc(mq.join(', '))}</span>`:''}</td></tr>`}).join('')}</tbody></table>`}
 // informations manquantes d'une intervention (Notion)
 function manquesI(i){const auj=isoParis(),m=[];
   if(!i.client)m.push('client');if(!i.agents.length)m.push(i.nbAgents>1?`noms des ${i.nbAgents} agents`:i.nbAgents===1?"nom de l'agent":'agents');if(!i.superviseur)m.push('superviseur');if(!i.horaires&&!i.heure)m.push('horaires');
@@ -426,7 +428,8 @@ const manquesInt=L=>L.map(i=>({i,m:manquesI(i)})).filter(x=>x.m.length).sort((a,
 // relance : 1) choisir les interventions (dates, client, superviseur, info manquante)  2) relire le message  3) envoyer (PDF + Excel joints)
 const RL={du:'',au:'',liste:[],cl:'',sup:'',typ:'',off:new Set(),busy:false,err:''};
 const TYPES_M=[['agents','Agents (noms)',m=>/agent/.test(m)],['superviseur','Superviseur',m=>m==='superviseur'],['horaires','Horaires',m=>m==='horaires'],['client','Client',m=>m==='client'],['traite','Case « Traité »',m=>/Traité/.test(m)],['direction','Validation direction',m=>/Direction/.test(m)]];
-function relanceInt(){if(!INT.data)return;Object.assign(RL,{du:INT.data.du,au:INT.data.au,liste:INT.data.liste,cl:'',sup:'',typ:'',off:new Set(),busy:false,err:''});rlChoix()}
+function relanceInt(){if(!INT.data)return;const tout=INT.data.liste,sel=selVisibles(tout),garde=new Set((sel.length?sel:intFiltre(tout)).map(rlCle));
+  Object.assign(RL,{du:INT.data.du,au:INT.data.au,liste:tout,cl:INT.f.cl,sup:INT.f.sup,typ:TYPES_M.some(t=>t[0]===INT.f.mq)?INT.f.mq:'',off:new Set(tout.map(rlCle).filter(k=>!garde.has(k))),busy:false,err:''});rlChoix()}
 const rlFiltres=()=>manquesInt(RL.liste).filter(x=>(!RL.cl||x.i.client===RL.cl)&&(!RL.sup||(RL.sup==='(aucun)'?!x.i.superviseur:x.i.superviseur===RL.sup))&&(!RL.typ||x.m.some(TYPES_M.find(t=>t[0]===RL.typ)[2])));
 const rlCle=i=>i.url||(i.date+'|'+i.presta+'|'+i.horaires);
 function rlChoix(){const tous=manquesInt(RL.liste),L=rlFiltres(),pris=L.filter(x=>!RL.off.has(rlCle(x.i)));
@@ -465,6 +468,27 @@ function rlRediger(L){
       if(test){bt.disabled=false;bt.textContent=lib;toast('Test envoyé à votre adresse ('+(USER?.email||'')+')')}else{fermer();toast('Relance envoyée à Mohamed Coulibaly (copie Mohamed Tounkara), avec le PDF et l\'Excel')}}
     catch(e){b.querySelector('#rlErr').textContent='Envoi impossible : '+(e.message||e);bt.disabled=false;bt.textContent=lib}};
   b.querySelector('#rlGo').onclick=ev=>envoyer(ev,false);b.querySelector('#rlTest').onclick=ev=>envoyer(ev,true);b.querySelector('#rlBack').onclick=()=>rlChoix()}
+// ---- filtres + cases à cocher de l'onglet Interventions ----
+INT.f={cl:'',sup:'',type:'',st:'',mq:''};INT.sel=new Set();
+const intFiltreActif=()=>Object.values(INT.f).some(Boolean);
+const statutI=(i,auj=isoParis())=>i.traite?'traite':i.date<=auj?'noncoche':'avenir';
+function intFiltre(L){const f=INT.f;return L.filter(i=>{
+  if(f.cl&&i.client!==f.cl)return false;
+  if(f.sup&&(f.sup==='(aucun)'?i.superviseur:i.superviseur!==f.sup))return false;
+  if(f.type&&!i.types.includes(f.type))return false;
+  if(f.st&&statutI(i)!==f.st)return false;
+  if(f.mq){const m=manquesI(i);if(f.mq==='manque'?!m.length:f.mq==='complet'?m.length:!m.some(TYPES_M.find(t=>t[0]===f.mq)[2]))return false}
+  return true})}
+function intBarre(tout){const f=INT.f,opt=(arr,v)=>arr.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join(''),inp='padding:6px 8px;border:1px solid var(--line);border-radius:8px';
+  const clients=[...new Set(tout.map(i=>i.client).filter(Boolean))].sort(),sups=[...new Set(tout.map(i=>i.superviseur).filter(Boolean))].sort(),types=[...new Set(tout.flatMap(i=>i.types))].sort();
+  return `<div class="card"><div class="tools" style="flex-wrap:wrap;gap:8px;align-items:end">
+   <label>Client <select data-if="cl" style="${inp}"><option value="">Tous</option>${opt(clients,f.cl)}</select></label>
+   <label>Superviseur <select data-if="sup" style="${inp}"><option value="">Tous</option>${opt(sups,f.sup)}<option value="(aucun)" ${f.sup==='(aucun)'?'selected':''}>Sans superviseur</option></select></label>
+   <label>Type <select data-if="type" style="${inp}"><option value="">Tous</option>${opt(types,f.type)}</select></label>
+   <label>Statut <select data-if="st" style="${inp}"><option value="">Tous</option>${[['traite','Traité'],['noncoche','Non coché'],['avenir','À venir']].map(([v,l])=>`<option value="${v}" ${f.st===v?'selected':''}>${l}</option>`).join('')}</select></label>
+   <label>Info manquante <select data-if="mq" style="${inp}"><option value="">Peu importe</option><option value="manque" ${f.mq==='manque'?'selected':''}>Il manque quelque chose</option>${TYPES_M.map(t=>`<option value="${t[0]}" ${f.mq===t[0]?'selected':''}>Il manque : ${esc(t[1].toLowerCase())}</option>`).join('')}<option value="complet" ${f.mq==='complet'?'selected':''}>Rien ne manque</option></select></label>
+   ${intFiltreActif()?'<button class="btn s" data-ia="raz">Effacer les filtres</button>':''}</div></div>`}
+const selVisibles=tout=>intFiltre(tout).filter(i=>INT.sel.has(rlCle(i)));
 V.interventions=()=>{
   if(!INT.du)[INT.du,INT.au]=raccourci('auj');
   if(!INT.data&&!INT.busy&&!INT.err)setTimeout(()=>chargerInt(),0);
@@ -473,27 +497,37 @@ V.interventions=()=>{
   const inp='padding:6px 8px;border:1px solid var(--line);border-radius:8px';
   const outils=`<div class="card"><div class="tools" style="align-items:center;flex-wrap:wrap;gap:8px">
     <label>Du <input type="date" id="intDu" value="${INT.du}" style="${inp}"></label><label>au <input type="date" id="intAu" value="${INT.au}" style="${inp}"></label>
-    <button class="btn s" data-ia="maj">Actualiser</button><button class="btn s p" data-ia="pdf">Télécharger le PDF</button><button class="btn s" data-ia="relance">Relancer les infos manquantes${INT.data?` (${manquesInt(INT.data.liste).length})`:''}</button></div>
+    <button class="btn s" data-ia="maj">Actualiser</button></div>
     <div class="tools" style="flex-wrap:wrap;gap:6px;margin-top:8px">${RC.map(([k,l])=>`<button class="btn s${actif(k)?' p':''}" data-ir="${k}">${l}</button>`).join('')}</div>
     <p class="mut" style="margin:8px 0 0;font-size:13px">Lu en direct dans Notion (base « Planning d'interventions »). Le récap du jour part aussi par mail chaque jour à 18 h.</p></div>`;
   if(INT.err)return outils+`<div class="card"><p class="err">Lecture impossible : ${esc(INT.err)}</p><button class="btn" data-ia="maj">Réessayer</button></div>`;
   if(!INT.data||INT.busy)return outils+`<div class="card"><p class="mut">Lecture de Notion…</p></div>`;
-  const tout=INT.data.liste.slice().sort((a,b)=>a.date.localeCompare(b.date)||debInt(a)-debInt(b));
+  const brut=INT.data.liste.slice().sort((a,b)=>a.date.localeCompare(b.date)||debInt(a)-debInt(b)),tout=intFiltre(brut),fa=intFiltreActif();
+  const nSel=selVisibles(brut).length,nMq=(nSel?selVisibles(brut):tout).filter(i=>manquesI(i).length).length;
+  const barreSel=`<div class="card" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><b>${nSel?`${nSel} intervention${nSel>1?'s':''} cochée${nSel>1?'s':''}`:`${tout.length} intervention${tout.length>1?'s':''}${fa?' (filtrées)':''}`}</b>
+    <button class="btn s" data-ia="selall">Cocher ${fa?'les filtrées':'tout'} (${tout.length})</button>${nSel?'<button class="btn s" data-ia="selnone">Tout décocher</button>':''}
+    <span style="flex:1"></span><button class="btn s p" data-ia="pdf">PDF ${nSel?`des cochées (${nSel})`:fa?`de la liste filtrée (${tout.length})`:'de la période'}</button>
+    <button class="btn s" data-ia="relance" ${nMq?'':'disabled'}>Relancer les infos manquantes (${nMq})</button></div>`;
   const jours=[];for(let j=INT.data.du;j<=INT.data.au;j=isoPlus(j,1))jours.push(j);
   const passes=tout.filter(i=>i.date<=auj),tr=passes.filter(i=>i.traite).length,sans=tout.filter(i=>!i.agents.length).length;
-  const vides=jours.filter(j=>j<=auj&&!tout.some(i=>i.date===j));
+  const vides=fa?[]:jours.filter(j=>j<=auj&&!tout.some(i=>i.date===j));
   const un=jours.length===1;
   const alerte=vides.length?`<div class="card" style="border-left:4px solid var(--amber);background:var(--amberbg)"><b>${vides.length>1?vides.length+' jours passés':'1 jour passé'} sans intervention renseignée dans Notion</b>${vides.length<=10?' : '+vides.map(j=>esc(jLong(j))).join(', '):''}.<br>Est-ce normal, ou un oubli de saisie ? Si c'est un oubli, il faut les renseigner dans Notion.</div>`:'';
-  return outils+alerte+`<div class="kpis">
-    <div class="kpi"><b>${tout.length}</b><span>${tout.length>1?'interventions':'intervention'} ${un?'ce jour':'sur la période'}</span></div>
+  return outils+intBarre(brut)+alerte+barreSel+`<div class="kpis">
+    <div class="kpi"><b>${tout.length}</b><span>${tout.length>1?'interventions':'intervention'} ${fa?'(filtrées)':un?'ce jour':'sur la période'}</span></div>
     <div class="kpi${tr<passes.length?' alert':''}"><b>${tr} / ${passes.length}</b><span>passées cochées « Traité »</span></div>
     <div class="kpi"><b>${tout.reduce((t,i)=>t+(i.agents.length||i.nbAgents||0),0)}</b><span>agents mobilisés${un?'':' (cumul)'}</span></div>
-    <div class="kpi"><b>${new Set(tout.map(i=>i.date)).size} / ${jours.length}</b><span>jours avec intervention</span></div>
+    <div class="kpi"><b>${new Set(tout.map(i=>i.date)).size}${fa?'':' / '+jours.length}</b><span>jours avec intervention</span></div>
     <div class="kpi${sans?' alert':''}"><b>${sans}</b><span>sans agent nommé</span></div></div>
-  ${tout.length?jours.filter(j=>tout.some(i=>i.date===j)).map(j=>{const L=tout.filter(i=>i.date===j);return`<div class="card"><h3>${esc(jLong(j))}${j===auj?' <span class="tag t-info">aujourd\'hui</span>':''} <span class="mut" style="font-weight:400;font-size:14px">– ${L.length} intervention${L.length>1?'s':''}</span></h3>${tabInt(L,j<=auj)}</div>`}).join(''):'<div class="card"><p class="mut">Aucune intervention sur cette période.</p></div>'}`};
+  ${tout.length?jours.filter(j=>tout.some(i=>i.date===j)).map(j=>{const L=tout.filter(i=>i.date===j);return`<div class="card"><h3>${esc(jLong(j))}${j===auj?' <span class="tag t-info">aujourd\'hui</span>':''} <span class="mut" style="font-weight:400;font-size:14px">– ${L.length} intervention${L.length>1?'s':''}</span></h3>${tabInt(L,j<=auj)}</div>`}).join(''):`<div class="card"><p class="mut">${fa?'Aucune intervention ne correspond aux filtres.':'Aucune intervention sur cette période.'}</p></div>`}`};
 $('#main').addEventListener('click',e=>{const r=e.target.closest('[data-ir]');if(r){const[a,b]=raccourci(r.dataset.ir);chargerInt(a,b);return}
-  const b=e.target.closest('[data-ia]');if(!b)return;const a=b.dataset.ia;if(a==='maj')chargerInt();else if(a==='pdf')pdfInt();else if(a==='relance')relanceInt()});
-$('#main').addEventListener('change',e=>{if(e.target.id!=='intDu'&&e.target.id!=='intAu')return;const du=$('#intDu').value,au=$('#intAu').value;
+  const b=e.target.closest('[data-ia]');if(!b)return;const a=b.dataset.ia;if(a==='maj')chargerInt();else if(a==='pdf')pdfInt();else if(a==='relance')relanceInt();
+  else if(a==='raz'){INT.f={cl:'',sup:'',type:'',st:'',mq:''};render()}else if(a==='selall'){intFiltre(INT.data?.liste||[]).forEach(i=>INT.sel.add(rlCle(i)));render()}else if(a==='selnone'){INT.sel.clear();render()}});
+$('#main').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.if!==undefined){INT.f[t.dataset.if]=t.value;render();return}
+  if(t.dataset.is!==undefined){t.checked?INT.sel.add(t.dataset.is):INT.sel.delete(t.dataset.is);render();return}
+  if(t.dataset.isj!==undefined){t.dataset.isj.split('\n').forEach(k=>t.checked?INT.sel.add(k):INT.sel.delete(k));render();return}
+  if(t.id!=='intDu'&&t.id!=='intAu')return;const du=$('#intDu').value,au=$('#intAu').value;
   if(/^\d{4}-\d{2}-\d{2}$/.test(du)&&/^\d{4}-\d{2}-\d{2}$/.test(au))chargerInt(du,au)});
 $('#out').onclick=sortir;$('#lbtn').onclick=e=>{e.preventDefault();toPortal()};
 demarrer();
