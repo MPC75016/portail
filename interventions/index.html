@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b5d63"><title>Interventions — MADY PROCLEAN</title><link rel="icon" href="../logo.jpg"><link rel="apple-touch-icon" href="../icon-180.png">
+<style>:root{color-scheme:light;--bg:#eef1f1;--panel:#fff;--ink:#14191c;--mute:#5d686c;--line:#dbe1e1;--teal:#0b5d63;--teal2:#0b5d63;--tealbg:#e6f1f1;
+  --warn:#9a3b00;--warnbg:#fff3e6;--bad:#b42318;--badbg:#fdecea;--ok:#13703a;--okbg:#e6f5ec;--amber:#8a5a00;--amberbg:#fff6d6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+a{color:var(--teal2)}
+header{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.hin{max-width:1200px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:10px}
+.hin img{width:36px;height:36px;object-fit:contain;border-radius:8px;background:#fff}
+.hin .t{font-weight:700}
+.hin .sp{flex:1}
+.hin .who{font-size:12px;color:var(--mute);text-align:right}
+nav.tabs{max-width:1200px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:0 0 auto;text-decoration:none;border-bottom:3px solid transparent;padding:9px 10px;color:var(--mute);font-weight:600;white-space:nowrap}
+nav.tabs a.on{color:var(--teal2);border-color:var(--teal2)}
+main{max-width:1200px;margin:0 auto;padding:18px 16px 80px}
+h2{font-size:20px;margin:0 0 4px}
+h3{font-size:16px;margin:0 0 8px}
+.lead,.mut{color:var(--mute)}
+.mut{font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tools .sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer;min-height:40px;text-decoration:none}
+.btn.p{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.d{color:var(--bad)}
+.btn.s{min-height:32px;padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.55;cursor:default}
+input,select,textarea{border:1px solid #c9d2d3;border-radius:8px;padding:8px 10px;background:#fff;min-height:40px;max-width:100%}
+textarea{width:100%;min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal2);outline-offset:1px}
+.form label{display:block;font-size:13px;color:var(--mute);margin:10px 0 0}
+.form label>input,.form label>select,.form label>textarea{display:block;width:100%;margin-top:4px;color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:7px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.clic{cursor:pointer}tr.clic:hover td{background:#f5f8f8}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:#eef1f1;color:var(--mute)}
+.t-ok{background:var(--okbg);color:var(--ok)}.t-bad{background:var(--badbg);color:var(--bad)}.t-warn{background:var(--amberbg);color:var(--amber)}.t-info{background:var(--tealbg);color:var(--teal2)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:22px}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi.alert b{color:var(--bad)}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:4px 12px;font-size:13px;cursor:pointer;min-height:32px}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.empty{padding:28px;text-align:center;color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:12px}
+.ov{position:fixed;inset:0;background:rgba(10,20,22,.45);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:4vh 10px;overflow:auto}
+.dlg{background:var(--panel);border-radius:14px;padding:20px;width:100%;max-width:760px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.dlg.wide{max-width:980px}
+.dlg h3{font-size:18px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14191c;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:14px;max-width:90vw}
+#st{font-size:12px;color:var(--mute)}
+.login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:40;padding:20px}
+.login .card{max-width:400px;text-align:center}
+.login img{width:96px;height:96px;object-fit:contain;border-radius:12px;background:#fff}
+.err{color:var(--bad);font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.list>div{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.list>div:last-child{border-bottom:0}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.three,.grid2{grid-template-columns:minmax(0,1fr)}
+  .stack thead{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:8px;border:0;padding:3px 4px}
+  .stack td::before{content:attr(data-l);flex:0 0 7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack td.n{justify-content:flex-start;text-align:left}
+  .mv tr{display:flex;flex-wrap:wrap;gap:2px 10px;padding:8px 0}.mv td{padding:0}.mv td::before{display:none}.mv td[data-l=Date],.mv td[data-l=Type],.mv td[data-l=Par]{color:var(--mute);font-size:13px}.mv td[data-l=Article]{flex-basis:100%;order:-1}.mv td:last-child{margin-left:auto}
+  .hin .who{display:none}main{padding:14px 10px 80px}}
+@media print{header,nav,.tools,.noprint,#st,.toast{display:none!important}body{background:#fff}main{padding:0;max-width:none}.card{border:0;padding:0}}
+.form label>input[type=checkbox],.form label>input[type=radio]{display:inline-block;width:auto;margin:0;flex:0 0 auto}
+/* ---- appli Interventions ---- */
+main{max-width:1400px}.hin,nav.tabs{max-width:1400px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal.j1{grid-template-columns:minmax(0,1fr)}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:140px;padding:6px;display:flex;flex-direction:column;gap:5px}
+.day.today{border-color:var(--teal);box-shadow:inset 0 3px 0 var(--teal)}
+.day.past{background:#f7f9f9}
+.day.over{outline:2px dashed var(--teal);outline-offset:-2px;background:var(--tealbg)}
+.day .dh{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mute)}
+.day .dh b{color:var(--ink);font-size:15px}
+.day .dh .add{margin-left:auto;border:0;background:none;color:var(--teal);font-size:20px;line-height:1;cursor:pointer;padding:0 4px;min-height:0}
+.cal.mois .day{min-height:96px}
+.cal.mois .day.hors{opacity:.45}
+.wkh{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;font-size:12px;color:var(--mute);font-weight:600;margin-bottom:4px;text-align:center}
+.it{border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:8px;padding:5px 7px;background:#fff;cursor:pointer;font-size:13px;line-height:1.3}
+.it:hover{background:#f5f8f8}
+.it .h{font-weight:700;font-variant-numeric:tabular-nums}
+.it .c{color:var(--mute);font-size:12px}
+.it .x{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.it .x .tag{font-size:11px;padding:1px 6px;white-space:normal}
+.it.incomplet{border-left-color:#d08700}.it.planifie{border-left-color:var(--teal)}.it.traite{border-left-color:#1f9d55}.it.valide{border-left-color:#13703a;background:#f2faf5}
+.it.mini{padding:2px 6px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mute);margin:8px 0}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.pick{border:1px solid #c9d2d3;border-radius:8px;padding:6px;background:#fff;margin-top:4px}
+.pick .sel{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px}
+.pick .sel .chip{background:var(--tealbg);border-color:var(--tealbg);color:var(--teal2);min-height:28px;padding:2px 8px}
+.pick input.q{width:100%;border:0;outline:0;min-height:34px;padding:4px}
+.pick .res{max-height:240px;overflow:auto;border-top:1px solid var(--line)}
+.pick .res>div{display:flex;gap:8px;align-items:center;padding:7px 6px;border-bottom:1px solid #eef1f1;cursor:pointer;font-size:14px}
+.pick .res>div:hover{background:#f5f8f8}
+.pick .res>div.on{background:var(--tealbg)}
+.pick .res>div .sp{flex:1}
+.pick .res>div.occ{color:#8a1c12}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.dates{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;max-height:120px;overflow:auto}
+.dates .chip{min-height:26px;padding:2px 8px;font-size:12px}
+.dates .chip.off{text-decoration:line-through;opacity:.5;background:#fff;color:var(--mute);border-color:var(--line)}
+.hrs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.hrs input[type=time]{width:120px}
+.sect{border-top:1px solid var(--line);margin-top:14px;padding-top:4px}
+.mine{display:grid;gap:10px}
+.mine .it{font-size:15px;padding:10px 12px}
+.mine .it .h{font-size:16px}
+.mine .it .c{font-size:14px}
+.mine .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.daytitle{font-weight:700;margin:14px 0 6px;text-transform:capitalize}
+.kpis .kpi{cursor:pointer}
+.banner{background:var(--warnbg);color:var(--warn);border:1px solid #f3c99b;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+@media(max-width:760px){
+  .cal:not(.mois){grid-template-columns:minmax(0,1fr)}
+  .cal:not(.mois) .day{min-height:0}
+  .cal:not(.mois) .day.vide{display:none}
+  .wkh.sem{display:none}
+  .cal.mois{gap:2px}.cal.mois .day{min-height:64px;padding:3px;border-radius:6px}.cal.mois .it.mini{font-size:10px;padding:1px 3px;border-left-width:3px}
+  .cal.mois .day .dh .add{display:none}
+}
+</style></head><body>
+<header><div class="hin"><a href="../" title="Portail"><img src="../logo.jpg" alt="MADY PROCLEAN"></a><span class="t">Interventions</span><span class="sp"></span><span class="who"><span id="who"></span><br><span id="st"></span></span><button class="btn s" id="out">Sortir</button></div><nav class="tabs" id="nav"></nav></header>
+<main id="main"></main>
+<div class="login" id="login" hidden><div class="card"><img src="../logo.jpg" alt=""><h2>Interventions</h2><p class="mut">Accès réservé. La connexion se fait sur le portail MADY PROCLEAN.</p><p class="err" id="lerr" role="alert"></p><button class="btn p" id="lbtn">Se connecter via le portail</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+
+<script>
+{
+/* ===== Appli Interventions : planning et saisie, base Notion « Planning d'interventions » ===== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>{const z=new Date(d);z.setMinutes(z.getMinutes()-z.getTimezoneOffset());return z.toISOString().slice(0,10)};
+const TODAY=iso(new Date());
+const D=s=>new Date(s+'T12:00:00');
+const fr=s=>s?D(String(s).slice(0,10)).toLocaleDateString('fr-FR'):'';
+const addDays=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(l)}</option>`;
+const JC=['dim','lun','mar','mer','jeu','ven','sam'];
+const jourLong=s=>D(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const jourCourt=s=>D(s).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+const lundi=s=>{const d=D(s);return addDays(s,-((d.getDay()+6)%7))};
+const mobile=()=>matchMedia('(max-width:760px)').matches;
+
+function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3500)}
+let OV=null;
+function ouvrir(html,wide){fermer();OV=document.createElement('div');OV.className='ov';OV.innerHTML=`<div class="dlg${wide?' wide':''}" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(OV);
+  OV.addEventListener('click',e=>{if(e.target===OV||e.target.closest('[data-close]'))fermer()});return OV.firstElementChild}
+function fermer(){if(OV){OV.remove();OV=null;if(location.hash.startsWith('#i/'))history.replaceState(null,'',location.pathname)}}
+addEventListener('keydown',e=>{if(e.key==='Escape')fermer()});
+function ask(msg,ok,lbl,detail){const b=ouvrir(`<h3>${esc(msg)}</h3>${detail?`<p class="mut">${esc(detail)}</p>`:''}<div class="tools" style="margin-top:16px"><button class="btn p" id="askYes">${esc(lbl||'Confirmer')}</button><button class="btn" data-close>Annuler</button></div>`);b.querySelector('#askYes').onclick=()=>{fermer();ok()}}
+
+/* ---------- Connexion (session partagée avec le portail) ---------- */
+const SB='https://okdxjoiknlaysqcynrbv.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9rZHhqb2lrbmxheXNxY3lucmJ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMTkzMDIsImV4cCI6MjExMTU5NTMwMn0.0La-TwUE1cgeXtDIKdP4vILwON56PFWL9iLXMch6vSI';
+const PORTAIL='https://mpc75016.github.io/portail/',INACT_MIN=30;
+const APP={code:'interventions',cache:'mpc-interv-refs',test:!!window.__api};
+const sb=!APP.test&&window.supabase?window.supabase.createClient(SB,SBK,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'mpcAuth'}}):null;
+let USER=null,PROFIL=null;
+const toPortal=()=>{location.href=PORTAIL+'?retour='+encodeURIComponent(location.href.split('#')[0])};
+function showLogin(m){$('#login').hidden=false;$('#lerr').textContent=m||''}
+let lastMark=0;const marque=()=>{const n=Date.now();if(n-lastMark<10000)return;lastMark=n;try{localStorage.setItem('mpcActivite',String(n))}catch(e){}};
+const inactif=()=>{let t=0;try{t=+localStorage.getItem('mpcActivite')||0}catch(e){}return t&&Date.now()-t>INACT_MIN*60000};
+['click','keydown','touchstart','scroll'].forEach(ev=>addEventListener(ev,marque,{passive:true,capture:true}));
+setInterval(()=>{if(USER&&sb&&inactif())sb.auth.signOut({scope:'local'})},60000);
+if(sb)sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&USER){USER=null;showLogin('Vous avez été déconnecté(e).')}});
+function setSt(t){const e=$('#st');if(e)e.textContent=t}
+
+async function api(action,payload={}){
+  if(APP.test)return window.__api(action,payload);
+  const{data}=await sb.auth.getSession();const tok=data&&data.session&&data.session.access_token;
+  if(!tok){toPortal();throw new Error('Session expirée')}
+  let r;try{r=await fetch(SB+'/functions/v1/interventions',{method:'POST',headers:{Authorization:'Bearer '+tok,apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({action,...payload})})}catch(e){throw new Error(navigator.onLine?'Serveur injoignable, réessayez.':'Pas de connexion internet.')}
+  const j=await r.json().catch(()=>({ok:false,erreur:'Réponse illisible ('+r.status+')'}));
+  if(!j.ok){const e=new Error(j.erreur||'Erreur');e.code=j.code;e.status=r.status;e.j=j;throw e}
+  return j}
+function erreur(e){if(e&&e.code==='notion_droits'){DROITS=false;render()}toast(e&&e.message||String(e))}
+
+/* ---------- Données ---------- */
+let R={types:[],horDiff:[],agents:[],sites:[],equipe:[],moi:{}};   // référentiels
+const ITEMS=new Map();      // id -> intervention
+const CHARGE=new Set();     // semaines (lundi) déjà chargées
+let DROITS=true,MOI_EQ=null;
+const AG=id=>R.agents.find(a=>a.id===id),SI=id=>R.sites.find(s=>s.id===id),EQ=id=>R.equipe.find(e=>e.id===id);
+const noms=(f,ids)=>(ids||[]).map(id=>(f(id)||{}).nom||'?').join(', ');
+const estDir=()=>PROFIL&&PROFIL.role==='direction';
+function manques(it){const m=[];if(!it.clientIds.length)m.push('client');if(!it.horaires)m.push('horaires');if(!it.agentIds.length)m.push('agents');if(!it.superviseurIds.length)m.push('superviseur');if(!it.types.length)m.push('type');return m}
+function statut(it){return it.direction?'valide':it.traite?'traite':manques(it).length?'incomplet':'planifie'}
+const ST={incomplet:['À compléter','t-warn'],planifie:['Planifiée','t-info'],traite:['Traitée','t-ok'],valide:['Validée direction','t-ok']};
+const hDebut=h=>{const m=String(h||'').match(/(\d{1,2})\s*[h:H]\s*(\d{2})?/);return m?(+m[1])*60+(+(m[2]||0)):9999};
+const tri=(a,b)=>(a.date||'9').localeCompare(b.date||'9')||hDebut(a.horaires)-hDebut(b.horaires)||a.presta.localeCompare(b.presta);
+// une intervention sur plusieurs jours (Date avec fin) apparaît chaque jour
+const couvre=(it,d)=>it.date&&(it.date===d||(it.dateFin&&it.date<=d&&d<=it.dateFin));
+const duJour=d=>[...ITEMS.values()].filter(it=>couvre(it,d)).sort(tri);
+function reposJours(a){const s=norm(a&&a.repos);if(!s||/7j/.test(s))return[];const out=new Set();s.split(/[^a-z]+/).forEach(w=>{const k=w.slice(0,3);const i=JC.indexOf(k);if(i>=0)out.add(i)});return[...out]}
+
+function maj(items){(items||[]).forEach(it=>ITEMS.set(it.id,it))}
+async function charger(du,au,force){
+  // par semaines entières, pour ne pas recharger ce qui est déjà là
+  const sem=[];for(let w=lundi(du);w<=au;w=addDays(w,7))if(force||!CHARGE.has(w))sem.push(w);
+  if(!sem.length)return;
+  const a=sem[0],b=addDays(sem[sem.length-1],6);setSt('Chargement…');
+  const j=await api('liste',{du:a,au:b});
+  // les interventions supprimées ailleurs disparaissent
+  [...ITEMS.values()].forEach(it=>{if(it.date&&it.date>=a&&it.date<=b&&!it.dateFin)ITEMS.delete(it.id)});
+  maj(j.items);sem.forEach(w=>CHARGE.add(w));
+  setSt('À jour · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))}
+async function chargerRefs(){
+  try{const c=JSON.parse(localStorage.getItem(APP.cache)||'null');if(c&&c.agents)R=c}catch(e){}
+  const j=await api('refs');R=j;try{localStorage.setItem(APP.cache,JSON.stringify(j))}catch(e){}
+  MOI_EQ=R.equipe.find(e=>e.email&&e.email===String((PROFIL&&PROFIL.email)||(USER&&USER.email)||'').toLowerCase())||null}
+
+/* ---------- État de l'écran ---------- */
+const V={vue:'planning',mode:null,ref:TODAY,f:{q:'',client:'',sup:'',type:'',st:''},du:addDays(TODAY,-30),au:addDays(TODAY,30)};
+function plage(){if(V.mode==='jour')return[V.ref,V.ref];if(V.mode==='mois'){const d=D(V.ref);const a=iso(new Date(d.getFullYear(),d.getMonth(),1)),b=iso(new Date(d.getFullYear(),d.getMonth()+1,0));return[lundi(a),addDays(lundi(b),6)]}const a=lundi(V.ref);return[a,addDays(a,6)]}
+function filtre(it){const f=V.f;
+  if(f.client&&!it.clientIds.includes(f.client))return false;
+  if(f.sup&&!it.superviseurIds.includes(f.sup))return false;
+  if(f.type&&!it.types.includes(f.type))return false;
+  if(f.st&&statut(it)!==f.st)return false;
+  if(f.q){const q=norm(f.q);if(!norm([it.presta,it.horaires,noms(SI,it.clientIds),noms(AG,it.agentIds),noms(EQ,it.superviseurIds),it.types.join(' '),it.descriptif].join(' ')).includes(q))return false}
+  return true}
+
+/* ---------- Rendu ---------- */
+function nav(){const t=[['planning','Planning'],['liste','Liste'],['suivi','Suivi et validation']];if(MOI_EQ)t.splice(1,0,['mes','Mes interventions']);
+  $('#nav').innerHTML=t.map(([k,l])=>`<a href="#${k}" data-v="${k}" class="${V.vue===k?'on':''}">${l}</a>`).join('');
+  $$('#nav a').forEach(a=>a.onclick=e=>{e.preventDefault();V.vue=a.dataset.v;render()})}
+function carte(it,mini){const s=statut(it),m=manques(it);
+  if(mini)return `<div class="it mini ${s}" data-id="${it.id}" draggable="true" title="${esc(it.presta)}">${esc((it.horaires||'').slice(0,5))} ${esc(it.presta)}</div>`;
+  return `<div class="it ${s}" data-id="${it.id}" draggable="true"><div class="h">${esc(it.horaires||'Horaires ?')}</div><div>${esc(it.presta)}</div>`+
+   `<div class="c">${esc(noms(SI,it.clientIds)||'Client ?')}</div>`+
+   `<div class="c">${it.agentIds.length?esc(noms(AG,it.agentIds)):(it.nbAgents?`${it.nbAgents} agent(s) à nommer`:'Agents ?')}</div>`+
+   `<div class="x">${it.types.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${m.length&&!it.traite?`<span class="tag t-warn">manque : ${esc(m.join(', '))}</span>`:''}${it.traite?'<span class="tag t-ok">Traité</span>':''}${it.direction?'<span class="tag t-ok">Direction</span>':''}</div></div>`}
+function filtresHtml(){const f=V.f;
+  return `<input type="search" id="fq" placeholder="Rechercher…" value="${esc(f.q)}" style="min-width:180px">`+
+  `<select id="fcl"><option value="">Tous les clients</option>${R.sites.map(s=>opt(s.id,s.nom,f.client===s.id)).join('')}</select>`+
+  `<select id="fsu"><option value="">Tous les superviseurs</option>${R.equipe.map(e=>opt(e.id,e.nom,f.sup===e.id)).join('')}</select>`+
+  `<select id="fty"><option value="">Tous les types</option>${R.types.map(t=>opt(t,t,f.type===t)).join('')}</select>`+
+  `<select id="fst"><option value="">Tous les statuts</option>${Object.entries(ST).map(([k,[l]])=>opt(k,l,f.st===k)).join('')}</select>`}
+function brancherFiltres(){[['fq','q'],['fcl','client'],['fsu','sup'],['fty','type'],['fst','st']].forEach(([id,k])=>{const e=$('#'+id);if(!e)return;e.addEventListener(id==='fq'?'input':'change',()=>{V.f[k]=e.value;clearTimeout(brancherFiltres.t);brancherFiltres.t=setTimeout(()=>{const p=e.selectionStart;render();const n=$('#'+id);if(n&&id==='fq'){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}},id==='fq'?250:0)})})}
+const bandeau=()=>DROITS?'':`<div class="banner"><b>Enregistrement impossible pour l'instant :</b> l'intégration Notion « Récap Interventions MADY » n'a que le droit de lecture. Dans Notion : Paramètres › Connexions › Récap Interventions MADY › cocher « Mettre à jour du contenu » et « Insérer du contenu ».</div>`;
+
+function render(){if(!USER)return;nav();const m=$('#main');
+  if(V.vue==='planning')return vuePlanning(m);
+  if(V.vue==='mes')return vueMes(m);
+  if(V.vue==='liste')return vueListe(m);
+  return vueSuivi(m)}
+
+function vuePlanning(m){
+  if(!V.mode)V.mode=mobile()?'jour':'semaine';
+  const[a,b]=plage();const jours=[];for(let d=a;d<=b;d=addDays(d,1))jours.push(d);
+  const visibles=V.mode==='jour'?[V.ref]:jours;
+  const tous=[].concat(...visibles.map(d=>duJour(d).filter(filtre)));
+  const titre=V.mode==='jour'?jourLong(V.ref):V.mode==='mois'?D(V.ref).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):`Semaine du ${fr(a)} au ${fr(b)}`;
+  const moisRef=D(V.ref).getMonth();
+  const nbInc=new Set(tous.filter(it=>statut(it)==='incomplet').map(it=>it.id)).size;
+  m.innerHTML=bandeau()+`<div class="tools"><button class="btn p" id="nouv">+ Nouvelle intervention</button>
+   <button class="btn s" id="prev" aria-label="Précédent">‹</button><button class="btn s" id="auj">Aujourd'hui</button><button class="btn s" id="next" aria-label="Suivant">›</button>
+   <input type="date" id="aller" value="${V.ref}" style="min-height:32px;padding:3px 8px">
+   <b${V.mode==='semaine'?'':' style="text-transform:capitalize"'}>${esc(titre)}</b><span class="sp"></span>
+   ${['jour','semaine','mois'].map(k=>`<button class="chip${V.mode===k?' on':''}" data-mode="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
+   <div class="tools">${filtresHtml()}</div>
+   <div class="leg"><span><i style="background:#d08700"></i>À compléter${nbInc?` (${nbInc})`:''}</span><span><i style="background:var(--teal)"></i>Planifiée</span><span><i style="background:#1f9d55"></i>Traitée</span><span><i style="background:#13703a"></i>Validée direction</span><span>${mobile()?'':'· Glisser une intervention sur un autre jour pour la déplacer'}</span></div>
+   ${V.mode==='mois'?`<div class="wkh${V.mode==='semaine'?' sem':''}">${['lun','mar','mer','jeu','ven','sam','dim'].map(x=>`<div>${x}</div>`).join('')}</div>`:''}
+   <div class="cal ${V.mode==='jour'?'j1':V.mode==='mois'?'mois':''}">${visibles.map(d=>{const l=duJour(d).filter(filtre);
+     const mini=V.mode==='mois';const max=mini?(mobile()?2:4):99;
+     return `<div class="day${d===TODAY?' today':''}${d<TODAY?' past':''}${l.length?'':' vide'}${mini&&D(d).getMonth()!==moisRef?' hors':''}" data-d="${d}"><div class="dh">${mini?`<b>${D(d).getDate()}</b>`:`<span style="text-transform:capitalize">${esc(V.mode==='jour'?jourLong(d):jourCourt(d))}</span>`}${l.length&&!mini?`<span class="tag">${l.length}</span>`:''}<button class="add" data-add="${d}" title="Ajouter le ${fr(d)}">+</button></div>`+
+       l.slice(0,max).map(it=>carte(it,mini)).join('')+(l.length>max?`<button class="btn s" data-jour="${d}">+${l.length-max} autre(s)</button>`:'')+'</div>'}).join('')}</div>
+   ${!tous.length?`<div class="empty" style="margin-top:10px">Aucune intervention sur cette période${Object.values(V.f).some(Boolean)?' avec ces filtres':''}.</div>`:''}`;
+  brancherFiltres();
+  const bouge=n=>{V.ref=V.mode==='jour'?addDays(V.ref,n):V.mode==='mois'?iso(new Date(D(V.ref).getFullYear(),D(V.ref).getMonth()+n,1)):addDays(V.ref,7*n);rafraichir()};
+  $('#prev').onclick=()=>bouge(-1);$('#next').onclick=()=>bouge(1);$('#auj').onclick=()=>{V.ref=TODAY;rafraichir()};
+  $('#aller').onchange=e=>{if(e.target.value){V.ref=e.target.value;rafraichir()}};
+  $$('[data-mode]').forEach(b=>b.onclick=()=>{V.mode=b.dataset.mode;rafraichir()});
+  $('#nouv').onclick=()=>formulaire(null,{date:V.mode==='jour'?V.ref:(V.ref<TODAY?TODAY:V.ref)});
+  $$('[data-add]').forEach(b=>b.onclick=e=>{e.stopPropagation();formulaire(null,{date:b.dataset.add})});
+  $$('[data-jour]').forEach(b=>b.onclick=()=>{V.mode='jour';V.ref=b.dataset.jour;render()});
+  brancherCartes(m);
+  // glisser-déposer : changer la date
+  $$('.it[draggable]',m).forEach(c=>c.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',c.dataset.id);e.dataTransfer.effectAllowed='move'}));
+  $$('.day',m).forEach(z=>{z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over')});z.addEventListener('dragleave',()=>z.classList.remove('over'));
+    z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over');const it=ITEMS.get(e.dataTransfer.getData('text/plain'));if(!it||it.date===z.dataset.d)return;deplacer(it,z.dataset.d)})})}
+function $$p(s,root){return[...(root||document).querySelectorAll(s)]}
+function brancherCartes(root){$$p('.it[data-id]',root).forEach(c=>c.addEventListener('click',e=>{if(e.target.closest('button'))return;const it=ITEMS.get(c.dataset.id);if(it)formulaire(it)}))}
+async function deplacer(it,d){if(!DROITS)return erreur({code:'notion_droits',message:'Enregistrement impossible : droits Notion manquants.'});
+  const f={date:d};if(it.dateFin){const n=Math.round((D(it.dateFin)-D(it.date))/864e5);f.dateFin=addDays(d,n)}
+  setSt('Enregistrement…');try{const j=await api('enregistrer',{id:it.id,f,edited:it.edited});maj(j.items);toast(`Déplacée au ${fr(d)}${j.mails?' · superviseur prévenu':''}`);render();setSt('Enregistré')}
+  catch(e){if(e.status===409){maj([e.j.item]);render();toast('Modifiée entre-temps par quelqu\'un d\'autre : affichage mis à jour, réessayez.')}else erreur(e)}}
+
+function vueMes(m){
+  const fin=addDays(TODAY,13);const mes=it=>MOI_EQ&&it.superviseurIds.includes(MOI_EQ.id);
+  const retard=[...ITEMS.values()].filter(it=>mes(it)&&it.date&&it.date<TODAY&&!it.traite).sort(tri);
+  let html=bandeau()+`<div class="tools"><h2 style="margin:0">Mes interventions</h2><span class="sp"></span><button class="btn p" id="nouv">+ Nouvelle</button></div>`;
+  if(retard.length)html+=`<div class="daytitle" style="color:var(--warn)">À marquer « Traité » (${retard.length})</div><div class="mine">${retard.map(it=>carteMes(it,true)).join('')}</div>`;
+  let n=0;for(let d=TODAY;d<=fin;d=addDays(d,1)){const l=duJour(d).filter(mes);if(!l.length)continue;n+=l.length;
+    html+=`<div class="daytitle">${d===TODAY?"Aujourd'hui · ":d===addDays(TODAY,1)?'Demain · ':''}${esc(jourLong(d))}</div><div class="mine">${l.map(it=>carteMes(it)).join('')}</div>`}
+  if(!n&&!retard.length)html+=`<div class="empty">Aucune intervention prévue pour vous dans les 14 prochains jours.</div>`;
+  m.innerHTML=html;$('#nouv').onclick=()=>formulaire(null,{date:TODAY,superviseurIds:[MOI_EQ.id]});
+  brancherCartes(m);brancherCoches(m)}
+function carteMes(it,avecDate){const s=statut(it),cl=it.clientIds.map(SI).filter(Boolean);
+  return `<div class="it ${s}" data-id="${it.id}"><div class="h">${avecDate?esc(fr(it.date))+' · ':''}${esc(it.horaires||'Horaires ?')}</div><div><b>${esc(it.presta)}</b></div>`+
+  `<div class="c">${cl.map(c=>esc(c.nom)+(c.adresse||c.ville?` – ${esc([c.adresse,c.ville].filter(Boolean).join(', '))}`:'')).join('<br>')||'Client ?'}</div>`+
+  `<div class="c">Agents : ${it.agentIds.length?esc(noms(AG,it.agentIds)):(it.nbAgents?`${it.nbAgents} à nommer`:'à définir')}</div>${it.descriptif?`<div class="c">${esc(it.descriptif)}</div>`:''}`+
+  `<div class="acts">${coche(it,'traite')}${it.lieu?`<a class="btn s" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.lieu)}">Itinéraire</a>`:cl[0]&&cl[0].adresse?`<a class="btn s" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([cl[0].adresse,cl[0].ville].join(' '))}">Itinéraire</a>`:''}</div></div>`}
+function coche(it,champ){const v=!!it[champ],lbl=champ==='traite'?'Traité':'Direction';const dis=champ==='direction'&&!estDir();
+  return `<button class="btn s${v?' p':''}" data-coche="${champ}" data-cid="${it.id}"${dis?' disabled title="Réservé à la direction"':''}>${v?'✓ ':''}${lbl}</button>`}
+function brancherCoches(root){$$p('[data-coche]',root).forEach(b=>b.onclick=async e=>{e.stopPropagation();const it=ITEMS.get(b.dataset.cid);if(!it)return;const champ=b.dataset.coche;b.disabled=true;
+  try{const j=await api('cocher',{id:it.id,champ,valeur:!it[champ]});maj(j.items);render()}catch(x){b.disabled=false;erreur(x)}})}
+
+function vueListe(m){
+  const l=[...ITEMS.values()].filter(it=>(it.date?it.date>=V.du&&it.date<=V.au:V.sansDate)&&filtre(it)).sort(tri);
+  m.innerHTML=bandeau()+`<div class="tools"><button class="btn p" id="nouv">+ Nouvelle intervention</button><span>du</span><input type="date" id="ldu" value="${V.du}"><span>au</span><input type="date" id="lau" value="${V.au}"><label class="row mut"><input type="checkbox" id="lsd"${V.sansDate?' checked':''}> sans date</label><span class="sp"></span><span class="mut">${l.length} intervention(s)</span></div>
+  <div class="tools">${filtresHtml()}</div>
+  ${l.length?`<div class="card" style="padding:6px 10px;overflow:auto"><table class="stack"><thead><tr><th>Date</th><th>Horaires</th><th>Prestation</th><th>Client</th><th>Type</th><th>Agents</th><th>Superviseur</th><th>Statut</th></tr></thead><tbody>${l.map(it=>{const[sl,sc]=ST[statut(it)];const mq=manques(it);
+    return `<tr class="clic" data-open="${it.id}"><td data-l="Date">${esc(it.date?fr(it.date)+(it.dateFin?' → '+fr(it.dateFin):''):'—')}</td><td data-l="Horaires">${esc(it.horaires)}</td><td data-l="Prestation"><b>${esc(it.presta)}</b></td><td data-l="Client">${esc(noms(SI,it.clientIds))}</td><td data-l="Type">${esc(it.types.join(', '))}</td><td data-l="Agents">${it.agentIds.length?esc(noms(AG,it.agentIds)):it.nbAgents?esc(it.nbAgents+' à nommer'):''}</td><td data-l="Superviseur">${esc(noms(EQ,it.superviseurIds))}</td><td data-l="Statut"><span class="tag ${sc}">${sl}</span>${mq.length&&!it.traite?`<div class="mut">manque : ${esc(mq.join(', '))}</div>`:''}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">Aucune intervention sur cette période.</div>`}`;
+  brancherFiltres();
+  $('#nouv').onclick=()=>formulaire(null,{date:TODAY});
+  const per=async()=>{const a=$('#ldu').value,b=$('#lau').value;if(!a||!b||a>b)return;V.du=a;V.au=b;try{await charger(a,b);if(V.sansDate&&!V.sdCharge){const j=await api('liste',{du:'2000-01-01',au:'2000-01-02',sansDate:true});maj(j.items);V.sdCharge=true}}catch(e){erreur(e)}render()};
+  $('#ldu').onchange=per;$('#lau').onchange=per;$('#lsd').onchange=e=>{V.sansDate=e.target.checked;per()};
+  $$p('[data-open]',m).forEach(tr=>tr.onclick=()=>formulaire(ITEMS.get(tr.dataset.open)))}
+
+function vueSuivi(m){
+  const tous=[...ITEMS.values()].filter(filtre);
+  const aTraiter=tous.filter(it=>it.date&&it.date<=TODAY&&!it.traite).sort(tri);
+  const aValider=tous.filter(it=>it.traite&&!it.direction).sort(tri);
+  const incompl=tous.filter(it=>it.date&&it.date>TODAY&&manques(it).length).sort(tri);
+  const bloc=(t,l,vide,champs)=>`<div class="card"><h3>${t} <span class="tag">${l.length}</span></h3>${l.length?`<table class="stack"><thead><tr><th>Date</th><th>Prestation</th><th>Client</th><th>Superviseur</th><th>Manque</th><th></th></tr></thead><tbody>${l.map(it=>`<tr class="clic" data-open="${it.id}"><td data-l="Date">${esc(fr(it.date))}<div class="mut">${esc(it.horaires)}</div></td><td data-l="Prestation"><b>${esc(it.presta)}</b><div class="mut">${esc(it.types.join(', '))}</div></td><td data-l="Client">${esc(noms(SI,it.clientIds))}</td><td data-l="Superviseur">${esc(noms(EQ,it.superviseurIds))}</td><td data-l="Manque">${esc(manques(it).join(', '))}</td><td data-l="">${champs.map(c=>coche(it,c)).join(' ')}</td></tr>`).join('')}</tbody></table>`:`<p class="mut">${vide}</p>`}</div>`;
+  m.innerHTML=bandeau()+`<div class="tools"><span>Période chargée : du</span><input type="date" id="sdu" value="${V.du}"><span>au</span><input type="date" id="sau" value="${V.au}"><span class="sp"></span></div><div class="tools">${filtresHtml()}</div>
+   <div class="kpis"><div class="kpi${aTraiter.length?' alert':''}" data-go="b1"><b>${aTraiter.length}</b><span>passées, pas encore « Traité »</span></div><div class="kpi" data-go="b2"><b>${aValider.length}</b><span>traitées, à valider (direction)</span></div><div class="kpi" data-go="b3"><b>${incompl.length}</b><span>à venir, infos manquantes</span></div></div>
+   <div id="b1">${bloc('Passées, à marquer « Traité »',aTraiter,'Tout est traité.',['traite'])}</div><div id="b2">${bloc('Traitées, à valider par la direction',aValider,'Rien à valider.',['traite','direction'])}</div><div id="b3">${bloc('À venir, informations manquantes',incompl,'Toutes les interventions à venir sont complètes.',[])}</div>`;
+  brancherFiltres();brancherCoches(m);
+  $$p('[data-go]',m).forEach(k=>k.onclick=()=>$('#'+k.dataset.go).scrollIntoView({behavior:'smooth'}));
+  $$p('[data-open]',m).forEach(tr=>tr.onclick=e=>{if(e.target.closest('button'))return;formulaire(ITEMS.get(tr.dataset.open))});
+  const per=async()=>{const a=$('#sdu').value,b=$('#sau').value;if(!a||!b||a>b)return;V.du=a;V.au=b;try{await charger(a,b)}catch(e){erreur(e)}render()};
+  $('#sdu').onchange=per;$('#sau').onchange=per}
+
+/* ---------- Formulaire (création / modification) ---------- */
+function hhmm(h){const m=String(h||'').match(/(\d{1,2})\s*[hH:]\s*(\d{2})?\s*[-–à]+\s*(\d{1,2})\s*[hH:]\s*(\d{2})?/);if(!m)return['',''];const p=(a,b)=>String(a).padStart(2,'0')+':'+String(b||'00').padStart(2,'0');return[p(m[1],m[2]),p(m[3],m[4])]}
+const versHoraires=(a,b)=>a&&b?`${a.replace(':','h')} - ${b.replace(':','h')}`:'';
+
+function formulaire(it,pre){
+  const neuf=!it;const F=Object.assign({presta:'',date:'',dateFin:'',horaires:'',clientIds:[],types:[],nbAgents:'',agentIds:[],superviseurIds:[],camion:'',descriptif:'',horDiff:'',traite:false,direction:false},it?JSON.parse(JSON.stringify(it)):{},pre||{});
+  const RP={actif:false,du:F.date||TODAY,au:addDays(F.date||TODAY,6),jours:[1,2,3,4,5,6,0],exclus:new Set()};
+  const verrou=it&&it.facturation&&!estDir();
+  if(it&&location.hash!=='#i/'+it.id)history.replaceState(null,'','#i/'+it.id);
+  const b=ouvrir(`<div class="row"><h3 style="margin:0;flex:1">${neuf?'Nouvelle intervention':'Intervention'}</h3>${it?`<span class="tag ${ST[statut(it)][1]}">${ST[statut(it)][0]}</span>${it.facturation?'<span class="tag t-info">Facturée</span>':''}${it.paye?'<span class="tag t-info">Paie</span>':''}`:''}<button class="btn s" data-close>Fermer</button></div>
+   ${bandeau()}${verrou?'<p class="banner">Intervention déjà facturée : seule la direction peut la modifier.</p>':''}
+   <form class="form" id="fi" autocomplete="off">
+   <label>Prestation<input name="presta" value="${esc(F.presta)}" placeholder="Ex. Remplacement plongeur, Nettoyage vitres…" maxlength="200"></label>
+   <label>Client(s)</label><div class="pick" id="pkC"></div>
+   <label>Type</label><div class="chips" id="tyC">${R.types.map(t=>`<button type="button" class="chip${F.types.includes(t)?' on':''}" data-ty="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+   <div class="sect"><label>Date</label>
+     <div class="row" style="margin-top:4px"><input type="date" name="date" value="${esc(F.date)}" id="fdate">${neuf?`<label class="row" style="margin:0"><input type="checkbox" id="rep"> Répéter sur plusieurs jours</label>`:`<span class="mut">jusqu'au</span><input type="date" name="dateFin" value="${esc(F.dateFin)}" title="Seulement si l'intervention dure plusieurs jours sur une même fiche">`}</div>
+     <div id="repZ" hidden><div class="row" style="margin-top:6px"><span class="mut">du</span><input type="date" id="rdu" value="${RP.du}"><span class="mut">au</span><input type="date" id="rau" value="${RP.au}"></div>
+       <div class="chips" id="rj">${[1,2,3,4,5,6,0].map(i=>`<button type="button" class="chip on" data-j="${i}">${JC[i]}</button>`).join('')}</div>
+       <div class="mut" id="rn" style="margin-top:6px"></div><div class="dates" id="rd"></div></div></div>
+   <label>Horaires</label><div class="hrs"><input type="time" id="hA" value="${hhmm(F.horaires)[0]}"><span>à</span><input type="time" id="hB" value="${hhmm(F.horaires)[1]}"><input name="horaires" id="hT" value="${esc(F.horaires)}" placeholder="ou texte libre : 8h30-17h, nuit…" style="flex:1;min-width:160px"></div>
+   <div class="two"><label>Nombre d'agents<input name="nbAgents" type="number" min="0" step="1" value="${esc(F.nbAgents??'')}" inputmode="numeric"></label>
+     <label>Horaires différents par agent<select name="horDiff"><option value=""></option>${R.horDiff.map(o=>opt(o,o,F.horDiff===o)).join('')}</select></label></div>
+   <label>Agents <span id="agInfo"></span></label><div class="pick" id="pkA"></div>
+   <label>Superviseur(s)</label><div class="chips" id="suC">${R.equipe.map(e=>`<button type="button" class="chip${F.superviseurIds.includes(e.id)?' on':''}" data-su="${e.id}">${esc(e.nom)}</button>`).join('')}</div>
+   <div class="two"><label>Camion<input name="camion" value="${esc(F.camion)}" placeholder="Véhicule, immatriculation…"></label>${it&&it.lieu?`<label>Lieu (Notion)<input value="${esc(it.lieu)}" disabled></label>`:'<span></span>'}</div>
+   <label>Descriptif / consignes<textarea name="descriptif" rows="3">${esc(F.descriptif)}</textarea></label>
+   ${it?`<div class="row" style="margin-top:12px"><label class="row" style="margin:0"><input type="checkbox" name="traite"${F.traite?' checked':''}> Traité</label><label class="row" style="margin:0"><input type="checkbox" name="direction"${F.direction?' checked':''}${estDir()?'':' disabled'}> ✅ Direction${estDir()?'':' (réservé direction)'}</label></div>`:''}
+   ${it&&it.photos&&it.photos.length?`<p class="mut">Photos et vidéos : ${it.photos.map(p=>`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.nom)}</a>`).join(' · ')}</p>`:''}
+   <label class="row" style="margin-top:12px"><input type="checkbox" id="notif" checked> Prévenir le(s) superviseur(s) par mail (nouvelle affectation ou changement)</label>
+   <p class="err" id="ferr" role="alert"></p>
+   <div class="tools" style="margin-top:14px"><button class="btn p" type="submit" id="save"${verrou?' disabled':''}>${neuf?'Créer':'Enregistrer'}</button>${it?`<button class="btn" type="button" id="dup">Dupliquer</button><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">Ouvrir dans Notion</a><span class="sp"></span><button class="btn d" type="button" id="sup"${verrou?' disabled':''}>Supprimer</button>`:''}</div>
+   ${it&&it.modifiePar?`<p class="mut">Dernière modification par ${esc(it.modifiePar)} le ${new Date(it.edited).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}</p>`:''}
+   </form>`,true);
+  const fm=b.querySelector('#fi');
+
+  // dates concernées (pour la disponibilité des agents)
+  const datesForm=()=>{if(RP.actif){const out=[];for(let d=RP.du;d&&d<=RP.au&&out.length<62;d=addDays(d,1))if(RP.jours.includes(D(d).getDay())&&!RP.exclus.has(d))out.push(d);return out}
+    const d=fm.date.value;if(!d)return[];const fin=fm.dateFin&&fm.dateFin.value;const out=[d];if(fin&&fin>d)for(let x=addDays(d,1);x<=fin&&out.length<62;x=addDays(x,1))out.push(x);return out};
+  function dispo(a){const ds=datesForm();const occ=[];ds.forEach(d=>duJour(d).forEach(o=>{if(o.id!==(it&&it.id)&&o.agentIds.includes(a.id))occ.push(o)}));
+    const rj=reposJours(a);const rep=ds.filter(d=>rj.includes(D(d).getDay()));return{occ,rep}}
+
+  // sélecteur de clients
+  picker(b.querySelector('#pkC'),{liste:()=>R.sites,sel:F.clientIds,lib:s=>s.nom,sous:s=>[s.adresse,s.ville].filter(Boolean).join(', '),ph:'Rechercher un client…'});
+  // sélecteur d'agents avec disponibilité
+  const majInfo=()=>{const n=+fm.nbAgents.value||0,k=F.agentIds.length;b.querySelector('#agInfo').innerHTML=n?`<span class="tag${k>=n?' t-ok':' t-warn'}">${k} / ${n}</span>`:''};
+  const pkA=picker(b.querySelector('#pkA'),{liste:()=>R.agents,sel:F.agentIds,lib:a=>a.nom,ph:'Rechercher un agent (nom, profil)…',cle:a=>[a.nom,a.profil.join(' '),a.sup.join(' ')].join(' '),
+    sous:a=>{const x=dispo(a);const t=[];if(x.occ.length)t.push(`<span class="tag t-bad">Déjà affecté : ${esc(x.occ.slice(0,2).map(o=>fr(o.date)+' '+o.presta).join(' ; '))}${x.occ.length>2?'…':''}</span>`);if(x.rep.length)t.push(`<span class="tag t-warn">Repos ${esc(x.rep.map(d=>JC[D(d).getDay()]+' '+D(d).getDate()).join(', '))}</span>`);if(!t.length&&datesForm().length)t.push('<span class="tag t-ok">Disponible</span>');return t.join(' ')+(a.profil.length?` <span class="mut">${esc(a.profil.join(', '))}</span>`:'')},
+    classe:a=>dispo(a).occ.length?'occ':'',ordre:a=>{const x=dispo(a);return x.occ.length?2:x.rep.length?1:0},change:majInfo,html:true});
+  majInfo();fm.nbAgents.addEventListener('input',majInfo);
+  const rafA=()=>pkA.raf();fm.date.addEventListener('change',()=>{if(!RP.actif)prechg().then(rafA)});if(fm.dateFin)fm.dateFin.addEventListener('change',()=>prechg().then(rafA));
+  // dates affichées dans le calendrier pas encore chargées : on les charge pour la disponibilité
+  async function prechg(){const ds=datesForm();if(!ds.length)return;try{await charger(ds[0],ds[ds.length-1])}catch(e){}}
+  prechg().then(rafA);
+
+  b.querySelectorAll('[data-ty]').forEach(c=>c.onclick=()=>{const t=c.dataset.ty;const i=F.types.indexOf(t);i<0?F.types.push(t):F.types.splice(i,1);c.classList.toggle('on',i<0)});
+  b.querySelectorAll('[data-su]').forEach(c=>c.onclick=()=>{const t=c.dataset.su;const i=F.superviseurIds.indexOf(t);i<0?F.superviseurIds.push(t):F.superviseurIds.splice(i,1);c.classList.toggle('on',i<0)});
+  // horaires : heures de début et de fin -> « 08h30 - 17h00 »
+  const hA=b.querySelector('#hA'),hB=b.querySelector('#hB'),hT=b.querySelector('#hT');
+  [hA,hB].forEach(x=>x.addEventListener('change',()=>{const t=versHoraires(hA.value,hB.value);if(t)hT.value=t}));
+  hT.addEventListener('change',()=>{const[a,c]=hhmm(hT.value);hA.value=a;hB.value=c});
+
+  // répétition
+  if(neuf){const rz=b.querySelector('#repZ');
+    const majRep=()=>{const ds=datesForm();b.querySelector('#rn').textContent=`${ds.length} intervention(s) seront créées (une fiche par jour).${ds.length>=62?' Maximum 62.':''}`;
+      const all=[];for(let d=RP.du;d&&d<=RP.au&&all.length<93;d=addDays(d,1))if(RP.jours.includes(D(d).getDay()))all.push(d);
+      b.querySelector('#rd').innerHTML=all.map(d=>`<button type="button" class="chip${RP.exclus.has(d)?' off':' on'}" data-rd="${d}" title="Cliquer pour retirer ou remettre ce jour">${esc(jourCourt(d))}</button>`).join('');
+      b.querySelectorAll('[data-rd]').forEach(c=>c.onclick=()=>{const d=c.dataset.rd;RP.exclus.has(d)?RP.exclus.delete(d):RP.exclus.add(d);majRep()});rafA()};
+    b.querySelector('#rep').onchange=e=>{RP.actif=e.target.checked;rz.hidden=!RP.actif;fm.date.disabled=RP.actif;if(RP.actif){RP.du=fm.date.value||RP.du;b.querySelector('#rdu').value=RP.du;if(RP.au<RP.du){RP.au=addDays(RP.du,6);b.querySelector('#rau').value=RP.au}}majRep();prechg().then(rafA)};
+    b.querySelector('#rdu').onchange=e=>{RP.du=e.target.value;majRep();prechg().then(rafA)};b.querySelector('#rau').onchange=e=>{RP.au=e.target.value;majRep();prechg().then(rafA)};
+    b.querySelectorAll('[data-j]').forEach(c=>c.onclick=()=>{const j=+c.dataset.j;const i=RP.jours.indexOf(j);i<0?RP.jours.push(j):RP.jours.splice(i,1);c.classList.toggle('on',i<0);majRep()})}
+
+  const lire=()=>{const v=Object.fromEntries(new FormData(fm));const f={presta:(v.presta||'').trim(),horaires:(v.horaires||'').trim(),clientIds:F.clientIds,types:F.types,nbAgents:v.nbAgents,agentIds:F.agentIds,superviseurIds:F.superviseurIds,camion:v.camion||'',descriptif:v.descriptif||'',horDiff:v.horDiff||''};
+    if(!RP.actif){f.date=fm.date.value||'';if(fm.dateFin)f.dateFin=fm.dateFin.value||''}
+    if(it){f.traite=!!fm.traite.checked;if(estDir())f.direction=!!fm.direction.checked}
+    if(!f.presta)f.presta=[f.types[0],noms(SI,f.clientIds)].filter(Boolean).join(' – ');return f};
+  fm.onsubmit=async e=>{e.preventDefault();const err=b.querySelector('#ferr');err.textContent='';const f=lire();
+    if(!f.presta)return err.textContent='Indiquez la prestation (ou au moins un type et un client).';
+    const dates=RP.actif?datesForm():null;if(RP.actif&&!dates.length)return err.textContent='Aucune date retenue pour la répétition.';
+    // avertissement si un agent est déjà pris
+    const occ=F.agentIds.map(AG).filter(Boolean).filter(a=>dispo(a).occ.length);
+    const go=async(forcer)=>{const s=b.querySelector('#save');s.disabled=true;s.textContent='Enregistrement…';
+      try{const j=await api('enregistrer',{id:it&&it.id,f,dates,edited:it&&it.edited,forcer:!!forcer,notifier:b.querySelector('#notif').checked});maj(j.items);fermer();render();
+        toast((neuf?(j.items.length>1?`${j.items.length} interventions créées`:'Intervention créée'):'Enregistré')+(j.mails?` · ${j.mails} superviseur(s) prévenu(s)`:''))}
+      catch(x){s.disabled=false;s.textContent=neuf?'Créer':'Enregistrer';
+        if(x.status===409){err.innerHTML=`${esc(x.message)} <button type="button" class="btn s" id="recharger">Voir la version à jour</button> <button type="button" class="btn s d" id="forcer">Enregistrer quand même</button>`;
+          b.querySelector('#recharger').onclick=()=>{maj([x.j.item]);formulaire(x.j.item)};b.querySelector('#forcer').onclick=()=>go(true)}
+        else{err.textContent=x.message;if(x.code==='notion_droits')DROITS=false}}};
+    if(occ.length&&!fm.dataset.okOcc){err.innerHTML=`Déjà affecté(s) sur une autre intervention ce jour-là : <b>${esc(occ.map(a=>a.nom).join(', '))}</b>. <button type="button" class="btn s" id="okOcc">Enregistrer quand même</button>`;b.querySelector('#okOcc').onclick=()=>{fm.dataset.okOcc='1';fm.requestSubmit()};return}
+    go(false)};
+  if(it){b.querySelector('#dup').onclick=()=>{const f=lire();formulaire(null,{...f,date:addDays(it.date||TODAY,1),traite:false,direction:false})};
+    b.querySelector('#sup').onclick=()=>{ask('Supprimer cette intervention ?',async()=>{try{await api('supprimer',{id:it.id});ITEMS.delete(it.id);render();toast('Intervention supprimée (récupérable 30 jours dans la corbeille Notion)')}catch(x){erreur(x)}},'Supprimer',`${it.presta} – ${fr(it.date)}`)}}
+}
+// sélecteur multiple avec recherche
+function picker(el,o){const sel=o.sel;let q='',ouvert=false;
+  const cle=x=>norm(o.cle?o.cle(x):o.lib(x));
+  function raf(){const L=o.liste();
+    const res=ouvert||q?L.filter(x=>!q||cle(x).includes(norm(q))).sort((a,b)=>(sel.includes(b.id)-sel.includes(a.id))||((o.ordre?o.ordre(a)-o.ordre(b):0))||o.lib(a).localeCompare(o.lib(b))).slice(0,60):[];
+    el.querySelector('.sel').innerHTML=sel.map(id=>{const x=L.find(y=>y.id===id);return `<button type="button" class="chip" data-rm="${id}" title="Retirer">${esc(x?o.lib(x):'?')} ✕</button>`}).join('');
+    el.querySelector('.res').innerHTML=res.map(x=>`<div data-pk="${x.id}" class="${sel.includes(x.id)?'on':''} ${o.classe?o.classe(x):''}"><input type="checkbox" tabindex="-1"${sel.includes(x.id)?' checked':''}><span>${esc(o.lib(x))}</span><span class="sp"></span><span>${o.html?o.sous(x):esc(o.sous?o.sous(x):'')}</span></div>`).join('')||(q?'<div class="mut">Aucun résultat</div>':'');
+    el.querySelector('.res').hidden=!res.length&&!q;
+    el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{sel.splice(sel.indexOf(b.dataset.rm),1);raf();o.change&&o.change()});
+    el.querySelectorAll('[data-pk]').forEach(d=>d.onmousedown=e=>{e.preventDefault();const id=d.dataset.pk;const i=sel.indexOf(id);i<0?sel.push(id):sel.splice(i,1);raf();o.change&&o.change()})}
+  el.innerHTML=`<div class="sel"></div><input class="q" type="search" placeholder="${esc(o.ph)}"><div class="res" hidden></div>`;
+  const inp=el.querySelector('.q');inp.oninput=()=>{q=inp.value;raf()};inp.onfocus=()=>{ouvert=true;raf()};inp.onblur=()=>setTimeout(()=>{ouvert=false;if(!q)raf()},150);
+  raf();return{raf}}
+
+/* ---------- Démarrage ---------- */
+async function rafraichir(force){if(!USER)return;render();try{const[a,b]=V.vue==='planning'?plage():V.vue==='mes'?[addDays(TODAY,-30),addDays(TODAY,14)]:[V.du,V.au];await charger(a,b,force);if(!OV)render()}catch(e){erreur(e)}}
+let LAST=Date.now();
+addEventListener('focus',()=>{if(Date.now()-LAST>60000&&!OV){LAST=Date.now();CHARGE.clear();rafraichir(true)}});
+async function ouvrirHash(){const m=location.hash.match(/^#i\/([0-9a-f-]{32,36})$/i);if(!m)return;let it=ITEMS.get(m[1]);
+  if(!it){try{const j=await api('lire',{id:m[1]});maj(j.items);it=j.items[0]}catch(e){return erreur(e)}}if(it){if(it.date){V.ref=it.date}formulaire(it)}}
+addEventListener('hashchange',ouvrirHash);
+async function demarrer(){
+  if(APP.test){USER={email:window.__moi.email};PROFIL=window.__moi}
+  else{if(!sb){showLogin('Connexion impossible (bibliothèque non chargée). Vérifiez internet.');return}
+    const{data}=await sb.auth.getSession();const s=data&&data.session;
+    if(!s||inactif()){if(s)await sb.auth.signOut({scope:'local'});toPortal();return}
+    USER={email:s.user.email,id:s.user.id};
+    const{data:p}=await sb.from('portail_profils').select('nom,role,applis,actif,email').eq('user_id',s.user.id).maybeSingle();
+    if(!p||!p.actif||(p.role!=='direction'&&!(p.applis||[]).includes(APP.code))){USER=null;showLogin("Votre compte n'a pas accès à cette application. Demandez l'accès à la direction (portail > Utilisateurs).");return}
+    PROFIL={...p,email:p.email||s.user.email}}
+  $('#who').textContent=PROFIL.nom||USER.email;
+  $('#out').onclick=async()=>{USER=null;try{if(sb)await sb.auth.signOut({scope:'local'})}catch(e){}location.href=PORTAIL};
+  $('#main').innerHTML='<div class="empty">Chargement…</div>';
+  try{await chargerRefs()}catch(e){$('#main').innerHTML=`<div class="empty">Impossible de lire Notion : ${esc(e.message)}</div>`;return}
+  if(MOI_EQ&&PROFIL.role==='operationnel')V.vue='mes';
+  await rafraichir();
+  if(V.vue==='mes'){}  // déjà chargé
+  ouvrirHash()}
+$('#lbtn').onclick=toPortal;
+window.__dbg={V,ITEMS,R:()=>R,render};
+demarrer();
+}
+</script>
+</body></html>
