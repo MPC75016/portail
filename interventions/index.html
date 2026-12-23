@@ -147,6 +147,9 @@ main{max-width:1400px}.hin,nav.tabs{max-width:1400px}
 .niv{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}
 .niv span{font-size:10.5px;padding:1px 6px;border-radius:99px;background:#eef1f1;color:var(--mute);white-space:nowrap}
 .niv span.ok{background:var(--okbg);color:var(--ok);font-weight:600}
+.modif{margin-top:12px;padding:10px 12px;background:#f5f8f8;border-radius:8px;font-size:13px}
+.modif #histo{margin-top:6px}
+table.histo td{font-size:12.5px;padding:5px 6px}
 </style></head><body>
 <header><div class="hin"><a href="../" title="Portail"><img src="../logo.jpg" alt="MADY PROCLEAN"></a><span class="t">Interventions</span><span class="sp"></span><span class="who"><span id="who"></span><br><span id="st"></span></span><button class="btn s" id="out">Sortir</button></div><nav class="tabs" id="nav"></nav></header>
 <main id="main"></main>
@@ -222,6 +225,7 @@ function statut(it){return it.paye?'paie':it.direction?'valide':it.traite?'trait
 const ST={incomplet:['À compléter','t-warn'],planifie:['Planifiée','t-info'],traite:['Traitée','t-ok'],valide:['Validée direction','t-ok'],paie:['Transférée en paie','t-paie']};
 // les trois niveaux de traitement
 const NIV=[['traite','1. Superviseur','Traité'],['direction','2. Direction','Validé'],['paye','3. Paie','Transféré']];
+const quand=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
 const etapes=it=>`<div class="niv">${NIV.map(([k,l])=>`<span class="${it[k]?'ok':''}">${it[k]?'✓ ':''}${l}</span>`).join('')}</div>`;
 const hDebut=h=>{const m=String(h||'').match(/(\d{1,2})\s*[h:H]\s*(\d{2})?/);return m?(+m[1])*60+(+(m[2]||0)):9999};
 const tri=(a,b)=>(a.date||'9').localeCompare(b.date||'9')||hDebut(a.horaires)-hDebut(b.horaires)||a.presta.localeCompare(b.presta);
@@ -355,8 +359,8 @@ function vueListe(m){
   const l=[...ITEMS.values()].filter(it=>(it.date?it.date>=V.du&&it.date<=V.au:V.sansDate)&&filtre(it)).sort(tri);
   m.innerHTML=bandeau()+`<div class="tools"><button class="btn p" id="nouv">+ Nouvelle intervention</button><span>du</span><input type="date" id="ldu" value="${V.du}"><span>au</span><input type="date" id="lau" value="${V.au}"><label class="row mut"><input type="checkbox" id="lsd"${V.sansDate?' checked':''}> sans date</label><span class="sp"></span><span class="mut">${l.length} intervention(s)</span></div>
   <button class="btn s tgF" type="button">Filtres${Object.values(V.f).some(Boolean)?' (actifs)':''}</button><div class="tools filtres">${filtresHtml()}</div>
-  ${l.length?`<div class="card" style="padding:6px 10px;overflow:auto"><table class="stack"><thead><tr><th>Date</th><th>Horaires</th><th>Prestation</th><th>Client</th><th>Type</th><th>Agents</th><th>Superviseur</th><th>Statut</th></tr></thead><tbody>${l.map(it=>{const[sl,sc]=ST[statut(it)];const mq=manques(it);
-    return `<tr class="clic" data-open="${it.id}"><td data-l="Date">${esc(it.date?fr(it.date)+(it.dateFin?' → '+fr(it.dateFin):''):'—')}</td><td data-l="Horaires">${esc(it.horaires)}</td><td data-l="Prestation"><b>${esc(it.presta)}</b></td><td data-l="Client">${esc(noms(SI,it.clientIds))}</td><td data-l="Type">${esc(it.types.join(', '))}</td><td data-l="Agents">${it.agentIds.length?esc(noms(AG,it.agentIds)):it.nbAgents?esc(it.nbAgents+' à nommer'):''}</td><td data-l="Superviseur">${esc(noms(EQ,it.superviseurIds))}</td><td data-l="Statut"><span class="tag ${sc}">${sl}</span>${mq.length&&!it.traite?`<div class="mut">manque : ${esc(mq.join(', '))}</div>`:''}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">Aucune intervention sur cette période.</div>`}`;
+  ${l.length?`<div class="card" style="padding:6px 10px;overflow:auto"><table class="stack"><thead><tr><th>Date</th><th>Horaires</th><th>Prestation</th><th>Client</th><th>Type</th><th>Agents</th><th>Superviseur</th><th>Statut</th><th>Dernière modif.</th></tr></thead><tbody>${l.map(it=>{const[sl,sc]=ST[statut(it)];const mq=manques(it);
+    return `<tr class="clic" data-open="${it.id}"><td data-l="Date">${esc(it.date?fr(it.date)+(it.dateFin?' → '+fr(it.dateFin):''):'—')}</td><td data-l="Horaires">${esc(it.horaires)}</td><td data-l="Prestation"><b>${esc(it.presta)}</b></td><td data-l="Client">${esc(noms(SI,it.clientIds))}</td><td data-l="Type">${esc(it.types.join(', '))}</td><td data-l="Agents">${it.agentIds.length?esc(noms(AG,it.agentIds)):it.nbAgents?esc(it.nbAgents+' à nommer'):''}</td><td data-l="Superviseur">${esc(noms(EQ,it.superviseurIds))}</td><td data-l="Statut"><span class="tag ${sc}">${sl}</span>${mq.length&&!it.traite?`<div class="mut">manque : ${esc(mq.join(', '))}</div>`:''}</td><td data-l="Modifié">${esc(it.modifiePar||'')}<div class="mut">${esc(it.modifieLe?quand(it.modifieLe):'')}</div></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">Aucune intervention sur cette période.</div>`}`;
   brancherFiltres();
   $('#nouv').onclick=()=>formulaire(null,{date:TODAY});
   const per=async()=>{const a=$('#ldu').value,b=$('#lau').value;if(!a||!b||a>b)return;V.du=a;V.au=b;try{await charger(a,b);if(V.sansDate&&!V.sdCharge){const j=await api('liste',{du:'2000-01-01',au:'2000-01-02',sansDate:true});maj(j.items);V.sdCharge=true}}catch(e){erreur(e)}render()};
@@ -411,7 +415,7 @@ function formulaire(it,pre){
    <label class="row" style="margin-top:12px"><input type="checkbox" id="notif" checked> Prévenir le(s) superviseur(s) par mail (nouvelle affectation ou changement)</label>
    <p class="err" id="ferr" role="alert"></p>
    <div class="tools" style="margin-top:14px"><button class="btn p" type="submit" id="save"${verrou?' disabled':''}>${neuf?'Créer':'Enregistrer'}</button>${it?`<button class="btn" type="button" id="dup">Dupliquer</button><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">Ouvrir dans Notion</a><span class="sp"></span><button class="btn d" type="button" id="sup"${verrou?' disabled':''}>Supprimer</button>`:''}</div>
-   ${it&&it.modifiePar?`<p class="mut">Dernière modification par ${esc(it.modifiePar)} le ${new Date(it.edited).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}</p>`:''}
+   ${it?`<div class="modif"><b>Dernière modification :</b> ${esc(it.modifiePar||'inconnue')}${it.modifieLe?` · ${esc(quand(it.modifieLe))}`:''}${it.modifieQuoi?`<div class="mut">${esc(it.modifieQuoi)}</div>`:''} <button type="button" class="btn s" id="histo">Historique</button><div id="histoZ"></div></div>`:''}
    </form>`,true);
   const fm=b.querySelector('#fi');
 
@@ -469,7 +473,9 @@ function formulaire(it,pre){
         else{err.textContent=x.message;if(x.code==='notion_droits')DROITS=false}}};
     if(occ.length&&!fm.dataset.okOcc){err.innerHTML=`Déjà affecté(s) sur une autre intervention ce jour-là : <b>${esc(occ.map(a=>a.nom).join(', '))}</b>. <button type="button" class="btn s" id="okOcc">Enregistrer quand même</button>`;b.querySelector('#okOcc').onclick=()=>{fm.dataset.okOcc='1';fm.requestSubmit()};return}
     go(false)};
-  if(it){b.querySelector('#dup').onclick=()=>{const f=lire();formulaire(null,{...f,date:addDays(it.date||TODAY,1),traite:false,direction:false})};
+  if(it){b.querySelector('#histo').onclick=async e=>{const z=b.querySelector('#histoZ');e.target.disabled=true;z.innerHTML='<p class="mut">Chargement…</p>';
+      try{const j=await api('historique',{id:it.id});z.innerHTML=j.lignes.length?`<table class="histo">${j.lignes.map(l=>`<tr><td>${esc(quand(l.at))}</td><td><b>${esc(l.nom||l.email)}</b></td><td>${esc(l.detail||l.action)}</td></tr>`).join('')}</table><p class="mut">Modifications faites depuis l'appli (celles faites directement dans Notion se voient dans l'historique de la page Notion).</p>`:'<p class="mut">Aucune modification faite depuis l\'appli pour l\'instant.</p>'}catch(x){z.innerHTML='';erreur(x)}};
+    b.querySelector('#dup').onclick=()=>{const f=lire();formulaire(null,{...f,date:addDays(it.date||TODAY,1),traite:false,direction:false})};
     b.querySelector('#sup').onclick=()=>{ask('Supprimer cette intervention ?',async()=>{try{await api('supprimer',{id:it.id});ITEMS.delete(it.id);render();toast('Intervention supprimée (récupérable 30 jours dans la corbeille Notion)')}catch(x){erreur(x)}},'Supprimer',`${it.presta} – ${fr(it.date)}`)}}
 }
 // sélecteur multiple avec recherche
