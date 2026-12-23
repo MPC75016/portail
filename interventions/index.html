@@ -133,6 +133,15 @@ main{max-width:1400px}.hin,nav.tabs{max-width:1400px}
 }
 .form label.row{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;color:var(--ink)}
 .form label.row input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0}
+.cal.mois .day.pt{min-height:52px;cursor:pointer;align-items:center;gap:2px}
+.cal.mois .day.pt .dh{justify-content:center}
+.cal.mois .day.choisi{background:var(--teal);border-color:var(--teal)}.cal.mois .day.choisi .dh b,.cal.mois .day.choisi .pts span{color:#fff}
+.pts{display:flex;gap:2px;align-items:center;font-size:10px;color:var(--mute)}
+.pts i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.pts i.incomplet{background:#d08700}.pts i.planifie{background:var(--teal)}.pts i.traite{background:#1f9d55}.pts i.valide{background:#13703a}
+.day.choisi .pts i{outline:1px solid #fff}
+.tgF{display:none}
+@media(max-width:760px){.tgF{display:inline-flex;margin-bottom:8px}body:not(.fo) .filtres{display:none}.leg{font-size:11px;gap:6px}}
 </style></head><body>
 <header><div class="hin"><a href="../" title="Portail"><img src="../logo.jpg" alt="MADY PROCLEAN"></a><span class="t">Interventions</span><span class="sp"></span><span class="who"><span id="who"></span><br><span id="st"></span></span><button class="btn s" id="out">Sortir</button></div><nav class="tabs" id="nav"></nav></header>
 <main id="main"></main>
@@ -253,7 +262,7 @@ function filtresHtml(){const f=V.f;
   `<select id="fsu"><option value="">Tous les superviseurs</option>${supsListe(f.sup?[f.sup]:[]).map(e=>opt(e.id,e.nom,f.sup===e.id)).join('')}</select>`+
   `<select id="fty"><option value="">Tous les types</option>${R.types.map(t=>opt(t,t,f.type===t)).join('')}</select>`+
   `<select id="fst"><option value="">Tous les statuts</option>${Object.entries(ST).map(([k,[l]])=>opt(k,l,f.st===k)).join('')}</select>`}
-function brancherFiltres(){[['fq','q'],['fcl','client'],['fsu','sup'],['fty','type'],['fst','st']].forEach(([id,k])=>{const e=$('#'+id);if(!e)return;e.addEventListener(id==='fq'?'input':'change',()=>{V.f[k]=e.value;clearTimeout(brancherFiltres.t);brancherFiltres.t=setTimeout(()=>{const p=e.selectionStart;render();const n=$('#'+id);if(n&&id==='fq'){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}},id==='fq'?250:0)})})}
+function brancherFiltres(){$$('.tgF').forEach(b=>b.onclick=()=>document.body.classList.toggle('fo'));[['fq','q'],['fcl','client'],['fsu','sup'],['fty','type'],['fst','st']].forEach(([id,k])=>{const e=$('#'+id);if(!e)return;e.addEventListener(id==='fq'?'input':'change',()=>{V.f[k]=e.value;clearTimeout(brancherFiltres.t);brancherFiltres.t=setTimeout(()=>{const p=e.selectionStart;render();const n=$('#'+id);if(n&&id==='fq'){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}},id==='fq'?250:0)})})}
 const bandeau=()=>DROITS?'':`<div class="banner"><b>Enregistrement impossible pour l'instant :</b> l'intégration Notion « Récap Interventions MADY » n'a que le droit de lecture. Dans Notion : Paramètres › Connexions › Récap Interventions MADY › cocher « Mettre à jour du contenu » et « Insérer du contenu ».</div>`;
 
 function render(){if(!USER)return;nav();const m=$('#main');
@@ -263,7 +272,8 @@ function render(){if(!USER)return;nav();const m=$('#main');
   return vueSuivi(m)}
 
 function vuePlanning(m){
-  if(!V.mode)V.mode=mobile()?'jour':'semaine';
+  if(!V.mode)V.mode=mobile()?'mois':'semaine';
+  const compact=V.mode==='mois'&&mobile();if(compact&&!V.sel)V.sel=TODAY;
   const[a,b]=plage();const jours=[];for(let d=a;d<=b;d=addDays(d,1))jours.push(d);
   const visibles=V.mode==='jour'?[V.ref]:jours;
   const tous=[].concat(...visibles.map(d=>duJour(d).filter(filtre)));
@@ -275,14 +285,16 @@ function vuePlanning(m){
    <input type="date" id="aller" value="${V.ref}" style="min-height:32px;padding:3px 8px">
    <b${V.mode==='semaine'?'':' style="text-transform:capitalize"'}>${esc(titre)}</b><span class="sp"></span>
    ${['jour','semaine','mois'].map(k=>`<button class="chip${V.mode===k?' on':''}" data-mode="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
-   <div class="tools">${filtresHtml()}</div>
+   <button class="btn s tgF" type="button">Filtres${Object.values(V.f).some(Boolean)?' (actifs)':''}</button><div class="tools filtres">${filtresHtml()}</div>
    <div class="leg"><span><i style="background:#d08700"></i>À compléter${nbInc?` (${nbInc})`:''}</span><span><i style="background:var(--teal)"></i>Planifiée</span><span><i style="background:#1f9d55"></i>Traitée</span><span><i style="background:#13703a"></i>Validée direction</span><span>${mobile()?'':'· Glisser une intervention sur un autre jour pour la déplacer'}</span></div>
    ${V.mode==='mois'?`<div class="wkh${V.mode==='semaine'?' sem':''}">${['lun','mar','mer','jeu','ven','sam','dim'].map(x=>`<div>${x}</div>`).join('')}</div>`:''}
    <div class="cal ${V.mode==='jour'?'j1':V.mode==='mois'?'mois':''}">${visibles.map(d=>{const l=duJour(d).filter(filtre);
-     const mini=V.mode==='mois';const max=mini?(mobile()?2:4):99;
+     const mini=V.mode==='mois';const max=mini?4:99;
+     if(compact){const st=[...new Set(l.map(statut))];return `<div class="day pt${d===TODAY?' today':''}${d===V.sel?' choisi':''}${D(d).getMonth()!==moisRef?' hors':''}" data-d="${d}" data-sel="${d}"><div class="dh"><b>${D(d).getDate()}</b></div>${l.length?`<div class="pts">${st.map(x=>`<i class="${x}"></i>`).join('')}<span>${l.length}</span></div>`:''}</div>`}
      return `<div class="day${d===TODAY?' today':''}${d<TODAY?' past':''}${l.length?'':' vide'}${mini&&D(d).getMonth()!==moisRef?' hors':''}" data-d="${d}"><div class="dh">${mini?`<b>${D(d).getDate()}</b>`:`<span style="text-transform:capitalize">${esc(V.mode==='jour'?jourLong(d):jourCourt(d))}</span>`}${l.length&&!mini?`<span class="tag">${l.length}</span>`:''}<button class="add" data-add="${d}" title="Ajouter le ${fr(d)}">+</button></div>`+
        l.slice(0,max).map(it=>carte(it,mini)).join('')+(l.length>max?`<button class="btn s" data-jour="${d}">+${l.length-max} autre(s)</button>`:'')+'</div>'}).join('')}</div>
-   ${!tous.length?`<div class="empty" style="margin-top:10px">Aucune intervention sur cette période${Object.values(V.f).some(Boolean)?' avec ces filtres':''}.</div>`:''}`;
+   ${compact?`<div class="daytitle">${esc(jourLong(V.sel))} <button class="btn s" data-add="${V.sel}">+ Ajouter</button></div><div class="mine">${duJour(V.sel).filter(filtre).map(it=>carte(it)).join('')||'<div class="empty">Aucune intervention ce jour-là.</div>'}</div>`:''}
+   ${!tous.length&&!compact?`<div class="empty" style="margin-top:10px">Aucune intervention sur cette période${Object.values(V.f).some(Boolean)?' avec ces filtres':''}.</div>`:''}`;
   brancherFiltres();
   const bouge=n=>{V.ref=V.mode==='jour'?addDays(V.ref,n):V.mode==='mois'?iso(new Date(D(V.ref).getFullYear(),D(V.ref).getMonth()+n,1)):addDays(V.ref,7*n);rafraichir()};
   $('#prev').onclick=()=>bouge(-1);$('#next').onclick=()=>bouge(1);$('#auj').onclick=()=>{V.ref=TODAY;rafraichir()};
@@ -290,6 +302,7 @@ function vuePlanning(m){
   $$('[data-mode]').forEach(b=>b.onclick=()=>{V.mode=b.dataset.mode;rafraichir()});
   $('#nouv').onclick=()=>formulaire(null,{date:V.mode==='jour'?V.ref:(V.ref<TODAY?TODAY:V.ref)});
   $$('[data-add]').forEach(b=>b.onclick=e=>{e.stopPropagation();formulaire(null,{date:b.dataset.add})});
+  $$('[data-sel]').forEach(c=>c.onclick=()=>{V.sel=c.dataset.sel;render()});
   $$('[data-jour]').forEach(b=>b.onclick=()=>{V.mode='jour';V.ref=b.dataset.jour;render()});
   brancherCartes(m);
   // glisser-déposer : changer la date
@@ -326,7 +339,7 @@ function brancherCoches(root){$$p('[data-coche]',root).forEach(b=>b.onclick=asyn
 function vueListe(m){
   const l=[...ITEMS.values()].filter(it=>(it.date?it.date>=V.du&&it.date<=V.au:V.sansDate)&&filtre(it)).sort(tri);
   m.innerHTML=bandeau()+`<div class="tools"><button class="btn p" id="nouv">+ Nouvelle intervention</button><span>du</span><input type="date" id="ldu" value="${V.du}"><span>au</span><input type="date" id="lau" value="${V.au}"><label class="row mut"><input type="checkbox" id="lsd"${V.sansDate?' checked':''}> sans date</label><span class="sp"></span><span class="mut">${l.length} intervention(s)</span></div>
-  <div class="tools">${filtresHtml()}</div>
+  <button class="btn s tgF" type="button">Filtres${Object.values(V.f).some(Boolean)?' (actifs)':''}</button><div class="tools filtres">${filtresHtml()}</div>
   ${l.length?`<div class="card" style="padding:6px 10px;overflow:auto"><table class="stack"><thead><tr><th>Date</th><th>Horaires</th><th>Prestation</th><th>Client</th><th>Type</th><th>Agents</th><th>Superviseur</th><th>Statut</th></tr></thead><tbody>${l.map(it=>{const[sl,sc]=ST[statut(it)];const mq=manques(it);
     return `<tr class="clic" data-open="${it.id}"><td data-l="Date">${esc(it.date?fr(it.date)+(it.dateFin?' → '+fr(it.dateFin):''):'—')}</td><td data-l="Horaires">${esc(it.horaires)}</td><td data-l="Prestation"><b>${esc(it.presta)}</b></td><td data-l="Client">${esc(noms(SI,it.clientIds))}</td><td data-l="Type">${esc(it.types.join(', '))}</td><td data-l="Agents">${it.agentIds.length?esc(noms(AG,it.agentIds)):it.nbAgents?esc(it.nbAgents+' à nommer'):''}</td><td data-l="Superviseur">${esc(noms(EQ,it.superviseurIds))}</td><td data-l="Statut"><span class="tag ${sc}">${sl}</span>${mq.length&&!it.traite?`<div class="mut">manque : ${esc(mq.join(', '))}</div>`:''}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">Aucune intervention sur cette période.</div>`}`;
   brancherFiltres();
@@ -341,7 +354,7 @@ function vueSuivi(m){
   const aValider=tous.filter(it=>it.traite&&!it.direction).sort(tri);
   const incompl=tous.filter(it=>it.date&&it.date>TODAY&&manques(it).length).sort(tri);
   const bloc=(t,l,vide,champs)=>`<div class="card"><h3>${t} <span class="tag">${l.length}</span></h3>${l.length?`<table class="stack"><thead><tr><th>Date</th><th>Prestation</th><th>Client</th><th>Superviseur</th><th>Manque</th><th></th></tr></thead><tbody>${l.map(it=>`<tr class="clic" data-open="${it.id}"><td data-l="Date">${esc(fr(it.date))}<div class="mut">${esc(it.horaires)}</div></td><td data-l="Prestation"><b>${esc(it.presta)}</b><div class="mut">${esc(it.types.join(', '))}</div></td><td data-l="Client">${esc(noms(SI,it.clientIds))}</td><td data-l="Superviseur">${esc(noms(EQ,it.superviseurIds))}</td><td data-l="Manque">${esc(manques(it).join(', '))}</td><td data-l="">${champs.map(c=>coche(it,c)).join(' ')}</td></tr>`).join('')}</tbody></table>`:`<p class="mut">${vide}</p>`}</div>`;
-  m.innerHTML=bandeau()+`<div class="tools"><span>Période chargée : du</span><input type="date" id="sdu" value="${V.du}"><span>au</span><input type="date" id="sau" value="${V.au}"><span class="sp"></span></div><div class="tools">${filtresHtml()}</div>
+  m.innerHTML=bandeau()+`<div class="tools"><span>Période chargée : du</span><input type="date" id="sdu" value="${V.du}"><span>au</span><input type="date" id="sau" value="${V.au}"><span class="sp"></span></div><button class="btn s tgF" type="button">Filtres${Object.values(V.f).some(Boolean)?' (actifs)':''}</button><div class="tools filtres">${filtresHtml()}</div>
    <div class="kpis"><div class="kpi${aTraiter.length?' alert':''}" data-go="b1"><b>${aTraiter.length}</b><span>passées, pas encore « Traité »</span></div><div class="kpi" data-go="b2"><b>${aValider.length}</b><span>traitées, à valider (direction)</span></div><div class="kpi" data-go="b3"><b>${incompl.length}</b><span>à venir, infos manquantes</span></div></div>
    <div id="b1">${bloc('Passées, à marquer « Traité »',aTraiter,'Tout est traité.',['traite'])}</div><div id="b2">${bloc('Traitées, à valider par la direction',aValider,'Rien à valider.',['traite','direction'])}</div><div id="b3">${bloc('À venir, informations manquantes',incompl,'Toutes les interventions à venir sont complètes.',[])}</div>`;
   brancherFiltres();brancherCoches(m);
