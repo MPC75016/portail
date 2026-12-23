@@ -71,6 +71,11 @@ a.tile:hover{border-color:var(--teal2);transform:translateY(-2px)}
 .lock svg{width:13px;height:13px}
 .empty{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--mute)}
 
+.cat{margin-bottom:26px}
+.cath{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.cath span{background:var(--tealbg);color:var(--teal2);border-radius:99px;padding:1px 8px;font-size:12px;letter-spacing:0}
+.cath::after{content:"";flex:1;height:1px;background:var(--line)}
+
 /* Administration */
 .tbl{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .tbl th,.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}
@@ -146,7 +151,7 @@ h3.sec{font-size:16px;margin:30px 0 10px}
     <div id="pApps">
       <h2 id="hello"></h2>
       <p class="lead">Voici les applications auxquelles tu as accès.</p>
-      <div class="grid" id="grid"></div>
+      <div id="grid"></div>
     </div>
 
     <div id="pAdmin" class="hidden">
@@ -165,7 +170,7 @@ h3.sec{font-size:16px;margin:30px 0 10px}
       <h3 class="sec">Liens des applications</h3>
       <p class="lead">Quand une appli change d'adresse (par exemple en passant sur GitHub), mets son lien à jour ici.</p>
       <div class="scroll"><table class="tbl" id="tApps">
-        <thead><tr><th>Application</th><th>Description</th><th>Lien</th><th></th></tr></thead>
+        <thead><tr><th>Application</th><th>Catégorie</th><th>Description</th><th>Lien</th><th></th></tr></thead>
         <tbody></tbody>
       </table></div>
     </div>
@@ -316,10 +321,8 @@ async function entrer(session){
 }
 
 /* ---------- Mes applications ---------- */
-function renderApps(){
-  const g=$('#grid');
-  if (!applis.length){ g.innerHTML='<div class="empty">Aucune application ne t\'est encore attribuée. Demande à la direction de t\'ouvrir les accès.</div>'; return; }
-  g.innerHTML = applis.map(a=>{
+const CATEGORIES=['Terrain et interventions','Qualité','Commercial et clients','Finance','Ressources humaines','Logistique et véhicules'];
+function tuile(a){
     const dispo = !!a.url;
     const tag = dispo ? `a href="${esc(a.url)}" target="_blank" rel="noopener"` : 'div';
     const end = dispo ? 'a' : 'div';
@@ -329,7 +332,15 @@ function renderApps(){
       <p>${esc(a.description)}</p>
       <div class="ft"><span>${dispo?'Ouvrir →':'Bientôt disponible'}</span>${a.sensible?`<span class="lock" title="Données confidentielles">${LOCK} Confidentiel</span>`:''}</div>
     </${end}>`;
-  }).join('');
+}
+function renderApps(){
+  const g=$('#grid');
+  if (!applis.length){ g.innerHTML='<div class="empty">Aucune application ne t\'est encore attribuée. Demande à la direction de t\'ouvrir les accès.</div>'; return; }
+  // regroupement par catégorie (ordre fixe, puis les éventuelles catégories nouvelles, puis « Autres »)
+  const cats=[...CATEGORIES,...new Set(applis.map(a=>a.categorie).filter(c=>c&&!CATEGORIES.includes(c)))];
+  const groupes=cats.map(c=>[c,applis.filter(a=>a.categorie===c)]).filter(([,l])=>l.length);
+  const autres=applis.filter(a=>!a.categorie);if(autres.length)groupes.push(['Autres',autres]);
+  g.innerHTML = groupes.map(([c,l])=>`<section class="cat"><h3 class="cath">${esc(c)} <span>${l.length}</span></h3><div class="grid">${l.map(tuile).join('')}</div></section>`).join('');
 }
 
 /* ---------- Onglets ---------- */
@@ -384,6 +395,7 @@ async function chargerAdmin(){
 
   $('#tApps tbody').innerHTML = applis.map(a=>`<tr data-code="${esc(a.code)}">
       <td><b>${esc(a.nom)}</b>${a.sensible?' <span class="lock" style="color:var(--mute)">'+LOCK+'</span>':''}</td>
+      <td><select class="c">${[...new Set([...CATEGORIES,a.categorie].filter(Boolean))].map(c=>`<option${a.categorie===c?' selected':''}>${esc(c)}</option>`).join('')}<option value=""${a.categorie?'':' selected'}>Autres</option></select></td>
       <td><input type="text" class="d" value="${esc(a.description)}"></td>
       <td><input type="url" class="u" value="${esc(a.url||'')}" placeholder="https://…"></td>
       <td><button class="btn small sv">Enregistrer</button><span class="saved"></span></td>
@@ -393,7 +405,7 @@ async function chargerAdmin(){
       const url = tr.querySelector('.u').value.trim() || null;
       const s = tr.querySelector('.saved');
       if (url && !/^https:\/\//.test(url)) { s.style.color='var(--warn)'; s.textContent='Le lien doit commencer par https://'; return; }
-      const { error } = await sb.from('portail_applis').update({ url, description: tr.querySelector('.d').value.trim() }).eq('code', tr.dataset.code);
+      const { error } = await sb.from('portail_applis').update({ url, description: tr.querySelector('.d').value.trim(), categorie: tr.querySelector('.c').value || null }).eq('code', tr.dataset.code);
       s.style.color = error ? 'var(--warn)' : 'var(--ok)';
       s.textContent = error ? frErr(error) : '✓ Enregistré';
       if (!error) setTimeout(()=>s.textContent='', 2500);
