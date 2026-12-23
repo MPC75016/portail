@@ -71,10 +71,12 @@ a.tile:hover{border-color:var(--teal2);transform:translateY(-2px)}
 .lock svg{width:13px;height:13px}
 .empty{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--mute)}
 
-.cat{margin-bottom:26px}
-.cath{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 10px;display:flex;align-items:center;gap:8px}
-.cath span{background:var(--tealbg);color:var(--teal2);border-radius:99px;padding:1px 8px;font-size:12px;letter-spacing:0}
-.cath::after{content:"";flex:1;height:1px;background:var(--line)}
+.cattabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.cattabs::-webkit-scrollbar{display:none}
+.cattabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.cattabs button span{background:var(--tealbg);color:var(--teal2);border-radius:99px;padding:0 7px;font-size:12px}
+.cattabs button.on{background:var(--teal2);border-color:var(--teal2);color:#fff}
+.cattabs button.on span{background:rgba(255,255,255,.25);color:#fff}
 
 /* Administration */
 .tbl{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -340,7 +342,13 @@ function renderApps(){
   const cats=[...CATEGORIES,...new Set(applis.map(a=>a.categorie).filter(c=>c&&!CATEGORIES.includes(c)))];
   const groupes=cats.map(c=>[c,applis.filter(a=>a.categorie===c)]).filter(([,l])=>l.length);
   const autres=applis.filter(a=>!a.categorie);if(autres.length)groupes.push(['Autres',autres]);
-  g.innerHTML = groupes.map(([c,l])=>`<section class="cat"><h3 class="cath">${esc(c)} <span>${l.length}</span></h3><div class="grid">${l.map(tuile).join('')}</div></section>`).join('');
+  // un onglet par catégorie (le dernier onglet choisi est retenu sur l'appareil)
+  let cur='';try{cur=localStorage.getItem('mpcPortailCat')||''}catch(e){}
+  if(!groupes.some(([c])=>c===cur))cur=groupes[0][0];
+  const barre=groupes.length>1?`<div class="cattabs" role="tablist">${groupes.map(([c,l])=>`<button role="tab" data-cat="${esc(c)}" class="${c===cur?'on':''}" aria-selected="${c===cur}">${esc(c)} <span>${l.length}</span></button>`).join('')}</div>`:'';
+  const [,liste]=groupes.find(([c])=>c===cur);
+  g.innerHTML = barre+`<div class="grid">${liste.map(tuile).join('')}</div>`;
+  g.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('mpcPortailCat',b.dataset.cat)}catch(e){}renderApps()});
 }
 
 /* ---------- Onglets ---------- */
