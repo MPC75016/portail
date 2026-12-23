@@ -209,6 +209,8 @@ const noms=(f,ids)=>(ids||[]).map(id=>(f(id)||{}).nom||'?').join(', ');
 const SUP_EMAILS=['k.bangaly@madyproclean.com','d.mamadou@madyproclean.com'];
 const supsListe=(garder)=>R.equipe.filter(e=>SUP_EMAILS.includes(e.email)||(garder||[]).includes(e.id));
 const estDir=()=>PROFIL&&PROFIL.role==='direction';
+const VALIDEURS=['m.tounkara@madyproclean.com','c.mohamed@madyproclean.com'];
+const peutValider=()=>estDir()||(R.moi&&R.moi.valideur)||VALIDEURS.includes(String((PROFIL&&PROFIL.email)||'').toLowerCase());
 function manques(it){const m=[];if(!it.clientIds.length)m.push('client');if(!it.horaires)m.push('horaires');if(!it.agentIds.length)m.push('agents');if(!it.superviseurIds.length)m.push('superviseur');if(!it.types.length)m.push('type');return m}
 function statut(it){return it.direction?'valide':it.traite?'traite':manques(it).length?'incomplet':'planifie'}
 const ST={incomplet:['À compléter','t-warn'],planifie:['Planifiée','t-info'],traite:['Traitée','t-ok'],valide:['Validée direction','t-ok']};
@@ -331,8 +333,8 @@ function carteMes(it,avecDate){const s=statut(it),cl=it.clientIds.map(SI).filter
   `<div class="c">${cl.map(c=>esc(c.nom)+(c.adresse||c.ville?` – ${esc([c.adresse,c.ville].filter(Boolean).join(', '))}`:'')).join('<br>')||'Client ?'}</div>`+
   `<div class="c">Agents : ${it.agentIds.length?esc(noms(AG,it.agentIds)):(it.nbAgents?`${it.nbAgents} à nommer`:'à définir')}</div>${it.descriptif?`<div class="c">${esc(it.descriptif)}</div>`:''}`+
   `<div class="acts">${coche(it,'traite')}${it.lieu?`<a class="btn s" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.lieu)}">Itinéraire</a>`:cl[0]&&cl[0].adresse?`<a class="btn s" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([cl[0].adresse,cl[0].ville].join(' '))}">Itinéraire</a>`:''}</div></div>`}
-function coche(it,champ){const v=!!it[champ],lbl=champ==='traite'?'Traité':'Direction';const dis=champ==='direction'&&!estDir();
-  return `<button class="btn s${v?' p':''}" data-coche="${champ}" data-cid="${it.id}"${dis?' disabled title="Réservé à la direction"':''}>${v?'✓ ':''}${lbl}</button>`}
+function coche(it,champ){const v=!!it[champ],lbl=champ==='traite'?'Traité':'Direction';const dis=champ==='direction'&&!peutValider();
+  return `<button class="btn s${v?' p':''}" data-coche="${champ}" data-cid="${it.id}"${dis?' disabled title="Validation réservée à M. Coulibaly et M. Tounkara"':''}>${v?'✓ ':''}${lbl}</button>`}
 function brancherCoches(root){$$p('[data-coche]',root).forEach(b=>b.onclick=async e=>{e.stopPropagation();const it=ITEMS.get(b.dataset.cid);if(!it)return;const champ=b.dataset.coche;b.disabled=true;
   try{const j=await api('cocher',{id:it.id,champ,valeur:!it[champ]});maj(j.items);render()}catch(x){b.disabled=false;erreur(x)}})}
 
@@ -355,8 +357,8 @@ function vueSuivi(m){
   const incompl=tous.filter(it=>it.date&&it.date>TODAY&&manques(it).length).sort(tri);
   const bloc=(t,l,vide,champs)=>`<div class="card"><h3>${t} <span class="tag">${l.length}</span></h3>${l.length?`<table class="stack"><thead><tr><th>Date</th><th>Prestation</th><th>Client</th><th>Superviseur</th><th>Manque</th><th></th></tr></thead><tbody>${l.map(it=>`<tr class="clic" data-open="${it.id}"><td data-l="Date">${esc(fr(it.date))}<div class="mut">${esc(it.horaires)}</div></td><td data-l="Prestation"><b>${esc(it.presta)}</b><div class="mut">${esc(it.types.join(', '))}</div></td><td data-l="Client">${esc(noms(SI,it.clientIds))}</td><td data-l="Superviseur">${esc(noms(EQ,it.superviseurIds))}</td><td data-l="Manque">${esc(manques(it).join(', '))}</td><td data-l="">${champs.map(c=>coche(it,c)).join(' ')}</td></tr>`).join('')}</tbody></table>`:`<p class="mut">${vide}</p>`}</div>`;
   m.innerHTML=bandeau()+`<div class="tools"><span>Période chargée : du</span><input type="date" id="sdu" value="${V.du}"><span>au</span><input type="date" id="sau" value="${V.au}"><span class="sp"></span></div><button class="btn s tgF" type="button">Filtres${Object.values(V.f).some(Boolean)?' (actifs)':''}</button><div class="tools filtres">${filtresHtml()}</div>
-   <div class="kpis"><div class="kpi${aTraiter.length?' alert':''}" data-go="b1"><b>${aTraiter.length}</b><span>passées, pas encore « Traité »</span></div><div class="kpi" data-go="b2"><b>${aValider.length}</b><span>traitées, à valider (direction)</span></div><div class="kpi" data-go="b3"><b>${incompl.length}</b><span>à venir, infos manquantes</span></div></div>
-   <div id="b1">${bloc('Passées, à marquer « Traité »',aTraiter,'Tout est traité.',['traite'])}</div><div id="b2">${bloc('Traitées, à valider par la direction',aValider,'Rien à valider.',['traite','direction'])}</div><div id="b3">${bloc('À venir, informations manquantes',incompl,'Toutes les interventions à venir sont complètes.',[])}</div>`;
+   <div class="kpis"><div class="kpi${aTraiter.length?' alert':''}" data-go="b1"><b>${aTraiter.length}</b><span>passées, pas encore « Traité »</span></div><div class="kpi" data-go="b2"><b>${aValider.length}</b><span>traitées, à valider par M. Coulibaly ou M. Tounkara</span></div><div class="kpi" data-go="b3"><b>${incompl.length}</b><span>à venir, infos manquantes</span></div></div>
+   <div id="b1">${bloc('Passées, à marquer « Traité »',aTraiter,'Tout est traité.',['traite'])}</div><div id="b2">${bloc('Traitées, à valider (M. Coulibaly ou M. Tounkara)',aValider,'Rien à valider.',['traite','direction'])}</div><div id="b3">${bloc('À venir, informations manquantes',incompl,'Toutes les interventions à venir sont complètes.',[])}</div>`;
   brancherFiltres();brancherCoches(m);
   $$p('[data-go]',m).forEach(k=>k.onclick=()=>$('#'+k.dataset.go).scrollIntoView({behavior:'smooth'}));
   $$p('[data-open]',m).forEach(tr=>tr.onclick=e=>{if(e.target.closest('button'))return;formulaire(ITEMS.get(tr.dataset.open))});
@@ -390,7 +392,7 @@ function formulaire(it,pre){
    <label>Superviseur(s)</label><div class="chips" id="suC">${supsListe(F.superviseurIds).map(e=>`<button type="button" class="chip${F.superviseurIds.includes(e.id)?' on':''}" data-su="${e.id}">${esc(e.nom)}</button>`).join('')}</div>
    <div class="two"><label>Camion<input name="camion" value="${esc(F.camion)}" placeholder="Véhicule, immatriculation…"></label>${it&&it.lieu?`<label>Lieu (Notion)<input value="${esc(it.lieu)}" disabled></label>`:'<span></span>'}</div>
    <label>Descriptif / consignes<textarea name="descriptif" rows="3">${esc(F.descriptif)}</textarea></label>
-   ${it?`<div class="row" style="margin-top:12px"><label class="row" style="margin:0"><input type="checkbox" name="traite"${F.traite?' checked':''}> Traité</label><label class="row" style="margin:0"><input type="checkbox" name="direction"${F.direction?' checked':''}${estDir()?'':' disabled'}> ✅ Direction${estDir()?'':' (réservé direction)'}</label></div>`:''}
+   ${it?`<div class="row" style="margin-top:12px"><label class="row" style="margin:0"><input type="checkbox" name="traite"${F.traite?' checked':''}> Traité</label><label class="row" style="margin:0"><input type="checkbox" name="direction"${F.direction?' checked':''}${peutValider()?'':' disabled'}> ✅ Validé direction${peutValider()?'':' (M. Coulibaly ou M. Tounkara)'}</label></div>`:''}
    ${it&&it.photos&&it.photos.length?`<p class="mut">Photos et vidéos : ${it.photos.map(p=>`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.nom)}</a>`).join(' · ')}</p>`:''}
    <label class="row" style="margin-top:12px"><input type="checkbox" id="notif" checked> Prévenir le(s) superviseur(s) par mail (nouvelle affectation ou changement)</label>
    <p class="err" id="ferr" role="alert"></p>
@@ -437,7 +439,7 @@ function formulaire(it,pre){
 
   const lire=()=>{const v=Object.fromEntries(new FormData(fm));const f={presta:(v.presta||'').trim(),horaires:(v.horaires||'').trim(),clientIds:F.clientIds,types:F.types,nbAgents:v.nbAgents,agentIds:F.agentIds,superviseurIds:F.superviseurIds,camion:v.camion||'',descriptif:v.descriptif||'',horDiff:v.horDiff||''};
     if(!RP.actif){f.date=fm.date.value||'';if(fm.dateFin)f.dateFin=fm.dateFin.value||''}
-    if(it){f.traite=!!fm.traite.checked;if(estDir())f.direction=!!fm.direction.checked}
+    if(it){f.traite=!!fm.traite.checked;if(peutValider())f.direction=!!fm.direction.checked}
     if(!f.presta)f.presta=[f.types[0],noms(SI,f.clientIds)].filter(Boolean).join(' – ');return f};
   fm.onsubmit=async e=>{e.preventDefault();const err=b.querySelector('#ferr');err.textContent='';const f=lire();
     if(!f.presta)return err.textContent='Indiquez la prestation (ou au moins un type et un client).';
