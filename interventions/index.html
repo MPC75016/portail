@@ -131,6 +131,8 @@ main{max-width:1400px}.hin,nav.tabs{max-width:1400px}
   .cal.mois{gap:2px}.cal.mois .day{min-height:64px;padding:3px;border-radius:6px}.cal.mois .it.mini{font-size:10px;padding:1px 3px;border-left-width:3px}
   .cal.mois .day .dh .add{display:none}
 }
+.form label.row{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;color:var(--ink)}
+.form label.row input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0}
 </style></head><body>
 <header><div class="hin"><a href="../" title="Portail"><img src="../logo.jpg" alt="MADY PROCLEAN"></a><span class="t">Interventions</span><span class="sp"></span><span class="who"><span id="who"></span><br><span id="st"></span></span><button class="btn s" id="out">Sortir</button></div><nav class="tabs" id="nav"></nav></header>
 <main id="main"></main>
@@ -195,6 +197,8 @@ const CHARGE=new Set();     // semaines (lundi) déjà chargées
 let DROITS=true,MOI_EQ=null;
 const AG=id=>R.agents.find(a=>a.id===id),SI=id=>R.sites.find(s=>s.id===id),EQ=id=>R.equipe.find(e=>e.id===id);
 const noms=(f,ids)=>(ids||[]).map(id=>(f(id)||{}).nom||'?').join(', ');
+const SUP_EMAILS=['k.bangaly@madyproclean.com','d.mamadou@madyproclean.com'];
+const supsListe=(garder)=>R.equipe.filter(e=>SUP_EMAILS.includes(e.email)||(garder||[]).includes(e.id));
 const estDir=()=>PROFIL&&PROFIL.role==='direction';
 function manques(it){const m=[];if(!it.clientIds.length)m.push('client');if(!it.horaires)m.push('horaires');if(!it.agentIds.length)m.push('agents');if(!it.superviseurIds.length)m.push('superviseur');if(!it.types.length)m.push('type');return m}
 function statut(it){return it.direction?'valide':it.traite?'traite':manques(it).length?'incomplet':'planifie'}
@@ -246,7 +250,7 @@ function carte(it,mini){const s=statut(it),m=manques(it);
 function filtresHtml(){const f=V.f;
   return `<input type="search" id="fq" placeholder="Rechercher…" value="${esc(f.q)}" style="min-width:180px">`+
   `<select id="fcl"><option value="">Tous les clients</option>${R.sites.map(s=>opt(s.id,s.nom,f.client===s.id)).join('')}</select>`+
-  `<select id="fsu"><option value="">Tous les superviseurs</option>${R.equipe.map(e=>opt(e.id,e.nom,f.sup===e.id)).join('')}</select>`+
+  `<select id="fsu"><option value="">Tous les superviseurs</option>${supsListe(f.sup?[f.sup]:[]).map(e=>opt(e.id,e.nom,f.sup===e.id)).join('')}</select>`+
   `<select id="fty"><option value="">Tous les types</option>${R.types.map(t=>opt(t,t,f.type===t)).join('')}</select>`+
   `<select id="fst"><option value="">Tous les statuts</option>${Object.entries(ST).map(([k,[l]])=>opt(k,l,f.st===k)).join('')}</select>`}
 function brancherFiltres(){[['fq','q'],['fcl','client'],['fsu','sup'],['fty','type'],['fst','st']].forEach(([id,k])=>{const e=$('#'+id);if(!e)return;e.addEventListener(id==='fq'?'input':'change',()=>{V.f[k]=e.value;clearTimeout(brancherFiltres.t);brancherFiltres.t=setTimeout(()=>{const p=e.selectionStart;render();const n=$('#'+id);if(n&&id==='fq'){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}},id==='fq'?250:0)})})}
@@ -370,7 +374,7 @@ function formulaire(it,pre){
    <div class="two"><label>Nombre d'agents<input name="nbAgents" type="number" min="0" step="1" value="${esc(F.nbAgents??'')}" inputmode="numeric"></label>
      <label>Horaires différents par agent<select name="horDiff"><option value=""></option>${R.horDiff.map(o=>opt(o,o,F.horDiff===o)).join('')}</select></label></div>
    <label>Agents <span id="agInfo"></span></label><div class="pick" id="pkA"></div>
-   <label>Superviseur(s)</label><div class="chips" id="suC">${R.equipe.map(e=>`<button type="button" class="chip${F.superviseurIds.includes(e.id)?' on':''}" data-su="${e.id}">${esc(e.nom)}</button>`).join('')}</div>
+   <label>Superviseur(s)</label><div class="chips" id="suC">${supsListe(F.superviseurIds).map(e=>`<button type="button" class="chip${F.superviseurIds.includes(e.id)?' on':''}" data-su="${e.id}">${esc(e.nom)}</button>`).join('')}</div>
    <div class="two"><label>Camion<input name="camion" value="${esc(F.camion)}" placeholder="Véhicule, immatriculation…"></label>${it&&it.lieu?`<label>Lieu (Notion)<input value="${esc(it.lieu)}" disabled></label>`:'<span></span>'}</div>
    <label>Descriptif / consignes<textarea name="descriptif" rows="3">${esc(F.descriptif)}</textarea></label>
    ${it?`<div class="row" style="margin-top:12px"><label class="row" style="margin:0"><input type="checkbox" name="traite"${F.traite?' checked':''}> Traité</label><label class="row" style="margin:0"><input type="checkbox" name="direction"${F.direction?' checked':''}${estDir()?'':' disabled'}> ✅ Direction${estDir()?'':' (réservé direction)'}</label></div>`:''}
