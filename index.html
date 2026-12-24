@@ -374,8 +374,9 @@ function dlgMdp(id, nom, email){
   const d = document.createElement('dialog'); d.className='dlgMdp';
   d.innerHTML = `<h3>Mot de passe de ${esc(nom)}</h3><p class="mute">${esc(email)}</p>
     <div class="opt"><b>Envoyer un lien par e-mail</b><p class="mute">La personne reçoit un mail pour choisir elle-même son mot de passe. Il faut qu'elle ait accès à sa boîte mail.</p><button class="btn small" data-a="lien">Envoyer le lien</button></div>
-    <div class="opt"><b>Donner un mot de passe provisoire</b><p class="mute">Transmettez-le en privé : à sa prochaine connexion, la personne devra en choisir un nouveau.</p>
+    <div class="opt"><b>Choisir son mot de passe</b><p class="mute">Vous fixez le mot de passe et vous le transmettez en privé.</p>
       <div class="row2"><input type="text" class="np" value="${genMdp()}" minlength="10" autocomplete="off" spellcheck="false"><button class="btn small ghost" data-a="gen" title="Générer un autre">↻</button></div>
+      <label class="mute" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;cursor:pointer"><input type="checkbox" class="obl"> Obliger la personne à le changer à sa prochaine connexion</label>
       <button class="btn small" data-a="provisoire">Enregistrer ce mot de passe</button></div>
     <p class="res"></p><div style="text-align:right"><button class="btn small ghost" data-a="fermer">Fermer</button></div>`;
   document.body.appendChild(d); d.showModal();
@@ -385,11 +386,11 @@ function dlgMdp(id, nom, email){
     const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
     if (a==='fermer') return d.close();
     if (a==='gen') { d.querySelector('.np').value = genMdp(); return; }
-    const corps = { action:a, user_id:id }; if (a==='provisoire') corps.password = d.querySelector('.np').value.trim();
+    const corps = { action:a, user_id:id }; if (a==='provisoire') { corps.password = d.querySelector('.np').value.trim(); corps.obliger = d.querySelector('.obl').checked; }
     b.disabled = true; res.style.color='var(--mute)'; res.textContent='…';
     const j = await appelMdp(corps); b.disabled = false;
     res.style.color = j.ok ? 'var(--ok)' : 'var(--warn)';
-    res.textContent = !j.ok ? (j.erreur||'Erreur') : a==='lien' ? `✓ Lien envoyé à ${j.email}.` : `✓ Mot de passe provisoire enregistré. Transmettez-le à ${nom} : il devra le changer à sa prochaine connexion.`;
+    res.textContent = !j.ok ? (j.erreur||'Erreur') : a==='lien' ? `✓ Lien envoyé à ${j.email}.` : (corps.obliger ? `✓ Mot de passe enregistré. Transmettez-le à ${nom} : il devra le changer à sa prochaine connexion.` : `✓ Mot de passe enregistré. Transmettez-le à ${nom} : il le gardera tel quel.`);
   };
 }
 
