@@ -150,6 +150,7 @@ main{max-width:1400px}.hin,nav.tabs{max-width:1400px}
 .modif{margin-top:12px;padding:10px 12px;background:#f5f8f8;border-radius:8px;font-size:13px}
 .modif #histo{margin-top:6px}
 table.histo td{font-size:12.5px;padding:5px 6px}
+.pick .res>div.ajout{color:var(--teal2);background:var(--tealbg)}
 </style></head><body>
 <header><div class="hin"><a href="../" title="Portail"><img src="../logo.jpg" alt="MADY PROCLEAN"></a><span class="t">Interventions</span><span class="sp"></span><span class="who"><span id="who"></span><br><span id="st"></span></span><button class="btn s" id="out">Sortir</button></div><nav class="tabs" id="nav"></nav></header>
 <main id="main"></main>
@@ -426,7 +427,7 @@ function formulaire(it,pre){
     const rj=reposJours(a);const rep=ds.filter(d=>rj.includes(D(d).getDay()));return{occ,rep}}
 
   // sélecteur de clients
-  picker(b.querySelector('#pkC'),{liste:()=>R.sites,sel:F.clientIds,lib:s=>s.nom,sous:s=>[s.adresse,s.ville].filter(Boolean).join(', '),ph:'Rechercher un client…'});
+  picker(b.querySelector('#pkC'),{liste:()=>R.sites,sel:F.clientIds,lib:s=>s.nom,sous:s=>[s.adresse,s.ville].filter(Boolean).join(', '),ph:'Rechercher un client…',ajout:nouveauClient});
   // sélecteur d'agents avec disponibilité
   const majInfo=()=>{const n=+fm.nbAgents.value||0,k=F.agentIds.length;b.querySelector('#agInfo').innerHTML=n?`<span class="tag${k>=n?' t-ok':' t-warn'}">${k} / ${n}</span>`:''};
   const pkA=picker(b.querySelector('#pkA'),{liste:()=>R.agents,sel:F.agentIds,lib:a=>a.nom,ph:'Rechercher un agent (nom, profil)…',cle:a=>[a.nom,a.profil.join(' '),a.sup.join(' ')].join(' '),
@@ -478,14 +479,31 @@ function formulaire(it,pre){
     b.querySelector('#dup').onclick=()=>{const f=lire();formulaire(null,{...f,date:addDays(it.date||TODAY,1),traite:false,direction:false})};
     b.querySelector('#sup').onclick=()=>{ask('Supprimer cette intervention ?',async()=>{try{await api('supprimer',{id:it.id});ITEMS.delete(it.id);render();toast('Intervention supprimée (récupérable 30 jours dans la corbeille Notion)')}catch(x){erreur(x)}},'Supprimer',`${it.presta} – ${fr(it.date)}`)}}
 }
+// nouveau client : liste commune des applis terrain + base Notion « Site »
+async function nouveauClient(nom){
+  const adresse=prompt(`Adresse de « ${nom} » (facultatif) :`,'');if(adresse===null)return null;
+  let j;
+  if(APP.test)j=await window.__api('clients-ajouter',{nom,adresse});
+  else{const{data}=await sb.auth.getSession();const tok=data&&data.session&&data.session.access_token;
+    const r=await fetch(SB+'/functions/v1/clients',{method:'POST',headers:{Authorization:'Bearer '+tok,apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({action:'ajouter',nom,adresse,source:'interventions'})});
+    j=await r.json().catch(()=>({ok:false,erreur:'Réponse illisible'}));if(!j.ok)throw new Error(j.erreur||'Erreur')}
+  if(!j.client.notion_id)throw new Error('Client enregistré, mais pas encore dans Notion'+(j.notion_erreur?' ('+j.notion_erreur+')':'')+' : il ne peut pas encore être choisi ici.');
+  const site={id:j.client.notion_id,nom:j.client.nom,ville:j.client.ville||'',adresse:j.client.adresse||''};
+  if(!R.sites.some(x=>x.id===site.id)){R.sites.push(site);R.sites.sort((a,b)=>a.nom.localeCompare(b.nom));try{localStorage.setItem(APP.cache,JSON.stringify(R))}catch(e){}}
+  toast(`Client « ${site.nom} » ajouté`);return site}
+
 // sélecteur multiple avec recherche
 function picker(el,o){const sel=o.sel;let q='',ouvert=false;
   const cle=x=>norm(o.cle?o.cle(x):o.lib(x));
   function raf(){const L=o.liste();
     const res=ouvert||q?L.filter(x=>!q||cle(x).includes(norm(q))).sort((a,b)=>(sel.includes(b.id)-sel.includes(a.id))||((o.ordre?o.ordre(a)-o.ordre(b):0))||o.lib(a).localeCompare(o.lib(b))).slice(0,60):[];
     el.querySelector('.sel').innerHTML=sel.map(id=>{const x=L.find(y=>y.id===id);return `<button type="button" class="chip" data-rm="${id}" title="Retirer">${esc(x?o.lib(x):'?')} ✕</button>`}).join('');
-    el.querySelector('.res').innerHTML=res.map(x=>`<div data-pk="${x.id}" class="${sel.includes(x.id)?'on':''} ${o.classe?o.classe(x):''}"><input type="checkbox" tabindex="-1"${sel.includes(x.id)?' checked':''}><span>${esc(o.lib(x))}</span><span class="sp"></span><span>${o.html?o.sous(x):esc(o.sous?o.sous(x):'')}</span></div>`).join('')||(q?'<div class="mut">Aucun résultat</div>':'');
+    const exact=q&&L.some(x=>norm(o.lib(x))===norm(q));
+    const ligneAjout=o.ajout&&q.trim().length>=2&&!exact?`<div data-ajout="1" class="ajout"><b>+ Ajouter « ${esc(q.trim())} » comme nouveau client</b></div>`:'';
+    el.querySelector('.res').innerHTML=ligneAjout+res.map(x=>`<div data-pk="${x.id}" class="${sel.includes(x.id)?'on':''} ${o.classe?o.classe(x):''}"><input type="checkbox" tabindex="-1"${sel.includes(x.id)?' checked':''}><span>${esc(o.lib(x))}</span><span class="sp"></span><span>${o.html?o.sous(x):esc(o.sous?o.sous(x):'')}</span></div>`).join('')||(q?'<div class="mut">Aucun résultat</div>':'');
     el.querySelector('.res').hidden=!res.length&&!q;
+    const aj=el.querySelector('[data-ajout]');if(aj)aj.onmousedown=async e=>{e.preventDefault();aj.innerHTML='Ajout en cours…';
+      try{const x=await o.ajout(q.trim());if(x){sel.push(x.id);q='';el.querySelector('.q').value='';raf();o.change&&o.change()}else raf()}catch(err){aj.innerHTML=esc(err.message)}};
     el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{sel.splice(sel.indexOf(b.dataset.rm),1);raf();o.change&&o.change()});
     el.querySelectorAll('[data-pk]').forEach(d=>d.onmousedown=e=>{e.preventDefault();const id=d.dataset.pk;const i=sel.indexOf(id);i<0?sel.push(id):sel.splice(i,1);raf();o.change&&o.change()})}
   el.innerHTML=`<div class="sel"></div><input class="q" type="search" placeholder="${esc(o.ph)}"><div class="res" hidden></div>`;
