@@ -71,6 +71,12 @@ a.tile:hover{border-color:var(--teal2);transform:translateY(-2px)}
 .lock svg{width:13px;height:13px}
 .empty{background:var(--panel);border:1px dashed var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--mute)}
 
+.dlgMdp{border:1px solid var(--line);border-radius:14px;padding:20px;max-width:440px;width:calc(100% - 32px);background:var(--panel);color:var(--ink)}
+.dlgMdp::backdrop{background:rgba(0,0,0,.35)}
+.dlgMdp h3{margin:0 0 2px}.dlgMdp .mute{color:var(--mute);font-size:13px;margin:4px 0 8px}
+.dlgMdp .opt{border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+.dlgMdp .row2{display:flex;gap:6px;margin-bottom:8px}.dlgMdp .row2 input{flex:1;font-family:ui-monospace,monospace}
+.dlgMdp .res{font-size:13.5px;min-height:1em}
 .cattabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
 .cattabs::-webkit-scrollbar{display:none}
 .cattabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -265,9 +271,9 @@ $('#fForgot').addEventListener('submit', async e=>{
 $('#fNewPwd').addEventListener('submit', async e=>{
   e.preventDefault();
   if ($('#np1').value !== $('#np2').value) return msg('Les deux mots de passe ne sont pas identiques.');
-  const { error } = await sb.auth.updateUser({ password: $('#np1').value });
+  const { error } = await sb.auth.updateUser({ password: $('#np1').value, data: { mdp_provisoire: false } });
   if (error) return msg(frErr(error));
-  recovering=false; $('#np1').value=$('#np2').value='';
+  mdpChange=true; recovering=false; $('#np1').value=$('#np2').value='';
   $('#lTitle').textContent='Portail des applications'; $('#lSub').textContent='Connecte-toi avec ton adresse professionnelle.';
   showForm('#fLogin'); msg('Mot de passe enregistré.', 'ok');
   const { data } = await sb.auth.getSession(); if (data.session) entrer(data.session);
@@ -301,8 +307,14 @@ sb.auth.onAuthStateChange((event, session)=>{
   if (event==='SIGNED_OUT') { profil=null; showLogin(); }
 });
 
+let mdpChange=false;
 async function entrer(session){
   const uid = session.user.id;
+  if (session.user?.user_metadata?.mdp_provisoire && !mdpChange){ // mot de passe donné par la direction : à remplacer
+    recovering=true; showLogin();
+    $('#lTitle').textContent='Choisis ton mot de passe'; $('#lSub').textContent='Ton mot de passe actuel est provisoire : choisis-en un personnel pour continuer.';
+    showForm('#fNewPwd'); return;
+  }
   const { data: p, error } = await sb.from('portail_profils').select('*').eq('user_id', uid).maybeSingle();
   if (error){ showLogin(); return msg(frErr(error)); }
   if (!p || !p.actif){
@@ -351,6 +363,36 @@ function renderApps(){
   g.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('mpcPortailCat',b.dataset.cat)}catch(e){}renderApps()});
 }
 
+/* ---------- Mot de passe d'un compte (direction) ---------- */
+function genMdp(){ const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; const b=crypto.getRandomValues(new Uint8Array(10)); return 'Mady-'+[...b].map(x=>a[x%a.length]).join(''); }
+async function appelMdp(corps){
+  const { data } = await sb.auth.getSession(); const tok = data?.session?.access_token;
+  const r = await fetch(SUPABASE_URL+'/functions/v1/mot-de-passe', { method:'POST', headers:{ Authorization:'Bearer '+tok, apikey:SUPABASE_KEY, 'Content-Type':'application/json' }, body: JSON.stringify(corps) });
+  return r.json().catch(()=>({ ok:false, erreur:'Réponse illisible' }));
+}
+function dlgMdp(id, nom, email){
+  const d = document.createElement('dialog'); d.className='dlgMdp';
+  d.innerHTML = `<h3>Mot de passe de ${esc(nom)}</h3><p class="mute">${esc(email)}</p>
+    <div class="opt"><b>Envoyer un lien par e-mail</b><p class="mute">La personne reçoit un mail pour choisir elle-même son mot de passe. Il faut qu'elle ait accès à sa boîte mail.</p><button class="btn small" data-a="lien">Envoyer le lien</button></div>
+    <div class="opt"><b>Donner un mot de passe provisoire</b><p class="mute">Transmettez-le en privé : à sa prochaine connexion, la personne devra en choisir un nouveau.</p>
+      <div class="row2"><input type="text" class="np" value="${genMdp()}" minlength="10" autocomplete="off" spellcheck="false"><button class="btn small ghost" data-a="gen" title="Générer un autre">↻</button></div>
+      <button class="btn small" data-a="provisoire">Enregistrer ce mot de passe</button></div>
+    <p class="res"></p><div style="text-align:right"><button class="btn small ghost" data-a="fermer">Fermer</button></div>`;
+  document.body.appendChild(d); d.showModal();
+  const res = d.querySelector('.res');
+  d.addEventListener('close', ()=> d.remove());
+  d.onclick = async e => {
+    const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+    if (a==='fermer') return d.close();
+    if (a==='gen') { d.querySelector('.np').value = genMdp(); return; }
+    const corps = { action:a, user_id:id }; if (a==='provisoire') corps.password = d.querySelector('.np').value.trim();
+    b.disabled = true; res.style.color='var(--mute)'; res.textContent='…';
+    const j = await appelMdp(corps); b.disabled = false;
+    res.style.color = j.ok ? 'var(--ok)' : 'var(--warn)';
+    res.textContent = !j.ok ? (j.erreur||'Erreur') : a==='lien' ? `✓ Lien envoyé à ${j.email}.` : `✓ Mot de passe provisoire enregistré. Transmettez-le à ${nom} : il devra le changer à sa prochaine connexion.`;
+  };
+}
+
 /* ---------- Onglets ---------- */
 function onglet(id){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.t===id));
@@ -378,7 +420,7 @@ async function chargerAdmin(){
       <td><div class="apps">${applis.map(a=>`<label class="${dir?'dis':''}"><input type="checkbox" value="${esc(a.code)}" ${dir||(u.applis||[]).includes(a.code)?'checked':''} ${dir?'disabled':''}>${esc(a.nom)}</label>`).join('')}</div>
         ${dir?'<div style="font-size:12px;color:var(--mute);margin-top:4px">La direction a accès à tout.</div>':''}</td>
       <td><label class="sw"><input type="checkbox" class="act" ${u.actif?'checked':''} ${moi?'disabled':''}> ${u.actif?'Oui':'Non'}</label></td>
-      <td><button class="btn small sv">Enregistrer</button><span class="saved"></span></td>
+      <td><button class="btn small sv">Enregistrer</button>${moi?'':' <button class="btn small ghost mdp">Mot de passe</button>'}<span class="saved"></span></td>
     </tr>`;
   }).join('');
 
@@ -388,6 +430,7 @@ async function chargerAdmin(){
       const dir = sel.value==='direction';
       tr.querySelectorAll('.apps input').forEach(i=>{ i.disabled=dir; i.parentElement.classList.toggle('dis',dir); if(dir) i.checked=true; });
     };
+    const bM = tr.querySelector('.mdp'); if (bM) bM.onclick = ()=> dlgMdp(tr.dataset.id, tr.querySelector('b').textContent, tr.querySelector('td span').textContent);
     tr.querySelector('.sv').onclick = async ()=>{
       const id = tr.dataset.id, role = sel.value;
       const appCodes = role==='direction' ? [] : [...tr.querySelectorAll('.apps input:checked')].map(i=>i.value);
