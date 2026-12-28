@@ -296,7 +296,7 @@ function vuePlanning(m){
   const titre=V.mode==='jour'?jourLong(V.ref):V.mode==='mois'?D(V.ref).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):`Semaine du ${fr(a)} au ${fr(b)}`;
   const moisRef=D(V.ref).getMonth();
   const nbInc=new Set(tous.filter(it=>statut(it)==='incomplet').map(it=>it.id)).size;
-  m.innerHTML=bandeau()+`<div class="tools"><button class="btn p" id="nouv">+ Nouvelle intervention</button>
+  m.innerHTML=bandeau()+`<div class="tools"><button class="btn p" id="nouv">+ Nouvelle intervention</button><button class="btn" id="coller" title="Coller le message d'un client : les jours et horaires sont repris automatiquement">Coller une demande</button>
    <button class="btn s" id="prev" aria-label="Précédent">‹</button><button class="btn s" id="auj">Aujourd'hui</button><button class="btn s" id="next" aria-label="Suivant">›</button>
    <input type="date" id="aller" value="${V.ref}" style="min-height:32px;padding:3px 8px">
    <b${V.mode==='semaine'?'':' style="text-transform:capitalize"'}>${esc(titre)}</b><span class="sp"></span>
@@ -316,7 +316,7 @@ function vuePlanning(m){
   $('#prev').onclick=()=>bouge(-1);$('#next').onclick=()=>bouge(1);$('#auj').onclick=()=>{V.ref=TODAY;rafraichir()};
   $('#aller').onchange=e=>{if(e.target.value){V.ref=e.target.value;rafraichir()}};
   $$('[data-mode]').forEach(b=>b.onclick=()=>{V.mode=b.dataset.mode;rafraichir()});
-  $('#nouv').onclick=()=>formulaire(null,{date:V.mode==='jour'?V.ref:(V.ref<TODAY?TODAY:V.ref)});
+  $('#nouv').onclick=()=>formulaire(null,{date:V.mode==='jour'?V.ref:(V.ref<TODAY?TODAY:V.ref)});$('#coller').onclick=()=>collerDemande();
   $$('[data-add]').forEach(b=>b.onclick=e=>{e.stopPropagation();formulaire(null,{date:b.dataset.add})});
   $$('[data-sel]').forEach(c=>c.onclick=()=>{V.sel=c.dataset.sel;render()});
   $$('[data-jour]').forEach(b=>b.onclick=()=>{V.mode='jour';V.ref=b.dataset.jour;render()});
@@ -358,12 +358,12 @@ function brancherCoches(root){$$p('[data-coche]',root).forEach(b=>b.onclick=asyn
 
 function vueListe(m){
   const l=[...ITEMS.values()].filter(it=>(it.date?it.date>=V.du&&it.date<=V.au:V.sansDate)&&filtre(it)).sort(tri);
-  m.innerHTML=bandeau()+`<div class="tools"><button class="btn p" id="nouv">+ Nouvelle intervention</button><span>du</span><input type="date" id="ldu" value="${V.du}"><span>au</span><input type="date" id="lau" value="${V.au}"><label class="row mut"><input type="checkbox" id="lsd"${V.sansDate?' checked':''}> sans date</label><span class="sp"></span><span class="mut">${l.length} intervention(s)</span></div>
+  m.innerHTML=bandeau()+`<div class="tools"><button class="btn p" id="nouv">+ Nouvelle intervention</button><button class="btn" id="coller" title="Coller le message d'un client : les jours et horaires sont repris automatiquement">Coller une demande</button><span>du</span><input type="date" id="ldu" value="${V.du}"><span>au</span><input type="date" id="lau" value="${V.au}"><label class="row mut"><input type="checkbox" id="lsd"${V.sansDate?' checked':''}> sans date</label><span class="sp"></span><span class="mut">${l.length} intervention(s)</span></div>
   <button class="btn s tgF" type="button">Filtres${Object.values(V.f).some(Boolean)?' (actifs)':''}</button><div class="tools filtres">${filtresHtml()}</div>
   ${l.length?`<div class="card" style="padding:6px 10px;overflow:auto"><table class="stack"><thead><tr><th>Date</th><th>Horaires</th><th>Prestation</th><th>Client</th><th>Type</th><th>Agents</th><th>Superviseur</th><th>Statut</th><th>Dernière modif.</th></tr></thead><tbody>${l.map(it=>{const[sl,sc]=ST[statut(it)];const mq=manques(it);
     return `<tr class="clic" data-open="${it.id}"><td data-l="Date">${esc(it.date?fr(it.date)+(it.dateFin?' → '+fr(it.dateFin):''):'—')}</td><td data-l="Horaires">${esc(it.horaires)}</td><td data-l="Prestation"><b>${esc(it.presta)}</b></td><td data-l="Client">${esc(noms(SI,it.clientIds))}</td><td data-l="Type">${esc(it.types.join(', '))}</td><td data-l="Agents">${it.agentIds.length?esc(noms(AG,it.agentIds)):it.nbAgents?esc(it.nbAgents+' à nommer'):''}</td><td data-l="Superviseur">${esc(noms(EQ,it.superviseurIds))}</td><td data-l="Statut"><span class="tag ${sc}">${sl}</span>${mq.length&&!it.traite?`<div class="mut">manque : ${esc(mq.join(', '))}</div>`:''}</td><td data-l="Modifié">${esc(it.modifiePar||'')}<div class="mut">${esc(it.modifieLe?quand(it.modifieLe):'')}</div></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">Aucune intervention sur cette période.</div>`}`;
   brancherFiltres();
-  $('#nouv').onclick=()=>formulaire(null,{date:TODAY});
+  $('#nouv').onclick=()=>formulaire(null,{date:TODAY});$('#coller').onclick=()=>collerDemande();
   const per=async()=>{const a=$('#ldu').value,b=$('#lau').value;if(!a||!b||a>b)return;V.du=a;V.au=b;try{await charger(a,b);if(V.sansDate&&!V.sdCharge){const j=await api('liste',{du:'2000-01-01',au:'2000-01-02',sansDate:true});maj(j.items);V.sdCharge=true}}catch(e){erreur(e)}render()};
   $('#ldu').onchange=per;$('#lau').onchange=per;$('#lsd').onchange=e=>{V.sansDate=e.target.checked;per()};
   $$p('[data-open]',m).forEach(tr=>tr.onclick=()=>formulaire(ITEMS.get(tr.dataset.open)))}
@@ -388,9 +388,80 @@ function vueSuivi(m){
 function hhmm(h){const m=String(h||'').match(/(\d{1,2})\s*[hH:]\s*(\d{2})?\s*[-–à]+\s*(\d{1,2})\s*[hH:]\s*(\d{2})?/);if(!m)return['',''];const p=(a,b)=>String(a).padStart(2,'0')+':'+String(b||'00').padStart(2,'0');return[p(m[1],m[2]),p(m[3],m[4])]}
 const versHoraires=(a,b)=>a&&b?`${a.replace(':','h')} - ${b.replace(':','h')}`:'';
 
+// ===== Lecture d'une demande collée (mail / SMS d'un client) =====
+// Rend { presta, nb, plan:[{date, horaires, repos, corrige?}], pause, alertes:[] }
+function lireDemande(txt,ref){
+  ref=ref||TODAY;
+  const T=String(txt||'').replace(/\r/g,'');
+  const n=norm(T);
+  const alertes=[];
+  const HR=/(\d{1,2})\s*(?:[hH:]\s*(\d{2})?)\s*(?:-|–|—|à|a|au|jusqu'?a)\s*(\d{1,2})\s*(?:[hH:]\s*(\d{2})?)?/;
+  const hr=s=>{const m=String(s).match(HR);if(!m)return'';const p=(h,mi)=>String(h).padStart(2,'0')+'h'+String(mi||'00').padStart(2,'0');return p(m[1],m[2])+' - '+p(m[3],m[4])};
+  const ymd=(y,m,d)=>y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  const valide=(y,m,d)=>{const x=new Date(y,m-1,d);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d};
+  const ecart=(a,b)=>Math.round((D(b)-D(a))/86400000);
+  // année la plus plausible pour un jour/mois sans année : proche de la date de référence
+  const annee=(d,m,y)=>{if(y){y=+y;if(y<100)y+=2000;return valide(y,m,d)?ymd(y,m,d):''}
+    const y0=+ref.slice(0,4);let best='',bg=1e9;for(const yy of[y0-1,y0,y0+1]){if(!valide(yy,m,d))continue;const s=ymd(yy,m,d),g=ecart(ref,s);const cout=g<-60?1e6+Math.abs(g):Math.abs(g);if(cout<bg){bg=cout;best=s}}return best};
+
+  // 1) planning jour par jour : « 19/12 : 08h30-17h00 », « Lundi 23/12 repos »…
+  const plan=[];let prec='';
+  for(const ligne of T.split('\n')){
+    // la ligne commence par la date (éventuellement précédée du jour : « Lundi 23/12 », « - 23/12 »)
+    const m=ligne.match(/^\s*[-•*]?\s*(?:[A-Za-zÀ-ÿ]{2,9}\.?\s+)?(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*(\d{2,4}))?(?!\d)\s*[:\-–]?\s*(.*)$/);
+    if(!m)continue;
+    const reste=m[4]||'',nr=norm(reste);
+    const repos=/repos|off|ferme|conge|pas de (prestation|service)/.test(nr);
+    const h=hr(reste);
+    if(!repos&&!h)continue; // ligne avec une date mais sans horaire (ex. « jusqu'au 03.01.27 ») : pas une ligne de planning
+    let d=annee(+m[1],+m[2],m[3]);if(!d)continue;
+    let corrige=false;
+    if(prec){
+      // dates en ordre : si l'année a sauté (01/01 après 31/12) ou s'il y a une faute de frappe (03/12 au lieu de 03/01)
+      if(d<=prec){const y=+d.slice(0,4)+1;if(valide(y,+m[2],+m[1])){const d2=ymd(y,+m[2],+m[1]);if(ecart(prec,d2)<=31)d=d2}}
+      const g=ecart(prec,d);
+      if(g>31||g<=0){const p=D(prec);let alt='';
+        for(const k of[0,1]){const x=new Date(p.getFullYear(),p.getMonth()+k,+m[1]);const s=iso(x);if(x.getDate()===+m[1]&&s>prec&&ecart(prec,s)<=31&&(!alt||s<alt))alt=s}
+        if(alt){alertes.push(`« ${m[1]}/${m[2]} » lu comme le ${fr(alt)} (suite logique des dates) : vérifiez.`);d=alt;corrige=true}}
+    }
+    plan.push({date:d,horaires:repos?'':h,repos,corrige});prec=d;
+  }
+
+  // 2) sinon : période + horaires + jours de repos (« du 19/12 au 03/01 de 8h30 à 17h, repos lundi et mardi »)
+  if(!plan.some(p=>!p.repos)){plan.length=0;
+    const dates=[...T.matchAll(/(\d{1,2})\s*[\/.]\s*(\d{1,2})(?:\s*[\/.]\s*(\d{2,4}))?/g)].map(x=>annee(+x[1],+x[2],x[3])).filter(Boolean);
+    let du=dates[0]||'',au=dates[1]||'';
+    if(/a partir de demain|des demain/.test(n)){au=au||du;du=addDays(ref,1)}else if(/a partir d'?aujourd'?hui|des aujourd'?hui/.test(n)){au=au||du;du=ref}
+    if(du&&au&&au<du){const y=+au.slice(0,4)+1;au=au.replace(/^\d{4}/,y)}
+    const hg=hr(T.replace(/pause[^\n]*/gi,''));
+    if(du&&au&&hg){const rep=new Set();const jn=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+      const zr=(n.match(/repos[^.\n]*/)||[''])[0];jn.forEach((j,i)=>{if(zr.includes(j))rep.add(i)});
+      for(let d=du;d<=au&&plan.length<93;d=addDays(d,1)){const r=rep.has(D(d).getDay());plan.push({date:d,horaires:r?'':hg,repos:r,corrige:false})}
+      alertes.push('Planning reconstitué à partir de la période et des jours de repos indiqués : vérifiez les dates.');}
+  }
+
+  // date de fin annoncée dans le texte (« jusqu'au 03.01.27 ») : contrôle
+  const fin=n.match(/jusqu'?(?:au|a)\s*(?:le\s*)?(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*(\d{2,4}))?/);
+  const tr=plan.filter(p=>!p.repos);
+  if(fin&&tr.length){const f=annee(+fin[1],+fin[2],fin[3]);const last=tr[tr.length-1].date;if(f&&f!==last)alertes.push(`Le message annonce une fin au ${fr(f)}, le planning finit le ${fr(last)} : vérifiez.`)}
+
+  // poste demandé et nombre d'agents
+  let presta='',nb=1;
+  const mp=n.match(/(?:trouver|envoyer|fournir|faudrait|faut|besoin d'?|recherch\w*|demand\w*)\s+(?:de\s+)?(un|une|deux|trois|quatre|cinq|\d+)\s+([a-z'\-]+(?:\s+(?:de|d')\s*[a-z\-]+)?)/);
+  const nbm={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5};
+  if(mp){nb=nbm[mp[1]]||+mp[1]||1;let p=mp[2].replace(/s$/,'');if(nb>1)p=p.replace(/s$/,'');presta=p}
+  else{const mots=['plongeur','plongeuse','agent d\'entretien','agent de proprete','femme de menage','commis','serveur','barman','laveur','technicien de surface'];const t=mots.find(x=>n.includes(x));if(t)presta=t}
+  if(presta){presta=presta.charAt(0).toUpperCase()+presta.slice(1);if(/remplac/.test(n))presta='Remplacement '+presta.toLowerCase()}
+  const pm=T.match(/pause[^\n]*/i);const pause=pm?pm[0].trim():'';
+  return{presta,nb,plan,pause,alertes}}
+
 function formulaire(it,pre){
   const neuf=!it;const F=Object.assign({presta:'',date:'',dateFin:'',horaires:'',clientIds:[],types:[],nbAgents:'',agentIds:[],superviseurIds:[],camion:'',descriptif:'',horDiff:'',traite:false,direction:false},it?JSON.parse(JSON.stringify(it)):{},pre||{});
   const RP={actif:false,du:F.date||TODAY,au:addDays(F.date||TODAY,6),jours:[1,2,3,4,5,6,0],exclus:new Set()};
+  // planning collé depuis une demande : une fiche par jour travaillé, chacun avec ses horaires
+  const PLAN=neuf&&pre&&Array.isArray(pre.plan)?pre.plan.filter(p=>!p.repos):null;const PX=new Set();
+  const horPlan=PLAN?(()=>{const c={};PLAN.forEach(p=>c[p.horaires]=(c[p.horaires]||0)+1);return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||''})():'';
+  if(PLAN){F.horaires=horPlan;F.date=PLAN[0]&&PLAN[0].date||''}
   const verrou=it&&it.facturation&&!estDir();
   if(it&&location.hash!=='#i/'+it.id)history.replaceState(null,'','#i/'+it.id);
   const b=ouvrir(`<div class="row"><h3 style="margin:0;flex:1">${neuf?'Nouvelle intervention':'Intervention'}</h3>${it?`<span class="tag ${ST[statut(it)][1]}">${ST[statut(it)][0]}</span>${it.facturation?'<span class="tag t-info">Facturée</span>':''}${it.paye?'<span class="tag t-info">Paie</span>':''}`:''}<button class="btn s" data-close>Fermer</button></div>
@@ -399,7 +470,9 @@ function formulaire(it,pre){
    <label>Prestation<input name="presta" value="${esc(F.presta)}" placeholder="Ex. Remplacement plongeur, Nettoyage vitres…" maxlength="200"></label>
    <label>Client(s)</label><div class="pick" id="pkC"></div>
    <label>Type</label><div class="chips" id="tyC">${R.types.map(t=>`<button type="button" class="chip${F.types.includes(t)?' on':''}" data-ty="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-   <div class="sect"><label>Date</label>
+   ${PLAN?`<div class="sect"><label>Jours demandés <span class="mut" id="pn"></span></label><div class="dates" id="pd" style="max-height:none"></div>
+     <p class="mut" style="margin:6px 0 0">Une fiche par jour. Cliquez sur un jour pour le retirer ou le remettre.${new Set(PLAN.map(p=>p.horaires)).size>1?' Les horaires sont différents selon les jours : chaque fiche garde les siens, sauf si vous modifiez les horaires ci-dessous (ils s\'appliquent alors à tous les jours).':''}</p></div>`:''}
+   <div class="sect"${PLAN?' hidden':''}><label>Date</label>
      <div class="row" style="margin-top:4px"><input type="date" name="date" value="${esc(F.date)}" id="fdate">${neuf?`<label class="row" style="margin:0"><input type="checkbox" id="rep"> Répéter sur plusieurs jours</label>`:`<span class="mut">jusqu'au</span><input type="date" name="dateFin" value="${esc(F.dateFin)}" title="Seulement si l'intervention dure plusieurs jours sur une même fiche">`}</div>
      <div id="repZ" hidden><div class="row" style="margin-top:6px"><span class="mut">du</span><input type="date" id="rdu" value="${RP.du}"><span class="mut">au</span><input type="date" id="rau" value="${RP.au}"></div>
        <div class="chips" id="rj">${[1,2,3,4,5,6,0].map(i=>`<button type="button" class="chip on" data-j="${i}">${JC[i]}</button>`).join('')}</div>
@@ -421,7 +494,7 @@ function formulaire(it,pre){
   const fm=b.querySelector('#fi');
 
   // dates concernées (pour la disponibilité des agents)
-  const datesForm=()=>{if(RP.actif){const out=[];for(let d=RP.du;d&&d<=RP.au&&out.length<62;d=addDays(d,1))if(RP.jours.includes(D(d).getDay())&&!RP.exclus.has(d))out.push(d);return out}
+  const datesForm=()=>{if(PLAN)return PLAN.filter(p=>!PX.has(p.date)).map(p=>p.date);if(RP.actif){const out=[];for(let d=RP.du;d&&d<=RP.au&&out.length<62;d=addDays(d,1))if(RP.jours.includes(D(d).getDay())&&!RP.exclus.has(d))out.push(d);return out}
     const d=fm.date.value;if(!d)return[];const fin=fm.dateFin&&fm.dateFin.value;const out=[d];if(fin&&fin>d)for(let x=addDays(d,1);x<=fin&&out.length<62;x=addDays(x,1))out.push(x);return out};
   function dispo(a){const ds=datesForm();const occ=[];ds.forEach(d=>duJour(d).forEach(o=>{if(o.id!==(it&&it.id)&&o.agentIds.includes(a.id))occ.push(o)}));
     const rj=reposJours(a);const rep=ds.filter(d=>rj.includes(D(d).getDay()));return{occ,rep}}
@@ -446,6 +519,9 @@ function formulaire(it,pre){
   [hA,hB].forEach(x=>x.addEventListener('change',()=>{const t=versHoraires(hA.value,hB.value);if(t)hT.value=t}));
   hT.addEventListener('change',()=>{const[a,c]=hhmm(hT.value);hA.value=a;hB.value=c});
 
+  if(PLAN){const majPlan=()=>{const ds=datesForm();b.querySelector('#pn').textContent=`· ${ds.length} fiche(s) seront créées`;
+      b.querySelector('#pd').innerHTML=PLAN.map(p=>`<button type="button" class="chip${PX.has(p.date)?' off':' on'}" data-pd="${p.date}">${esc(jourCourt(p.date))} · ${esc(p.horaires.replace(/\s/g,''))}${p.corrige?' ⚠️':''}</button>`).join('');
+      b.querySelectorAll('[data-pd]').forEach(c=>c.onclick=()=>{const d=c.dataset.pd;PX.has(d)?PX.delete(d):PX.add(d);majPlan()});rafA()};majPlan()}
   // répétition
   if(neuf){const rz=b.querySelector('#repZ');
     const majRep=()=>{const ds=datesForm();b.querySelector('#rn').textContent=`${ds.length} intervention(s) seront créées (une fiche par jour).${ds.length>=62?' Maximum 62.':''}`;
@@ -462,11 +538,14 @@ function formulaire(it,pre){
     if(!f.presta)f.presta=[f.types[0],noms(SI,f.clientIds)].filter(Boolean).join(' – ');return f};
   fm.onsubmit=async e=>{e.preventDefault();const err=b.querySelector('#ferr');err.textContent='';const f=lire();
     if(!f.presta)return err.textContent='Indiquez la prestation (ou au moins un type et un client).';
-    const dates=RP.actif?datesForm():null;if(RP.actif&&!dates.length)return err.textContent='Aucune date retenue pour la répétition.';
+    const dates=RP.actif||PLAN?datesForm():null;if((RP.actif||PLAN)&&!dates.length)return err.textContent='Aucune date retenue.';
+    // planning collé : un envoi par horaire (les fiches gardent chacune leurs horaires, sauf si l'horaire a été modifié pour tous)
+    const groupes=PLAN?(()=>{const g=new Map();PLAN.filter(p=>dates.includes(p.date)).forEach(p=>{const h=f.horaires&&f.horaires!==horPlan?f.horaires:p.horaires;(g.get(h)||g.set(h,[]).get(h)).push(p.date)});return[...g]})():null;
     // avertissement si un agent est déjà pris
     const occ=F.agentIds.map(AG).filter(Boolean).filter(a=>dispo(a).occ.length);
     const go=async(forcer)=>{const s=b.querySelector('#save');s.disabled=true;s.textContent='Enregistrement…';
-      try{const j=await api('enregistrer',{id:it&&it.id,f,dates,edited:it&&it.edited,forcer:!!forcer,notifier:b.querySelector('#notif').checked});maj(j.items);fermer();render();
+      try{let j;if(groupes){j={items:[],mails:0};for(const[h,ds]of groupes){const r=await api('enregistrer',{f:{...f,horaires:h},dates:ds,forcer:!!forcer,notifier:b.querySelector('#notif').checked});maj(r.items);j.items.push(...r.items);j.mails+=r.mails||0}}
+        else j=await api('enregistrer',{id:it&&it.id,f,dates,edited:it&&it.edited,forcer:!!forcer,notifier:b.querySelector('#notif').checked});maj(j.items);fermer();render();
         toast((neuf?(j.items.length>1?`${j.items.length} interventions créées`:'Intervention créée'):'Enregistré')+(j.mails?` · ${j.mails} superviseur(s) prévenu(s)`:''))}
       catch(x){s.disabled=false;s.textContent=neuf?'Créer':'Enregistrer';
         if(x.status===409){err.innerHTML=`${esc(x.message)} <button type="button" class="btn s" id="recharger">Voir la version à jour</button> <button type="button" class="btn s d" id="forcer">Enregistrer quand même</button>`;
@@ -479,6 +558,25 @@ function formulaire(it,pre){
     b.querySelector('#dup').onclick=()=>{const f=lire();formulaire(null,{...f,date:addDays(it.date||TODAY,1),traite:false,direction:false})};
     b.querySelector('#sup').onclick=()=>{ask('Supprimer cette intervention ?',async()=>{try{await api('supprimer',{id:it.id});ITEMS.delete(it.id);render();toast('Intervention supprimée (récupérable 30 jours dans la corbeille Notion)')}catch(x){erreur(x)}},'Supprimer',`${it.presta} – ${fr(it.date)}`)}}
 }
+// ===== Coller une demande de client : jours et horaires repris automatiquement =====
+function collerDemande(txt){
+  const b=ouvrir(`<div class="row"><h3 style="margin:0;flex:1">Coller une demande</h3><button class="btn s" data-close>Fermer</button></div>
+   <p class="mut" style="margin-top:6px">Collez le mail ou le SMS du client. Les jours, les horaires et les repos sont repris automatiquement ; vous choisissez ensuite le client, l'agent et le superviseur.</p>
+   <textarea id="dmT" rows="10" style="width:100%" placeholder="Ex. : Pouvez-vous me trouver un plongeur…&#10;19/12 : 08h30-17h00&#10;20/12 : 08h30-17h00&#10;21/12 : Repos…">${esc(txt||'')}</textarea>
+   <div class="tools" style="margin-top:10px"><button class="btn p" id="dmA">Lire la demande</button></div><div id="dmR"></div>`,true);
+  const ta=b.querySelector('#dmT');setTimeout(()=>ta.focus(),50);
+  const lire=()=>{const r=lireDemande(ta.value,TODAY),z=b.querySelector('#dmR'),tr=r.plan.filter(p=>!p.repos);
+    if(!tr.length){z.innerHTML='<p class="err">Aucun jour avec des horaires n\'a été trouvé. Le message doit contenir des lignes du type « 19/12 : 08h30-17h00 », ou une période (« du 19/12 au 03/01 de 8h30 à 17h ») et éventuellement les jours de repos.</p>';return}
+    z.innerHTML=`<div class="sect" style="margin-top:12px"><b>${tr.length} jour(s) travaillé(s)</b>${r.plan.length>tr.length?` · ${r.plan.length-tr.length} jour(s) de repos`:''} · du ${fr(tr[0].date)} au ${fr(tr[tr.length-1].date)}
+     <div class="dates" style="max-height:none">${r.plan.map(p=>`<span class="chip${p.repos?' off':' on'}">${esc(jourCourt(p.date))}${p.repos?' · repos':' · '+esc(p.horaires.replace(/\s/g,''))}${p.corrige?' ⚠️':''}</span>`).join('')}</div>
+     ${r.alertes.length?`<p class="banner" style="margin-top:8px">${r.alertes.map(esc).join('<br>')}</p>`:''}
+     <div class="two" style="margin-top:8px"><label>Prestation<input id="dmP" value="${esc(r.presta)}" placeholder="Ex. Remplacement plongeur"></label><label>Nombre d'agents<input id="dmN" type="number" min="1" value="${r.nb||1}"></label></div>
+     <div class="tools" style="margin-top:10px"><button class="btn p" id="dmC">Continuer : client, agent, superviseur</button></div></div>`;
+    b.querySelector('#dmC').onclick=()=>{const pr=norm(b.querySelector('#dmP').value);const t=R.types.find(x=>norm(x).length>=4&&pr.includes(norm(x).slice(0,5)))||R.types.find(x=>/rempla/i.test(x)&&/rempla/.test(pr));
+      const desc=[r.pause?r.pause.charAt(0).toUpperCase()+r.pause.slice(1):'','Demande du client :',ta.value.trim()].filter(Boolean).join('\n').slice(0,1900);
+      formulaire(null,{plan:r.plan,presta:b.querySelector('#dmP').value.trim(),nbAgents:b.querySelector('#dmN').value,types:t?[t]:[],descriptif:desc,superviseurIds:MOI_EQ&&supsListe([]).some(e=>e.id===MOI_EQ.id)?[MOI_EQ.id]:[]})}};
+  b.querySelector('#dmA').onclick=lire;ta.addEventListener('paste',()=>setTimeout(lire,30))}
+
 // nouveau client : liste commune des applis terrain + base Notion « Site »
 async function nouveauClient(nom){
   const adresse=prompt(`Adresse de « ${nom} » (facultatif) :`,'');if(adresse===null)return null;
