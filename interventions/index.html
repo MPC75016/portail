@@ -217,7 +217,7 @@ const AG=id=>R.agents.find(a=>a.id===id),SI=id=>R.sites.find(s=>s.id===id),EQ=id
 const noms=(f,ids)=>(ids||[]).map(id=>(f(id)||{}).nom||'?').join(', ');
 const SUP_EMAILS=['k.bangaly@madyproclean.com','d.mamadou@madyproclean.com'];
 const supsListe=(garder)=>R.equipe.filter(e=>SUP_EMAILS.includes(e.email)||(garder||[]).includes(e.id));
-const estDir=()=>PROFIL&&PROFIL.role==='direction';
+const estDir=()=>(PROFIL&&PROFIL.role==='direction')||!!(R&&R.moi&&R.moi.plein);
 const VALIDEURS=['m.tounkara@madyproclean.com','c.mohamed@madyproclean.com'];
 const peutPaie=()=>estDir()||(PROFIL&&PROFIL.role==='bureau')||(R.moi&&R.moi.paie);
 const peutValider=()=>estDir()||(R.moi&&R.moi.valideur)||VALIDEURS.includes(String((PROFIL&&PROFIL.email)||'').toLowerCase());
@@ -628,7 +628,7 @@ async function demarrer(){
   $('#out').onclick=async()=>{USER=null;try{if(sb)await sb.auth.signOut({scope:'local'})}catch(e){}location.href=PORTAIL};
   $('#main').innerHTML='<div class="empty">Chargement…</div>';
   try{await chargerRefs()}catch(e){$('#main').innerHTML=`<div class="empty">Impossible de lire Notion : ${esc(e.message)}</div>`;return}
-  if(MOI_EQ&&PROFIL.role==='operationnel')V.vue='mes';
+  if(MOI_EQ&&PROFIL.role==='operationnel'&&!(R.moi&&R.moi.plein))V.vue='mes';
   await rafraichir();
   if(V.vue==='mes'){}  // déjà chargé
   ouvrirHash()}
