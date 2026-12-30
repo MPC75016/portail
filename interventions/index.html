@@ -294,7 +294,8 @@ function filtre(it){const f=V.f;
 /* ---------- Rendu ---------- */
 function nav(){const t=[['planning','Planning'],['liste','Liste'],['suivi','Suivi et validation']];if(MOI_EQ)t.splice(1,0,['mes','Mes interventions']);
   $('#nav').innerHTML=t.map(([k,l])=>`<a href="#${k}" data-v="${k}" class="${V.vue===k?'on':''}">${l}</a>`).join('');
-  $$('#nav a').forEach(a=>a.onclick=e=>{e.preventDefault();V.vue=a.dataset.v;render()})}
+  // en changeant d'onglet, on charge la période de cet onglet (sinon la liste ne montrait que les semaines chargées par le planning)
+  $$('#nav a').forEach(a=>a.onclick=e=>{e.preventDefault();V.vue=a.dataset.v;rafraichir()})}
 function carte(it,mini){const s=statut(it),m=manques(it);
   if(mini)return `<div class="it mini ${s}" data-id="${it.id}" draggable="true" title="${esc(it.presta)}">${esc((it.horaires||'').slice(0,5))} ${esc(it.presta)}</div>`;
   return `<div class="it ${s}" data-id="${it.id}" draggable="true"><div class="h">${esc(it.horaires||'Horaires ?')}${it.paye?' <span title="Transférée en paie">💶</span>':''}</div><div>${esc(it.presta)}</div>`+
