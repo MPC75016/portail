@@ -265,7 +265,8 @@ function filtre(it){const f=V.f;
   if(f.client&&!it.clientIds.includes(f.client))return false;
   if(f.sup&&!it.superviseurIds.includes(f.sup))return false;
   if(f.type&&!it.types.includes(f.type))return false;
-  if(f.st&&(f.st==='paie'?!it.paye:statut(it)!==f.st))return false;
+  // filtre « au moins » : Traitée = traitée et au-delà, Validée = validée et au-delà, etc.
+  if(f.st&&!({traite:it.traite,valide:it.direction,facture:it.facturation,paie:it.paye}[f.st]??statut(it)===f.st))return false;
   if(f.q){const q=norm(f.q);if(!norm([it.presta,it.horaires,noms(SI,it.clientIds),noms(AG,it.agentIds),noms(EQ,it.superviseurIds),it.types.join(' '),it.descriptif].join(' ')).includes(q))return false}
   return true}
 
@@ -284,7 +285,7 @@ function filtresHtml(){const f=V.f;
   `<select id="fcl"><option value="">Tous les clients</option>${R.sites.map(s=>opt(s.id,s.nom,f.client===s.id)).join('')}</select>`+
   `<select id="fsu"><option value="">Tous les superviseurs</option>${supsListe(f.sup?[f.sup]:[]).map(e=>opt(e.id,e.nom,f.sup===e.id)).join('')}</select>`+
   `<select id="fty"><option value="">Tous les types</option>${R.types.map(t=>opt(t,t,f.type===t)).join('')}</select>`+
-  `<select id="fst"><option value="">Tous les statuts</option>${Object.entries(ST).map(([k,[l]])=>opt(k,l,f.st===k)).join('')}</select>`}
+  `<select id="fst"><option value="">Tous les statuts</option>${Object.entries(ST).map(([k,[l]])=>opt(k,l+({traite:' (et suivantes)',valide:' (et suivantes)'}[k]||''),f.st===k)).join('')}</select>`}
 function brancherFiltres(){$$('.tgF').forEach(b=>b.onclick=()=>document.body.classList.toggle('fo'));[['fq','q'],['fcl','client'],['fsu','sup'],['fty','type'],['fst','st']].forEach(([id,k])=>{const e=$('#'+id);if(!e)return;e.addEventListener(id==='fq'?'input':'change',()=>{V.f[k]=e.value;clearTimeout(brancherFiltres.t);brancherFiltres.t=setTimeout(()=>{const p=e.selectionStart;render();const n=$('#'+id);if(n&&id==='fq'){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}},id==='fq'?250:0)})})}
 const bandeau=()=>DROITS?'':`<div class="banner"><b>Enregistrement impossible pour l'instant :</b> l'intégration Notion « Récap Interventions MADY » n'a que le droit de lecture. Dans Notion : Paramètres › Connexions › Récap Interventions MADY › cocher « Mettre à jour du contenu » et « Insérer du contenu ».</div>`;
 
