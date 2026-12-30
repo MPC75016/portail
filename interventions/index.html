@@ -225,6 +225,7 @@ const SUP_EMAILS=['k.bangaly@madyproclean.com','d.mamadou@madyproclean.com'];
 const supsListe=(garder)=>R.equipe.filter(e=>SUP_EMAILS.includes(e.email)||(garder||[]).includes(e.id));
 const estDir=()=>(PROFIL&&PROFIL.role==='direction')||!!(R&&R.moi&&R.moi.plein);
 const VALIDEURS=['m.tounkara@madyproclean.com','c.mohamed@madyproclean.com'];
+const peutFacturer=()=>estDir()||!!(R.moi&&R.moi.facture);
 const peutPaie=()=>estDir()||(PROFIL&&PROFIL.role==='bureau')||(R.moi&&R.moi.paie);
 const peutValider=()=>estDir()||(R.moi&&R.moi.valideur)||VALIDEURS.includes(String((PROFIL&&PROFIL.email)||'').toLowerCase());
 function manques(it){const m=[];if(!it.clientIds.length)m.push('client');if(!it.horaires)m.push('horaires');if(!it.agentIds.length)m.push('agents');if(!it.superviseurIds.length)m.push('superviseur');if(!it.types.length)m.push('type');return m}
@@ -360,7 +361,7 @@ function carteMes(it,avecDate){const s=statut(it),cl=it.clientIds.map(SI).filter
 function blocage(it,champ){
   if(champ==='traite'){if(it.traite&&it.direction)return 'Déjà validée par la direction';return ''}
   if(champ==='direction'){if(!peutValider())return 'Validation réservée à M. Coulibaly et M. Tounkara';if(it.direction&&it.paye)return 'Déjà transférée en paie';if(it.direction&&it.facturation)return 'Déjà facturée';if(!it.traite&&!it.direction)return 'Le superviseur doit d’abord marquer « Traité »';return ''}
-  if(champ==='facturation'){if(!peutPaie())return 'Facturation réservée au bureau';if(!it.direction&&!it.facturation)return 'La direction doit d’abord valider';return ''}
+  if(champ==='facturation'){if(!peutFacturer())return 'Facturation réservée à Marwa et à la direction';if(!it.direction&&!it.facturation)return 'La direction doit d’abord valider';return ''}
   if(!peutPaie())return 'Transfert en paie réservé au bureau';if(!it.direction&&!it.paye)return 'La direction doit d’abord valider';return ''}
 function coche(it,champ){const v=!!it[champ],lbl={traite:'Traité',direction:'Validé direction',facturation:'Facture envoyée',paye:'Pris en compte en paie'}[champ];const dis=blocage(it,champ);
   return `<button class="btn s${v?' p':''}" data-coche="${champ}" data-cid="${it.id}"${dis?` disabled title="${esc(dis)}"`:''}>${v?'✓ ':''}${lbl}</button>`}
@@ -474,10 +475,10 @@ function formulaire(it,pre){
   const PLAN=neuf&&pre&&Array.isArray(pre.plan)?pre.plan.filter(p=>!p.repos):null;const PX=new Set();
   const horPlan=PLAN?(()=>{const c={};PLAN.forEach(p=>c[p.horaires]=(c[p.horaires]||0)+1);return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||''})():'';
   if(PLAN){F.horaires=horPlan;F.date=PLAN[0]&&PLAN[0].date||''}
-  const verrou=it&&it.facturation&&!peutPaie();
+  const verrou=it&&it.facturation&&!peutFacturer();
   if(it&&location.hash!=='#i/'+it.id)history.replaceState(null,'','#i/'+it.id);
   const b=ouvrir(`<div class="row"><h3 style="margin:0;flex:1">${neuf?'Nouvelle intervention':'Intervention'}</h3>${it?`<span class="tag ${ST[statut(it)][1]}">${ST[statut(it)][0]}</span>${it.paye?'<span class="tag t-paie">💶 Transférée en paie</span>':''}`:''}<button class="btn s" data-close>Fermer</button></div>
-   ${bandeau()}${verrou?'<p class="banner">Intervention déjà facturée : seuls le bureau et la direction peuvent la modifier.</p>':''}
+   ${bandeau()}${verrou?'<p class="banner">Intervention déjà facturée : seules Marwa et la direction peuvent la modifier.</p>':''}
    <form class="form" id="fi" autocomplete="off">
    <label>Prestation<input name="presta" value="${esc(F.presta)}" placeholder="Ex. Remplacement plongeur, Nettoyage vitres…" maxlength="200"></label>
    <label>Client(s)</label><div class="pick" id="pkC"></div>
@@ -548,6 +549,9 @@ function formulaire(it,pre){
     if(!RP.actif){f.date=fm.date.value||'';if(fm.dateFin)f.dateFin=fm.dateFin.value||''}
     if(it){NIV.forEach(([k])=>{if(!fm[k].disabled)f[k]=!!fm[k].checked})}
     if(!f.presta)f.presta=[f.types[0],noms(SI,f.clientIds)].filter(Boolean).join(' – ');return f};
+  // intervention facturée : la fiche est verrouillée, mais la case Paie reste cochable directement (Amandine)
+  if(verrou&&fm.paye&&!fm.paye.disabled){fm.paye.onchange=async()=>{const c=fm.paye;c.disabled=true;
+    try{const j=await api('cocher',{id:it.id,champ:'paye',valeur:c.checked});maj(j.items);render();toast(c.checked?'Pris en compte en paie':'Paie décochée')}catch(x){c.checked=!c.checked;erreur(x)}finally{c.disabled=false}}}
   fm.onsubmit=async e=>{e.preventDefault();const err=b.querySelector('#ferr');err.textContent='';const f=lire();
     if(!f.presta)return err.textContent='Indiquez la prestation (ou au moins un type et un client).';
     const dates=RP.actif||PLAN?datesForm():null;if((RP.actif||PLAN)&&!dates.length)return err.textContent='Aucune date retenue.';
