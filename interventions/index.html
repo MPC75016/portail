@@ -232,7 +232,8 @@ function statut(it){return it.facturation?'facture':it.direction?'valide':it.tra
 // couleurs : planifiée vert · traitée jaune · validée rouge pastel · facturée orange pastel (le transfert en paie ne change pas la couleur)
 const ST={incomplet:['À compléter','t-warn'],planifie:['Planifiée','t-plan'],traite:['Traitée','t-trait'],valide:['Validée direction','t-val'],facture:['Facturée','t-fact'],paie:['Transférée en paie','t-paie']};
 // les trois niveaux de traitement
-const NIV=[['traite','1. Superviseur','Traité'],['direction','2. Direction','Validé'],['paye','3. Paie','Transféré']];
+// 3. Facturation et 3. Paie sont indépendantes : chacune se fait après la validation de la direction, dans n'importe quel ordre
+const NIV=[['traite','1. Superviseur','Infos renseignées (Traité)'],['direction','2. Direction','Infos validées'],['facturation','3. Facturation','Facture envoyée au client'],['paye','3. Paie','Pointage pris en compte pour l\'agent']];
 const quand=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
 const etapes=it=>`<div class="niv">${NIV.map(([k,l])=>`<span class="${it[k]?'ok':''}">${it[k]?'✓ ':''}${l}</span>`).join('')}</div>`;
 const hDebut=h=>{const m=String(h||'').match(/(\d{1,2})\s*[h:H]\s*(\d{2})?/);return m?(+m[1])*60+(+(m[2]||0)):9999};
@@ -358,9 +359,10 @@ function carteMes(it,avecDate){const s=statut(it),cl=it.clientIds.map(SI).filter
   `<div class="acts">${coche(it,'traite')}${it.lieu?`<a class="btn s" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.lieu)}">Itinéraire</a>`:cl[0]&&cl[0].adresse?`<a class="btn s" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([cl[0].adresse,cl[0].ville].join(' '))}">Itinéraire</a>`:''}</div></div>`}
 function blocage(it,champ){
   if(champ==='traite'){if(it.traite&&it.direction)return 'Déjà validée par la direction';return ''}
-  if(champ==='direction'){if(!peutValider())return 'Validation réservée à M. Coulibaly et M. Tounkara';if(it.direction&&it.paye)return 'Déjà transférée en paie';if(!it.traite&&!it.direction)return 'Le superviseur doit d’abord marquer « Traité »';return ''}
+  if(champ==='direction'){if(!peutValider())return 'Validation réservée à M. Coulibaly et M. Tounkara';if(it.direction&&it.paye)return 'Déjà transférée en paie';if(it.direction&&it.facturation)return 'Déjà facturée';if(!it.traite&&!it.direction)return 'Le superviseur doit d’abord marquer « Traité »';return ''}
+  if(champ==='facturation'){if(!peutPaie())return 'Facturation réservée au bureau';if(!it.direction&&!it.facturation)return 'La direction doit d’abord valider';return ''}
   if(!peutPaie())return 'Transfert en paie réservé au bureau';if(!it.direction&&!it.paye)return 'La direction doit d’abord valider';return ''}
-function coche(it,champ){const v=!!it[champ],lbl={traite:'Traité',direction:'Validé direction',paye:'Transféré en paie'}[champ];const dis=blocage(it,champ);
+function coche(it,champ){const v=!!it[champ],lbl={traite:'Traité',direction:'Validé direction',facturation:'Facture envoyée',paye:'Pris en compte en paie'}[champ];const dis=blocage(it,champ);
   return `<button class="btn s${v?' p':''}" data-coche="${champ}" data-cid="${it.id}"${dis?` disabled title="${esc(dis)}"`:''}>${v?'✓ ':''}${lbl}</button>`}
 function brancherCoches(root){$$p('[data-coche]',root).forEach(b=>b.onclick=async e=>{e.stopPropagation();const it=ITEMS.get(b.dataset.cid);if(!it)return;const champ=b.dataset.coche;b.disabled=true;
   try{const j=await api('cocher',{id:it.id,champ,valeur:!it[champ]});maj(j.items);render()}catch(x){b.disabled=false;erreur(x)}})}
@@ -382,11 +384,12 @@ function vueSuivi(m){
   const aTraiter=tous.filter(it=>it.date&&it.date<=TODAY&&!it.traite).sort(tri);
   const aValider=tous.filter(it=>it.traite&&!it.direction).sort(tri);
   const aPayer=tous.filter(it=>it.direction&&!it.paye).sort(tri);
+  const aFacturer=tous.filter(it=>it.direction&&!it.facturation).sort(tri);
   const incompl=tous.filter(it=>it.date&&it.date>TODAY&&manques(it).length).sort(tri);
   const bloc=(t,l,vide,champs)=>`<div class="card"><h3>${t} <span class="tag">${l.length}</span></h3>${l.length?`<table class="stack"><thead><tr><th>Date</th><th>Prestation</th><th>Client</th><th>Superviseur</th><th>Manque</th><th></th></tr></thead><tbody>${l.map(it=>`<tr class="clic" data-open="${it.id}"><td data-l="Date">${esc(fr(it.date))}<div class="mut">${esc(it.horaires)}</div></td><td data-l="Prestation"><b>${esc(it.presta)}</b><div class="mut">${esc(it.types.join(', '))}</div></td><td data-l="Client">${esc(noms(SI,it.clientIds))}</td><td data-l="Superviseur">${esc(noms(EQ,it.superviseurIds))}</td><td data-l="Manque">${esc(manques(it).join(', '))}</td><td data-l="">${champs.map(c=>coche(it,c)).join(' ')}</td></tr>`).join('')}</tbody></table>`:`<p class="mut">${vide}</p>`}</div>`;
   m.innerHTML=bandeau()+`<div class="tools"><span>Période chargée : du</span><input type="date" id="sdu" value="${V.du}"><span>au</span><input type="date" id="sau" value="${V.au}"><span class="sp"></span></div><button class="btn s tgF" type="button">Filtres${Object.values(V.f).some(Boolean)?' (actifs)':''}</button><div class="tools filtres">${filtresHtml()}</div>
-   <div class="kpis"><div class="kpi${aTraiter.length?' alert':''}" data-go="b1"><b>${aTraiter.length}</b><span>passées, pas encore « Traité »</span></div><div class="kpi" data-go="b2"><b>${aValider.length}</b><span>traitées, à valider par M. Coulibaly ou M. Tounkara</span></div><div class="kpi" data-go="b4"><b>${aPayer.length}</b><span>validées, à transférer en paie</span></div><div class="kpi" data-go="b3"><b>${incompl.length}</b><span>à venir, infos manquantes</span></div></div>
-   <div id="b1">${bloc('Niveau 1 · Passées, à marquer « Traité » par le superviseur',aTraiter,'Tout est traité.',['traite'])}</div><div id="b2">${bloc('Niveau 2 · Traitées, à valider (M. Coulibaly ou M. Tounkara)',aValider,'Rien à valider.',['traite','direction'])}</div><div id="b4">${bloc('Niveau 3 · Validées, à transférer en paie',aPayer,'Rien à transférer.',['direction','paye'])}</div><div id="b3">${bloc('À venir, informations manquantes',incompl,'Toutes les interventions à venir sont complètes.',[])}</div>`;
+   <div class="kpis"><div class="kpi${aTraiter.length?' alert':''}" data-go="b1"><b>${aTraiter.length}</b><span>passées, pas encore « Traité »</span></div><div class="kpi" data-go="b2"><b>${aValider.length}</b><span>traitées, à valider par M. Coulibaly ou M. Tounkara</span></div><div class="kpi" data-go="b5"><b>${aFacturer.length}</b><span>validées, facture à envoyer</span></div><div class="kpi" data-go="b4"><b>${aPayer.length}</b><span>validées, à prendre en compte en paie</span></div><div class="kpi" data-go="b3"><b>${incompl.length}</b><span>à venir, infos manquantes</span></div></div>
+   <div id="b1">${bloc('Niveau 1 · Passées, à marquer « Traité » par le superviseur',aTraiter,'Tout est traité.',['traite'])}</div><div id="b2">${bloc('Niveau 2 · Traitées, à valider (M. Coulibaly ou M. Tounkara)',aValider,'Rien à valider.',['traite','direction'])}</div><div id="b5">${bloc('Facturation · Validées, facture à envoyer au client',aFacturer,'Aucune facture à envoyer.',['direction','facturation'])}</div><div id="b4">${bloc('Paie · Validées, pointage à prendre en compte pour l\'agent',aPayer,'Rien à prendre en compte.',['direction','paye'])}</div><div id="b3">${bloc('À venir, informations manquantes',incompl,'Toutes les interventions à venir sont complètes.',[])}</div>`;
   brancherFiltres();brancherCoches(m);
   $$p('[data-go]',m).forEach(k=>k.onclick=()=>$('#'+k.dataset.go).scrollIntoView({behavior:'smooth'}));
   $$p('[data-open]',m).forEach(tr=>tr.onclick=e=>{if(e.target.closest('button'))return;formulaire(ITEMS.get(tr.dataset.open))});
@@ -471,10 +474,10 @@ function formulaire(it,pre){
   const PLAN=neuf&&pre&&Array.isArray(pre.plan)?pre.plan.filter(p=>!p.repos):null;const PX=new Set();
   const horPlan=PLAN?(()=>{const c={};PLAN.forEach(p=>c[p.horaires]=(c[p.horaires]||0)+1);return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||''})():'';
   if(PLAN){F.horaires=horPlan;F.date=PLAN[0]&&PLAN[0].date||''}
-  const verrou=it&&it.facturation&&!estDir();
+  const verrou=it&&it.facturation&&!peutPaie();
   if(it&&location.hash!=='#i/'+it.id)history.replaceState(null,'','#i/'+it.id);
   const b=ouvrir(`<div class="row"><h3 style="margin:0;flex:1">${neuf?'Nouvelle intervention':'Intervention'}</h3>${it?`<span class="tag ${ST[statut(it)][1]}">${ST[statut(it)][0]}</span>${it.paye?'<span class="tag t-paie">💶 Transférée en paie</span>':''}`:''}<button class="btn s" data-close>Fermer</button></div>
-   ${bandeau()}${verrou?'<p class="banner">Intervention déjà facturée : seule la direction peut la modifier.</p>':''}
+   ${bandeau()}${verrou?'<p class="banner">Intervention déjà facturée : seuls le bureau et la direction peuvent la modifier.</p>':''}
    <form class="form" id="fi" autocomplete="off">
    <label>Prestation<input name="presta" value="${esc(F.presta)}" placeholder="Ex. Remplacement plongeur, Nettoyage vitres…" maxlength="200"></label>
    <label>Client(s)</label><div class="pick" id="pkC"></div>
