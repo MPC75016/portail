@@ -94,7 +94,7 @@ main{max-width:1400px}.hin,nav.tabs{max-width:1400px}
 .it .c{color:var(--mute);font-size:12px}
 .it .x{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
 .it .x .tag{font-size:11px;padding:1px 6px;white-space:normal}
-.it.incomplet{border-left-color:#d08700}.it.planifie{border-left-color:var(--teal)}.it.traite{border-left-color:#1f9d55}.it.valide{border-left-color:#13703a;background:#f2faf5}
+.it.incomplet{border-left-color:#d08700}.it.planifie{border-left-color:#2e9e5b;background:#eef8f1}.it.traite{border-left-color:#e2b600;background:#fff8d4}.it.valide{border-left-color:#e48b88;background:#fdeceb}.it.facture{border-left-color:#f0a35e;background:#fff0e1}
 .it.mini{padding:2px 6px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mute);margin:8px 0}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
@@ -138,11 +138,11 @@ main{max-width:1400px}.hin,nav.tabs{max-width:1400px}
 .cal.mois .day.choisi{background:var(--teal);border-color:var(--teal)}.cal.mois .day.choisi .dh b,.cal.mois .day.choisi .pts span{color:#fff}
 .pts{display:flex;gap:2px;align-items:center;font-size:10px;color:var(--mute)}
 .pts i{width:7px;height:7px;border-radius:50%;display:inline-block}
-.pts i.incomplet{background:#d08700}.pts i.planifie{background:var(--teal)}.pts i.traite{background:#1f9d55}.pts i.valide{background:#13703a}
+.pts i.incomplet{background:#d08700}.pts i.planifie{background:#2e9e5b}.pts i.traite{background:#e2b600}.pts i.valide{background:#e48b88}.pts i.facture{background:#f0a35e}
 .day.choisi .pts i{outline:1px solid #fff}
 .tgF{display:none}
 @media(max-width:760px){.tgF{display:inline-flex;margin-bottom:8px}body:not(.fo) .filtres{display:none}.leg{font-size:11px;gap:6px}}
-.it.paie{border-left-color:#6b4fa3;background:#f6f3fb}.pts i.paie{background:#6b4fa3}
+
 .t-paie{background:#efe9f8;color:#5a3f93}
 .niv{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}
 .niv span{font-size:10.5px;padding:1px 6px;border-radius:99px;background:#eef1f1;color:var(--mute);white-space:nowrap}
@@ -153,6 +153,10 @@ table.histo td{font-size:12.5px;padding:5px 6px}
 .pick .res>div.ajout{color:var(--teal2);background:var(--tealbg)}
 .ajoutFiche{margin-top:8px;border:1px solid var(--teal2);border-radius:10px;padding:10px 12px;background:var(--tealbg)}
 .ajoutFiche label{display:block;margin-top:6px}.ajoutFiche input{width:100%}.ajoutFiche .chips{margin-top:4px}
+
+/* légende et étiquettes de statut */
+.leg i.lg{border-radius:3px}.leg i.planifie{background:#2e9e5b}.leg i.traite{background:#e2b600}.leg i.valide{background:#e48b88}.leg i.facture{background:#f0a35e}
+.t-plan{background:#e3f4e9;color:#1d7a43}.t-trait{background:#fff3bf;color:#7a5d00}.t-val{background:#fbe1e0;color:#a8403c}.t-fact{background:#ffe8d2;color:#a5521a}
 </style></head><body>
 <header><div class="hin"><a href="../" title="Portail"><img src="../logo.jpg" alt="MADY PROCLEAN"></a><span class="t">Interventions</span><span class="sp"></span><span class="who"><span id="who"></span><br><span id="st"></span></span><button class="btn s" id="out">Sortir</button></div><nav class="tabs" id="nav"></nav></header>
 <main id="main"></main>
@@ -224,8 +228,9 @@ const VALIDEURS=['m.tounkara@madyproclean.com','c.mohamed@madyproclean.com'];
 const peutPaie=()=>estDir()||(PROFIL&&PROFIL.role==='bureau')||(R.moi&&R.moi.paie);
 const peutValider=()=>estDir()||(R.moi&&R.moi.valideur)||VALIDEURS.includes(String((PROFIL&&PROFIL.email)||'').toLowerCase());
 function manques(it){const m=[];if(!it.clientIds.length)m.push('client');if(!it.horaires)m.push('horaires');if(!it.agentIds.length)m.push('agents');if(!it.superviseurIds.length)m.push('superviseur');if(!it.types.length)m.push('type');return m}
-function statut(it){return it.paye?'paie':it.direction?'valide':it.traite?'traite':manques(it).length?'incomplet':'planifie'}
-const ST={incomplet:['À compléter','t-warn'],planifie:['Planifiée','t-info'],traite:['Traitée','t-ok'],valide:['Validée direction','t-ok'],paie:['Transférée en paie','t-paie']};
+function statut(it){return it.facturation?'facture':it.direction?'valide':it.traite?'traite':manques(it).length?'incomplet':'planifie'}
+// couleurs : planifiée vert · traitée jaune · validée rouge pastel · facturée orange pastel (le transfert en paie ne change pas la couleur)
+const ST={incomplet:['À compléter','t-warn'],planifie:['Planifiée','t-plan'],traite:['Traitée','t-trait'],valide:['Validée direction','t-val'],facture:['Facturée','t-fact'],paie:['Transférée en paie','t-paie']};
 // les trois niveaux de traitement
 const NIV=[['traite','1. Superviseur','Traité'],['direction','2. Direction','Validé'],['paye','3. Paie','Transféré']];
 const quand=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
@@ -260,7 +265,7 @@ function filtre(it){const f=V.f;
   if(f.client&&!it.clientIds.includes(f.client))return false;
   if(f.sup&&!it.superviseurIds.includes(f.sup))return false;
   if(f.type&&!it.types.includes(f.type))return false;
-  if(f.st&&statut(it)!==f.st)return false;
+  if(f.st&&(f.st==='paie'?!it.paye:statut(it)!==f.st))return false;
   if(f.q){const q=norm(f.q);if(!norm([it.presta,it.horaires,noms(SI,it.clientIds),noms(AG,it.agentIds),noms(EQ,it.superviseurIds),it.types.join(' '),it.descriptif].join(' ')).includes(q))return false}
   return true}
 
@@ -270,7 +275,7 @@ function nav(){const t=[['planning','Planning'],['liste','Liste'],['suivi','Suiv
   $$('#nav a').forEach(a=>a.onclick=e=>{e.preventDefault();V.vue=a.dataset.v;render()})}
 function carte(it,mini){const s=statut(it),m=manques(it);
   if(mini)return `<div class="it mini ${s}" data-id="${it.id}" draggable="true" title="${esc(it.presta)}">${esc((it.horaires||'').slice(0,5))} ${esc(it.presta)}</div>`;
-  return `<div class="it ${s}" data-id="${it.id}" draggable="true"><div class="h">${esc(it.horaires||'Horaires ?')}</div><div>${esc(it.presta)}</div>`+
+  return `<div class="it ${s}" data-id="${it.id}" draggable="true"><div class="h">${esc(it.horaires||'Horaires ?')}${it.paye?' <span title="Transférée en paie">💶</span>':''}</div><div>${esc(it.presta)}</div>`+
    `<div class="c">${esc(noms(SI,it.clientIds)||'Client ?')}</div>`+
    `<div class="c">${it.agentIds.length?esc(noms(AG,it.agentIds)):(it.nbAgents?`${it.nbAgents} agent(s) à nommer`:'Agents ?')}</div>`+
    `<div class="x">${it.types.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${m.length&&!it.traite?`<span class="tag t-warn">manque : ${esc(m.join(', '))}</span>`:''}</div>${it.traite||it.date<TODAY?etapes(it):''}</div>`}
@@ -304,7 +309,7 @@ function vuePlanning(m){
    <b${V.mode==='semaine'?'':' style="text-transform:capitalize"'}>${esc(titre)}</b><span class="sp"></span>
    ${['jour','semaine','mois'].map(k=>`<button class="chip${V.mode===k?' on':''}" data-mode="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
    <button class="btn s tgF" type="button">Filtres${Object.values(V.f).some(Boolean)?' (actifs)':''}</button><div class="tools filtres">${filtresHtml()}</div>
-   <div class="leg"><span><i style="background:#d08700"></i>À compléter${nbInc?` (${nbInc})`:''}</span><span><i style="background:var(--teal)"></i>Planifiée</span><span><i style="background:#1f9d55"></i>Traitée</span><span><i style="background:#13703a"></i>Validée direction</span><span><i style="background:#6b4fa3"></i>Transférée en paie</span><span>${mobile()?'':'· Glisser une intervention sur un autre jour pour la déplacer'}</span></div>
+   <div class="leg"><span><i style="background:#d08700"></i>À compléter${nbInc?` (${nbInc})`:''}</span><span><i class="lg planifie"></i>Planifiée</span><span><i class="lg traite"></i>Traitée</span><span><i class="lg valide"></i>Validée direction</span><span><i class="lg facture"></i>Facturée</span><span>💶 Transférée en paie</span><span>${mobile()?'':'· Glisser une intervention sur un autre jour pour la déplacer'}</span></div>
    ${V.mode==='mois'?`<div class="wkh${V.mode==='semaine'?' sem':''}">${['lun','mar','mer','jeu','ven','sam','dim'].map(x=>`<div>${x}</div>`).join('')}</div>`:''}
    <div class="cal ${V.mode==='jour'?'j1':V.mode==='mois'?'mois':''}">${visibles.map(d=>{const l=duJour(d).filter(filtre);
      const mini=V.mode==='mois';const max=mini?4:99;
@@ -345,7 +350,7 @@ function vueMes(m){
   m.innerHTML=html;$('#nouv').onclick=()=>formulaire(null,{date:TODAY,superviseurIds:[MOI_EQ.id]});
   brancherCartes(m);brancherCoches(m)}
 function carteMes(it,avecDate){const s=statut(it),cl=it.clientIds.map(SI).filter(Boolean);
-  return `<div class="it ${s}" data-id="${it.id}"><div class="h">${avecDate?esc(fr(it.date))+' · ':''}${esc(it.horaires||'Horaires ?')}</div><div><b>${esc(it.presta)}</b></div>`+
+  return `<div class="it ${s}" data-id="${it.id}"><div class="h">${avecDate?esc(fr(it.date))+' · ':''}${esc(it.horaires||'Horaires ?')}${it.paye?' <span title="Transférée en paie">💶</span>':''}</div><div><b>${esc(it.presta)}</b></div>`+
   `<div class="c">${cl.map(c=>esc(c.nom)+(c.adresse||c.ville?` – ${esc([c.adresse,c.ville].filter(Boolean).join(', '))}`:'')).join('<br>')||'Client ?'}</div>`+
   `<div class="c">Agents : ${it.agentIds.length?esc(noms(AG,it.agentIds)):(it.nbAgents?`${it.nbAgents} à nommer`:'à définir')}</div>${it.descriptif?`<div class="c">${esc(it.descriptif)}</div>`:''}`+
   `<div class="acts">${coche(it,'traite')}${it.lieu?`<a class="btn s" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.lieu)}">Itinéraire</a>`:cl[0]&&cl[0].adresse?`<a class="btn s" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([cl[0].adresse,cl[0].ville].join(' '))}">Itinéraire</a>`:''}</div></div>`}
@@ -363,7 +368,7 @@ function vueListe(m){
   m.innerHTML=bandeau()+`<div class="tools"><button class="btn p" id="nouv">+ Nouvelle intervention</button><button class="btn" id="coller" title="Coller le message d'un client : les jours et horaires sont repris automatiquement">Coller une demande</button><span>du</span><input type="date" id="ldu" value="${V.du}"><span>au</span><input type="date" id="lau" value="${V.au}"><label class="row mut"><input type="checkbox" id="lsd"${V.sansDate?' checked':''}> sans date</label><span class="sp"></span><span class="mut">${l.length} intervention(s)</span></div>
   <button class="btn s tgF" type="button">Filtres${Object.values(V.f).some(Boolean)?' (actifs)':''}</button><div class="tools filtres">${filtresHtml()}</div>
   ${l.length?`<div class="card" style="padding:6px 10px;overflow:auto"><table class="stack"><thead><tr><th>Date</th><th>Horaires</th><th>Prestation</th><th>Client</th><th>Type</th><th>Agents</th><th>Superviseur</th><th>Statut</th><th>Dernière modif.</th></tr></thead><tbody>${l.map(it=>{const[sl,sc]=ST[statut(it)];const mq=manques(it);
-    return `<tr class="clic" data-open="${it.id}"><td data-l="Date">${esc(it.date?fr(it.date)+(it.dateFin?' → '+fr(it.dateFin):''):'—')}</td><td data-l="Horaires">${esc(it.horaires)}</td><td data-l="Prestation"><b>${esc(it.presta)}</b></td><td data-l="Client">${esc(noms(SI,it.clientIds))}</td><td data-l="Type">${esc(it.types.join(', '))}</td><td data-l="Agents">${it.agentIds.length?esc(noms(AG,it.agentIds)):it.nbAgents?esc(it.nbAgents+' à nommer'):''}</td><td data-l="Superviseur">${esc(noms(EQ,it.superviseurIds))}</td><td data-l="Statut"><span class="tag ${sc}">${sl}</span>${mq.length&&!it.traite?`<div class="mut">manque : ${esc(mq.join(', '))}</div>`:''}</td><td data-l="Modifié">${esc(it.modifiePar||'')}<div class="mut">${esc(it.modifieLe?quand(it.modifieLe):'')}</div></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">Aucune intervention sur cette période.</div>`}`;
+    return `<tr class="clic" data-open="${it.id}"><td data-l="Date">${esc(it.date?fr(it.date)+(it.dateFin?' → '+fr(it.dateFin):''):'—')}</td><td data-l="Horaires">${esc(it.horaires)}</td><td data-l="Prestation"><b>${esc(it.presta)}</b></td><td data-l="Client">${esc(noms(SI,it.clientIds))}</td><td data-l="Type">${esc(it.types.join(', '))}</td><td data-l="Agents">${it.agentIds.length?esc(noms(AG,it.agentIds)):it.nbAgents?esc(it.nbAgents+' à nommer'):''}</td><td data-l="Superviseur">${esc(noms(EQ,it.superviseurIds))}</td><td data-l="Statut"><span class="tag ${sc}">${sl}</span>${it.paye?' <span class="tag t-paie">💶 Paie</span>':''}${mq.length&&!it.traite?`<div class="mut">manque : ${esc(mq.join(', '))}</div>`:''}</td><td data-l="Modifié">${esc(it.modifiePar||'')}<div class="mut">${esc(it.modifieLe?quand(it.modifieLe):'')}</div></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">Aucune intervention sur cette période.</div>`}`;
   brancherFiltres();
   $('#nouv').onclick=()=>formulaire(null,{date:TODAY});$('#coller').onclick=()=>collerDemande();
   const per=async()=>{const a=$('#ldu').value,b=$('#lau').value;if(!a||!b||a>b)return;V.du=a;V.au=b;try{await charger(a,b);if(V.sansDate&&!V.sdCharge){const j=await api('liste',{du:'2000-01-01',au:'2000-01-02',sansDate:true});maj(j.items);V.sdCharge=true}}catch(e){erreur(e)}render()};
@@ -466,7 +471,7 @@ function formulaire(it,pre){
   if(PLAN){F.horaires=horPlan;F.date=PLAN[0]&&PLAN[0].date||''}
   const verrou=it&&it.facturation&&!estDir();
   if(it&&location.hash!=='#i/'+it.id)history.replaceState(null,'','#i/'+it.id);
-  const b=ouvrir(`<div class="row"><h3 style="margin:0;flex:1">${neuf?'Nouvelle intervention':'Intervention'}</h3>${it?`<span class="tag ${ST[statut(it)][1]}">${ST[statut(it)][0]}</span>${it.facturation?'<span class="tag t-info">Facturée</span>':''}${it.paye?'<span class="tag t-info">Paie</span>':''}`:''}<button class="btn s" data-close>Fermer</button></div>
+  const b=ouvrir(`<div class="row"><h3 style="margin:0;flex:1">${neuf?'Nouvelle intervention':'Intervention'}</h3>${it?`<span class="tag ${ST[statut(it)][1]}">${ST[statut(it)][0]}</span>${it.paye?'<span class="tag t-paie">💶 Transférée en paie</span>':''}`:''}<button class="btn s" data-close>Fermer</button></div>
    ${bandeau()}${verrou?'<p class="banner">Intervention déjà facturée : seule la direction peut la modifier.</p>':''}
    <form class="form" id="fi" autocomplete="off">
    <label>Prestation<input name="presta" value="${esc(F.presta)}" placeholder="Ex. Remplacement plongeur, Nettoyage vitres…" maxlength="200"></label>
