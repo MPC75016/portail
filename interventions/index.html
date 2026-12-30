@@ -157,6 +157,19 @@ table.histo td{font-size:12.5px;padding:5px 6px}
 /* légende et étiquettes de statut */
 .leg i.lg{border-radius:3px}.leg i.planifie{background:#2e9e5b}.leg i.traite{background:#e2b600}.leg i.valide{background:#e48b88}.leg i.facture{background:#f0a35e}
 .t-plan{background:#e3f4e9;color:#1d7a43}.t-trait{background:#fff3bf;color:#7a5d00}.t-val{background:#fbe1e0;color:#a8403c}.t-fact{background:#ffe8d2;color:#a5521a}
+/* impression d'un ensemble d'interventions : marges de page à 0 pour que le navigateur n'imprime ni adresse ni en-tête */
+#zoneImp{display:none}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  html,body.impression{background:#fff!important;min-height:0!important;height:auto!important}
+  body.impression>*:not(#zoneImp){display:none!important}
+  body.impression #zoneImp{display:block;padding:10mm 12mm;font:10pt Arial,sans-serif;color:#111}
+  #zoneImp .ih{display:flex;gap:12px;align-items:center;margin-bottom:6mm}#zoneImp .ih img{height:16mm}
+  #zoneImp h1{font-size:15pt;margin:0 0 2px;color:#0b5d63}#zoneImp .ih p{margin:0;color:#555;font-size:9pt}
+  #zoneImp table{width:100%;border-collapse:collapse}#zoneImp th{background:#0b5d63;color:#fff;text-align:left;padding:4px 5px;font-size:9pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #zoneImp td{border-bottom:1px solid #ccc;padding:4px 5px;vertical-align:top;font-size:9pt}#zoneImp tr{break-inside:avoid}
+  #zoneImp .m{color:#555;font-size:8pt}#zoneImp .v{text-align:center;width:14mm;font-size:12pt}
+}
 </style></head><body>
 <header><div class="hin"><a href="../" title="Portail"><img src="../logo.jpg" alt="MADY PROCLEAN"></a><span class="t">Interventions</span><span class="sp"></span><span class="who"><span id="who"></span><br><span id="st"></span></span><button class="btn s" id="out">Sortir</button></div><nav class="tabs" id="nav"></nav></header>
 <main id="main"></main>
@@ -269,7 +282,7 @@ function filtre(it){const f=V.f;
   if(f.type&&!it.types.includes(f.type))return false;
   // filtre « au moins » : Traitée = traitée et au-delà, Validée = validée et au-delà, etc.
   // « à facturer » et « à transférer en paie » sont indépendants : la facturation et la paie avancent chacune de leur côté
-  if(f.st&&!({traite:it.traite,valide:it.direction,facture:it.facturation,paie:it.paye,afacturer:it.direction&&!it.facturation,apayer:it.direction&&!it.paye}[f.st]??statut(it)===f.st))return false;
+  if(f.st&&!({traite:it.traite,valide:it.direction,facture:it.facturation,paie:it.paye,afacturer:it.direction&&!it.facturation,apayer:it.direction&&!it.paye,avalider:it.traite&&!it.direction,nonvalide:!it.direction}[f.st]??statut(it)===f.st))return false;
   if(f.q){const q=norm(f.q);if(!norm([it.presta,it.horaires,noms(SI,it.clientIds),noms(AG,it.agentIds),noms(EQ,it.superviseurIds),it.types.join(' '),it.descriptif].join(' ')).includes(q))return false}
   return true}
 
@@ -288,7 +301,7 @@ function filtresHtml(){const f=V.f;
   `<select id="fcl"><option value="">Tous les clients</option>${R.sites.map(s=>opt(s.id,s.nom,f.client===s.id)).join('')}</select>`+
   `<select id="fsu"><option value="">Tous les superviseurs</option>${supsListe(f.sup?[f.sup]:[]).map(e=>opt(e.id,e.nom,f.sup===e.id)).join('')}</select>`+
   `<select id="fty"><option value="">Tous les types</option>${R.types.map(t=>opt(t,t,f.type===t)).join('')}</select>`+
-  `<select id="fst"><option value="">Tous les statuts</option>${Object.entries(ST).map(([k,[l]])=>opt(k,l+({traite:' (et suivantes)',valide:' (et suivantes)'}[k]||''),f.st===k)).join('')}<optgroup label="À faire">${opt('afacturer','Validées à facturer',f.st==='afacturer')}${opt('apayer','Validées à transférer en paie',f.st==='apayer')}</optgroup></select>`}
+  `<select id="fst"><option value="">Tous les statuts</option>${Object.entries(ST).map(([k,[l]])=>opt(k,l+({traite:' (et suivantes)',valide:' (et suivantes)'}[k]||''),f.st===k)).join('')}<optgroup label="À faire">${opt('avalider','Traitées, à valider par la direction',f.st==='avalider')}${opt('nonvalide','Toutes les non validées',f.st==='nonvalide')}${opt('afacturer','Validées à facturer',f.st==='afacturer')}${opt('apayer','Validées à transférer en paie',f.st==='apayer')}</optgroup></select>`}
 function brancherFiltres(){$$('.tgF').forEach(b=>b.onclick=()=>document.body.classList.toggle('fo'));[['fq','q'],['fcl','client'],['fsu','sup'],['fty','type'],['fst','st']].forEach(([id,k])=>{const e=$('#'+id);if(!e)return;e.addEventListener(id==='fq'?'input':'change',()=>{V.f[k]=e.value;clearTimeout(brancherFiltres.t);brancherFiltres.t=setTimeout(()=>{const p=e.selectionStart;render();const n=$('#'+id);if(n&&id==='fq'){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}},id==='fq'?250:0)})})}
 const bandeau=()=>DROITS?'':`<div class="banner"><b>Enregistrement impossible pour l'instant :</b> l'intégration Notion « Récap Interventions MADY » n'a que le droit de lecture. Dans Notion : Paramètres › Connexions › Récap Interventions MADY › cocher « Mettre à jour du contenu » et « Insérer du contenu ».</div>`;
 
@@ -368,14 +381,32 @@ function coche(it,champ){const v=!!it[champ],lbl={traite:'Traité',direction:'Va
 function brancherCoches(root){$$p('[data-coche]',root).forEach(b=>b.onclick=async e=>{e.stopPropagation();const it=ITEMS.get(b.dataset.cid);if(!it)return;const champ=b.dataset.coche;b.disabled=true;
   try{const j=await api('cocher',{id:it.id,champ,valeur:!it[champ]});maj(j.items);render()}catch(x){b.disabled=false;erreur(x)}})}
 
+// ===== Impression d'un ensemble d'interventions (bureau, direction ; pas les superviseurs) =====
+const peutImprimer=()=>!!(PROFIL&&(PROFIL.role!=='operationnel'||(R.moi&&R.moi.plein)));
+function descFiltres(){const f=V.f,t=[];
+  if(f.q)t.push('recherche « '+f.q+' »');if(f.client){const c=SI(f.client);t.push('client : '+(c?c.nom:'?'))}
+  if(f.sup){const e=EQ(f.sup);t.push('superviseur : '+(e?e.nom:'?'))}if(f.type)t.push('type : '+f.type);
+  if(f.st){const L={afacturer:'validées à facturer',apayer:'validées à transférer en paie',avalider:'traitées, à valider par la direction',nonvalide:'non validées'};t.push('statut : '+(L[f.st]||(ST[f.st]?ST[f.st][0].toLowerCase():f.st)))}
+  return t.join(' · ')}
+function imprimer(l,titre){
+  const z=document.getElementById('zoneImp')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'zoneImp'}));
+  const fl=descFiltres(),ag=it=>noms(AG,it.agentIds)||(it.nbAgents?it.nbAgents+' à nommer':'—');
+  z.innerHTML=`<div class="ih"><img src="../logo.jpg" alt=""><div><h1>${esc(titre)}</h1><p>${fl?esc(fl)+' · ':''}${l.length} intervention(s) · imprimé le ${esc(new Date().toLocaleDateString('fr-FR'))} par ${esc(PROFIL.nom||'')}</p></div></div>
+   <table><thead><tr><th>Date</th><th>Horaires</th><th>Prestation</th><th>Client</th><th>Agents</th><th>Superviseur</th><th>Statut</th><th>Consignes</th><th class="v">Validé</th></tr></thead><tbody>
+   ${l.map(it=>`<tr><td>${esc(it.date?fr(it.date)+(it.dateFin?' → '+fr(it.dateFin):''):'—')}</td><td>${esc(it.horaires||'—')}</td><td><b>${esc(it.presta)}</b>${it.types.length?'<br><span class="m">'+esc(it.types.join(', '))+'</span>':''}</td><td>${esc(noms(SI,it.clientIds)||'—')}</td><td>${esc(ag(it))}</td><td>${esc(noms(EQ,it.superviseurIds)||'—')}</td><td>${esc(ST[statut(it)][0])}${it.paye?' · paie':''}</td><td class="m">${esc((it.descriptif||'').slice(0,160))}${(it.descriptif||'').length>160?'…':''}</td><td class="v">${it.direction?'✓':'☐'}</td></tr>`).join('')}</tbody></table>`;
+  document.body.classList.add('impression');
+  const fin=()=>{document.body.classList.remove('impression');window.removeEventListener('afterprint',fin)};window.addEventListener('afterprint',fin);
+  setTimeout(()=>window.print(),80)}
+
 function vueListe(m){
   const l=[...ITEMS.values()].filter(it=>(it.date?it.date>=V.du&&it.date<=V.au:V.sansDate)&&filtre(it)).sort(tri);
-  m.innerHTML=bandeau()+`<div class="tools"><button class="btn p" id="nouv">+ Nouvelle intervention</button><button class="btn" id="coller" title="Coller le message d'un client : les jours et horaires sont repris automatiquement">Coller une demande</button><span>du</span><input type="date" id="ldu" value="${V.du}"><span>au</span><input type="date" id="lau" value="${V.au}"><label class="row mut"><input type="checkbox" id="lsd"${V.sansDate?' checked':''}> sans date</label><span class="sp"></span><span class="mut">${l.length} intervention(s)</span></div>
+  m.innerHTML=bandeau()+`<div class="tools"><button class="btn p" id="nouv">+ Nouvelle intervention</button><button class="btn" id="coller" title="Coller le message d'un client : les jours et horaires sont repris automatiquement">Coller une demande</button><span>du</span><input type="date" id="ldu" value="${V.du}"><span>au</span><input type="date" id="lau" value="${V.au}"><label class="row mut"><input type="checkbox" id="lsd"${V.sansDate?' checked':''}> sans date</label><span class="sp"></span><span class="mut">${l.length} intervention(s)</span>${peutImprimer()&&l.length?`<button class="btn" id="impL">Imprimer la liste</button>`:''}</div>
   <button class="btn s tgF" type="button">Filtres${Object.values(V.f).some(Boolean)?' (actifs)':''}</button><div class="tools filtres">${filtresHtml()}</div>
   ${l.length?`<div class="card" style="padding:6px 10px;overflow:auto"><table class="stack"><thead><tr><th>Date</th><th>Horaires</th><th>Prestation</th><th>Client</th><th>Type</th><th>Agents</th><th>Superviseur</th><th>Statut</th><th>Dernière modif.</th></tr></thead><tbody>${l.map(it=>{const[sl,sc]=ST[statut(it)];const mq=manques(it);
     return `<tr class="clic" data-open="${it.id}"><td data-l="Date">${esc(it.date?fr(it.date)+(it.dateFin?' → '+fr(it.dateFin):''):'—')}</td><td data-l="Horaires">${esc(it.horaires)}</td><td data-l="Prestation"><b>${esc(it.presta)}</b></td><td data-l="Client">${esc(noms(SI,it.clientIds))}</td><td data-l="Type">${esc(it.types.join(', '))}</td><td data-l="Agents">${it.agentIds.length?esc(noms(AG,it.agentIds)):it.nbAgents?esc(it.nbAgents+' à nommer'):''}</td><td data-l="Superviseur">${esc(noms(EQ,it.superviseurIds))}</td><td data-l="Statut"><span class="tag ${sc}">${sl}</span>${it.paye?' <span class="tag t-paie">💶 Paie</span>':''}${mq.length&&!it.traite?`<div class="mut">manque : ${esc(mq.join(', '))}</div>`:''}</td><td data-l="Modifié">${esc(it.modifiePar||'')}<div class="mut">${esc(it.modifieLe?quand(it.modifieLe):'')}</div></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">Aucune intervention sur cette période.</div>`}`;
   brancherFiltres();
   $('#nouv').onclick=()=>formulaire(null,{date:TODAY});$('#coller').onclick=()=>collerDemande();
+  if($('#impL'))$('#impL').onclick=()=>imprimer(l,'Interventions du '+fr(V.du)+' au '+fr(V.au));
   const per=async()=>{const a=$('#ldu').value,b=$('#lau').value;if(!a||!b||a>b)return;V.du=a;V.au=b;try{await charger(a,b);if(V.sansDate&&!V.sdCharge){const j=await api('liste',{du:'2000-01-01',au:'2000-01-02',sansDate:true});maj(j.items);V.sdCharge=true}}catch(e){erreur(e)}render()};
   $('#ldu').onchange=per;$('#lau').onchange=per;$('#lsd').onchange=e=>{V.sansDate=e.target.checked;per()};
   $$p('[data-open]',m).forEach(tr=>tr.onclick=()=>formulaire(ITEMS.get(tr.dataset.open)))}
@@ -387,11 +418,13 @@ function vueSuivi(m){
   const aPayer=tous.filter(it=>it.direction&&!it.paye).sort(tri);
   const aFacturer=tous.filter(it=>it.direction&&!it.facturation).sort(tri);
   const incompl=tous.filter(it=>it.date&&it.date>TODAY&&manques(it).length).sort(tri);
-  const bloc=(t,l,vide,champs)=>`<div class="card"><h3>${t} <span class="tag">${l.length}</span></h3>${l.length?`<table class="stack"><thead><tr><th>Date</th><th>Prestation</th><th>Client</th><th>Superviseur</th><th>Manque</th><th></th></tr></thead><tbody>${l.map(it=>`<tr class="clic" data-open="${it.id}"><td data-l="Date">${esc(fr(it.date))}<div class="mut">${esc(it.horaires)}</div></td><td data-l="Prestation"><b>${esc(it.presta)}</b><div class="mut">${esc(it.types.join(', '))}</div></td><td data-l="Client">${esc(noms(SI,it.clientIds))}</td><td data-l="Superviseur">${esc(noms(EQ,it.superviseurIds))}</td><td data-l="Manque">${esc(manques(it).join(', '))}</td><td data-l="">${champs.map(c=>coche(it,c)).join(' ')}</td></tr>`).join('')}</tbody></table>`:`<p class="mut">${vide}</p>`}</div>`;
+  const bloc=(t,l,vide,champs)=>`<div class="card"><h3>${t} <span class="tag">${l.length}</span>${peutImprimer()&&l.length?` <button class="btn s noprint" data-imp="${esc(t)}" style="float:right">Imprimer</button>`:''}</h3>${l.length?`<table class="stack"><thead><tr><th>Date</th><th>Prestation</th><th>Client</th><th>Superviseur</th><th>Manque</th><th></th></tr></thead><tbody>${l.map(it=>`<tr class="clic" data-open="${it.id}"><td data-l="Date">${esc(fr(it.date))}<div class="mut">${esc(it.horaires)}</div></td><td data-l="Prestation"><b>${esc(it.presta)}</b><div class="mut">${esc(it.types.join(', '))}</div></td><td data-l="Client">${esc(noms(SI,it.clientIds))}</td><td data-l="Superviseur">${esc(noms(EQ,it.superviseurIds))}</td><td data-l="Manque">${esc(manques(it).join(', '))}</td><td data-l="">${champs.map(c=>coche(it,c)).join(' ')}</td></tr>`).join('')}</tbody></table>`:`<p class="mut">${vide}</p>`}</div>`;
   m.innerHTML=bandeau()+`<div class="tools"><span>Période chargée : du</span><input type="date" id="sdu" value="${V.du}"><span>au</span><input type="date" id="sau" value="${V.au}"><span class="sp"></span></div><button class="btn s tgF" type="button">Filtres${Object.values(V.f).some(Boolean)?' (actifs)':''}</button><div class="tools filtres">${filtresHtml()}</div>
    <div class="kpis"><div class="kpi${aTraiter.length?' alert':''}" data-go="b1"><b>${aTraiter.length}</b><span>passées, pas encore « Traité »</span></div><div class="kpi" data-go="b2"><b>${aValider.length}</b><span>traitées, à valider par M. Coulibaly ou M. Tounkara</span></div><div class="kpi" data-go="b5"><b>${aFacturer.length}</b><span>validées, facture à envoyer</span></div><div class="kpi" data-go="b4"><b>${aPayer.length}</b><span>validées, à prendre en compte en paie</span></div><div class="kpi" data-go="b3"><b>${incompl.length}</b><span>à venir, infos manquantes</span></div></div>
    <div id="b1">${bloc('Niveau 1 · Passées, à marquer « Traité » par le superviseur',aTraiter,'Tout est traité.',['traite'])}</div><div id="b2">${bloc('Niveau 2 · Traitées, à valider (M. Coulibaly ou M. Tounkara)',aValider,'Rien à valider.',['traite','direction'])}</div><div id="b5">${bloc('Facturation · Validées, facture à envoyer au client',aFacturer,'Aucune facture à envoyer.',['direction','facturation'])}</div><div id="b4">${bloc('Paie · Validées, pointage à prendre en compte pour l\'agent',aPayer,'Rien à prendre en compte.',['direction','paye'])}</div><div id="b3">${bloc('À venir, informations manquantes',incompl,'Toutes les interventions à venir sont complètes.',[])}</div>`;
   brancherFiltres();brancherCoches(m);
+  const blocs={};[['Niveau 1',aTraiter],['Niveau 2',aValider],['Facturation',aFacturer],['Paie',aPayer],['À venir',incompl]].forEach(([k,l])=>blocs[k]=l);
+  $$p('[data-imp]',m).forEach(bt=>bt.onclick=()=>{const t=bt.dataset.imp,k=Object.keys(blocs).find(x=>t.startsWith(x));imprimer(blocs[k]||[],t)});
   $$p('[data-go]',m).forEach(k=>k.onclick=()=>$('#'+k.dataset.go).scrollIntoView({behavior:'smooth'}));
   $$p('[data-open]',m).forEach(tr=>tr.onclick=e=>{if(e.target.closest('button'))return;formulaire(ITEMS.get(tr.dataset.open))});
   const per=async()=>{const a=$('#sdu').value,b=$('#sau').value;if(!a||!b||a>b)return;V.du=a;V.au=b;try{await charger(a,b)}catch(e){erreur(e)}render()};
